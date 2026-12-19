@@ -218,6 +218,7 @@ const music=soundtrack($)
 const lighting=coast({S,C,sun,sea,car,mats,glass,$,group,box,cyl,ball,patrol})
 const attacks=combat({note:music.note,report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked:(x,z,r)=>blocked(x,z,r)||vehicles.hit(x,z,r),group,box,ball,$})
 const jobs=activities({aircraft:()=>air,S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land})
+const smoke=Array.from({length:6},()=>ball(car,new T.MeshBasicMaterial({color:0x555565,transparent:true,opacity:.35,depthWrite:false}),0,0,0,.1))
 const tricks=stunts({S,G,box,group,batch,car,jobs,music,$})
 const air=flight({S,dog,car,vehicles,group,box,cyl,ball,rod,sign,blocked,jobs,white,dark,gold})
 onkeydown=e=>{
@@ -297,6 +298,13 @@ let lastHint,lastPrompt,lastSpeed,lastStreet
 let diff=a=>Math.atan2(sin(a),cos(a)),prev=performance.now()
 function frame(now){
 music.update(drive,v,patrol.wanted,jobs.paused)
+for(const [i,puff] of smoke.entries()){
+ puff.visible=vehicles.damaged>=60
+ if(!puff.visible)continue
+ const age=(time*1.35+i/6)%1
+ puff.position.set(.56+.1*sin(i*7+time),1.04+age*1.67,-1.62+age*.47)
+ puff.scale.setScalar(.074+age*.21);puff.material.opacity=.52*(1-age)
+}
 if(jobs.paused){prev=now;requestAnimationFrame(frame);return}
 let dt=min(.08,(now-prev)/1000);prev=now;time+=dt
 let f=+(keys.KeyW||keys.ArrowUp||0)-(keys.KeyS||keys.ArrowDown||0),s=+(keys.KeyA||keys.ArrowLeft||0)-(keys.KeyD||keys.ArrowRight||0),a=drive?car:dog,p=a.position,h=a.rotation.y,oldH=h,dx=0,dz=0
@@ -329,7 +337,7 @@ if(air.active){
 vehicles.tick(dt,p,drive)
 if(drive){
 let brake=f*v<0
-v+=(brake?22:f<0?8:vehicles.model.power*jobs.boost)*f*dt
+v+=(brake?22:f<0?8:vehicles.model.power*jobs.boost*(1-vehicles.damaged*.0035))*f*dt
 v*=Math.exp(-dt*((keys.Space?1.32:f?.11:.75)+abs(v)*.011));v=max(-10,min(31,v))
 turn+=(s-turn)*(1-Math.exp(-9*dt))
 let yaw=vehicles.model.steer*turn*Math.sign(v)*min(abs(v)*.46,2.36)/(1+abs(v)*.035)*(keys.Space?1.52:1)
@@ -344,13 +352,20 @@ if(!drag&&abs(v)>1)orbit*=Math.exp(-dt*3)
 let angle=cam+Math.atan2(s,f);a.rotation.y+=diff(angle-h)*(1-Math.exp(-13*dt))
 let speed=(keys.ShiftLeft?8:4.7)*min(1,Math.hypot(s,f));dx=-sin(angle)*speed;dz=-cos(angle)*speed;steps+=dt*speed*3
 }
+function impact(){
+ if(vehicles.crash(v)){
+  music.note(130,.28,.22,'sawtooth',.16)
+  jobs.toast('Condition '+(100-vehicles.damaged)+'% · Repair in Jobs')
+ }
+ v*=-.23;slide=0
+}
 function hit(x,z){
 if(drive)return [-1.12,0,1.12].some(k=>blocked(x+k*sin(h),z+k*cos(h),1)||vehicles.hit(x+k*sin(h),z+k*cos(h),.94))
 let d=new V(x,0,z).sub(car.position).applyAxisAngle(new V(0,1,0),-car.rotation.y)
 return vehicles.hit(x,z,.32)||blocked(x,z,.37)||abs(d.x)<1.36&&abs(d.z)<2.52}
 if(drive&&hit(p.x,p.z))a.rotation.y=h=oldH;for(let k=0;k<4;k++){
-if(!hit(p.x+dx*dt/4,p.z))p.x+=dx*dt/4;else if(drive&&abs(dx)>abs(dz)){v*=-.23;slide=0;break}
-if(!hit(p.x,p.z+dz*dt/4))p.z+=dz*dt/4;else if(drive&&abs(dz)>=abs(dx)){v*=-.23;slide=0;break}}
+if(!hit(p.x+dx*dt/4,p.z))p.x+=dx*dt/4;else if(drive&&abs(dx)>abs(dz)){impact();break}
+if(!hit(p.x,p.z+dz*dt/4))p.z+=dz*dt/4;else if(drive&&abs(dz)>=abs(dx)){impact();break}}
 tricks.update(dt,drive,v,slide);spin(time);fly(time);updatePeople(dt,p,drive,v)
 if(patrol.update(dt,p,drive,drive?v:Math.hypot(dx,dz))){
  clearInput();jobs.cancel('Job failed');drive=false;S.add(dog);reset();tricks.clear()
@@ -376,7 +391,10 @@ let {x,z}=p
 const street=district(x,z)||(x<-8?'Ferry Pier':x<6?'Ocean Drive':abs(x-50)<5?'Palm Avenue':x>95?'East Quay':abs(z+100)<6?'Lighthouse Road':abs(z+50)<6?'Coral Street':abs(z)<6?'Pier Street':abs(z-50)<6?'Market Street':z>94?'South Beach':z<-55?'Old Port':x<50?(z<0?'Fountain Park':'Fish Market'):z>55?'Clock Square':z<0?'Rose Lane':'Shell Lane')
 if(street!==lastStreet){$('street').textContent=street;lastStreet=street}
 $("speed").style.bottom=help?"auto":"";$("speed").style.top=help?"18%":"";$("speed").hidden=!drive;const kmh=Math.round(abs(v)*3.6)
-if(drive&&lastSpeed!==kmh){lastSpeed=kmh;$('speed').innerHTML=kmh+' <b>KM/H</b>'}
+if(drive&&lastSpeed!==kmh+vehicles.damaged*1000){
+ lastSpeed=kmh+vehicles.damaged*1000
+ $('speed').innerHTML=kmh+' <b>KM/H</b>'+(vehicles.damaged?'<i style="width:'+((100-vehicles.damaged)*.9)+'%"></i>':'')
+}
 const nearby=drive?null:vehicles.nearest()
 let msg=!drive&&air.ready()?'<kbd>E</kbd> Fly helicopter':drive?abs(v)<2&&!tricks.flying?'<kbd>E</kbd> Exit car':'':nearby?'<kbd>E</kbd> '+(nearby.route?'Hijack':'Take car'):distance()<3.65?'<kbd>E</kbd> Enter car':''
 if(msg!==lastPrompt){lastPrompt=msg;$('promptBox').style.display=msg?'flex':'none';$('promptBox').innerHTML=msg}

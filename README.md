@@ -10,7 +10,7 @@ Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the
 
 ### Development
 
-With Node.js 22 installed, run `npm ci` and then `npm run build` to rebuild the standalone HTML from `game.js` , `town.js`, `people.js` and the `page` template.
+With Node.js 22 installed, run `npm ci` and then `npm run build` to rebuild the standalone HTML from `game.js`, the imported modules and the `page` template.
 
 ### Phone controls
 
@@ -34,7 +34,7 @@ Three bridges connect the old town to a second island. Try Sunset Bridge at the 
 
 Walk up to traffic or a parked car and tap the prompt or press E. Hijacking an occupied car brings the police. Your old car stays where you left it. The Roadster, Comet, Ranger, Viper and Cab have different acceleration, steering and grip. Green dots mark parked cars.
 
-Eight repeatable jobs pay cash. The bank getaway requires losing the police, and Hot Wheels requires a Comet. Bones pay $50 each. Use the Jobs garage for a free respray or a $400 turbo. Cash, job checkmarks and the upgrade are saved in local browser storage when available.
+Nine repeatable jobs pay cash. The bank getaway requires losing the police, and Hot Wheels requires a Comet. Bones pay $50 each. Use the Jobs garage for a free respray or a $400 turbo. Cash, job checkmarks and the upgrade are saved in local browser storage when available.
 
 ### After dark
 
@@ -47,3 +47,13 @@ Orange strips on the map are stunt jumps. Line up at speed from either direction
 Drive north along Ocean Drive and follow Gull Causeway to Barkside International. The east entrance connects to Pacific Highway. Try Red-eye Run for a runway sprint or Airport Fare for a taxi job. Bring the Cab to a stop at the ferry pier to pick up the passenger, then again at the terminal.
 
 The orange H marks your helicopter. Walk to the outer end of Ferry Pier, board with E or the on-screen prompt and wait for automatic takeoff. Steer with the stick or WASD, release to hover and drag to turn the camera. Tap Land or press E above a clear road, runway or the launch pad. Reset returns the helicopter to the pier. Skyline Sprint is a timed aerial ring course.
+
+### Vehicle exports
+
+Start Export Order in Jobs. Approach an occupied vehicle on foot and press E or tap Hijack. Shake off the pursuit, then come to a stop inside the delivery marker at Bay Exports. You receive a Roadster and up to $1,150 depending on model and condition. The buyer only accepts vehicles taken from traffic.
+
+Hard collisions reduce acceleration and resale value. The bar under your speed shows remaining condition. Repair your current vehicle for $75 in Jobs.
+
+### Verification
+
+Run `npm test` for the vehicle, pedestrian, combat, route, pursuit, job and jump simulations. The optional Chromium scripts use Playwright with the Linux Chromium executable. Run `node stick.cjs` to test multi-touch gestures and `node bay-test.cjs` to check flight, vehicle switching and trading. The latter uses test-only positioning and clock shortcuts.

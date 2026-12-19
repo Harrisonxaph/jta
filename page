@@ -104,13 +104,15 @@ kbd{display:none}
  #ui.driving #heat,#heat{top:calc(4% + 136px);right:3%;font-size:15px}
  #street{font-size:14px}
 }
+#speed i{position:absolute;height:3px;border-radius:4px;background:#ffb635;bottom:2px;left:5%}
+#paint button:not([value]){font-size:15px;padding:7px}
 </style><div id="loading">BARKSIDE BAY<small>Loading the waterfront…</small></div>
 <dialog id="menu">
 <div class="bar"><span class="title">BAY JOBS</span><button id="sky">Day</button><button id="audio">Muted</button><span id="wallet"></span><button id="abort">Cancel route</button><button id="close">Resume</button></div>
 <div class="columns"><div>
 <canvas id="atlas" width="840" height="976"></canvas>
 <small>Tap a road to replace your route. White marks you, red marks your car.</small>
-<div id="paint">GARAGE <button value="0xe51e21" aria-label="Red"></button><button value="0x13c2ab" aria-label="Turquoise"></button><button value="0xffcd28" aria-label="Yellow"></button><button value="0x8e55ff" aria-label="Violet"></button><button value="0x162338" aria-label="Midnight"></button><button id="upgrade">Turbo</button></div>
+<div id="paint">GARAGE <button value="0xe51e21" aria-label="Red"></button><button value="0x13c2ab" aria-label="Turquoise"></button><button value="0xffcd28" aria-label="Yellow"></button><button value="0x8e55ff" aria-label="Violet"></button><button value="0x162338" aria-label="Midnight"></button><button id="repair">Repair</button><button id="upgrade">Turbo</button></div>
 <small>Free resprays. Turbo improves acceleration across your fleet.</small>
 </div><div id="list"></div></div></dialog>
 <div id=ui><button id="jobs">JOBS</button><div id="objective"></div><header>BARKSIDE <b>BAY</b></header>

@@ -20,7 +20,28 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
  const others=[],body=new MeshPhongMaterial({color:red,shininess:64})
  car.traverse(o=>{if(o.material?.color.getHex()===red)o.material=body})
  const custom=group(car)
- let current=0
+ let current=0,damage=0,stolen=null
+ function crash(speed){
+  if(abs(speed)<8)return 0
+  const cost=min(100-damage,Math.round(abs(speed)*1.24))
+  damage+=cost
+  return cost
+ }
+ function value(){return Math.round([0,480,920,650,1150][current]*(1-damage*.006))}
+ function sell(){
+  if(!stolen)return 0
+  const paid=value()
+  const route=stolen
+  const replacement=addCar(0,0,0,current,route,0,body.color.getHex())
+  for(let offset=0;offset<800;offset+=12){
+   replacement.d=offset;move(replacement)
+   const q=replacement.g.position
+   if(q.distanceTo(car.position)>65&&!others.some(o=>o!==replacement&&inside(o,q.x,q.z,2)))break
+  }
+  damage=0;stolen=null
+  style(0,0xe51e21)
+  return paid
+ }
  function trim(g,k,paint){
   if(k===1||k===3){
    box(g,glass,0,1.31,.23,1.76,.66,1.75)
@@ -129,7 +150,11 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
  function take(o){
   if(!o)return
   const p=car.position
-  addCar(p.x,p.z,car.rotation.y,current,null,0,body.color.getHex())
+  const previous=addCar(p.x,p.z,car.rotation.y,current,null,0,body.color.getHex())
+  previous.damage=damage
+  previous.stolen=stolen
+  stolen=o.route||o.stolen||null
+  damage=o.damage||0
   p.copy(o.g.position)
   car.rotation.set(0,o.g.rotation.y,0)
   style(o.k,o.color)
@@ -171,5 +196,5 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
    m.fillRect(o.g.position.x-1.6,o.g.position.z-1.6,3.2,3.2)
   }
  }
- return {locate,spawn,hit,nearest,take,tick,paint,draw,get model(){return models[current]}}
+ return {get damaged(){return damage},crash,repair(){damage=0},sell,get offer(){return stolen?value():0},locate,spawn,hit,nearest,take,tick,paint,draw,get model(){return models[current]}}
 }

@@ -133,6 +133,15 @@ export function island({S,G,box,ball,cyl,rod,group,sign,batch,blocks,palm,white,
   }
   batch(G)
  }
+ // Export yard between the cargo stacks.
+ for(const i of [-1,1]){
+  box(G,gold,200+i*4,.051,124,.18,.04,13)
+  box(G,white,200,.051,124+i*6.4,8,.04,.14)
+  box(G,dark,200+i*6,3,118,.19,6,.22)
+ }
+ box(G,dark,200,6,118,12.4,1.66,.25)
+ for(const i of [-1,1])sign(G,'BAY EXPORTS',200,6,118+i*.135,10,1.49,'#ffde48','#192638',i<0?P:0)
+ batch(G)
  const wheel=group(S,175,17,-25),seats=[]
  for(let i=0;i<16;i++){
   const a=i*P/8,b=a+P/8,y=14*Math.sin(a),z=14*Math.cos(a)

@@ -8,14 +8,21 @@ export const jobs=[
  {name:'Grand tour',brief:'Drive the old town, three bridges and the highway against the clock.',reward:1500,limit:175,points:[[0,-100],[100,-100],[150,-100],[200,-150],[350,-150],[350,0],[250,0],[150,0],[100,0],[100,100],[150,100],[300,100],[350,150],[150,150],[150,100],[100,100],[0,100],[0,0]]},
  {name:'Red-eye run',brief:'Race the causeway, sprint along the runway and make the last flight.',reward:1100,limit:105,points:[[0,-100],[17,-156],[0,-216],[0,-286],[175,-286],[345,-286],[350,-216],[223,-224]]},
  {name:'Airport fare',model:'Cab',brief:'Get a Cab. Stop at Ferry Pier for your passenger, then stop outside the terminal.',reward:800,points:[[3.5,32],[0,0],[0,-100],[17,-156],[0,-216],[223,-224]]},
- {name:'Skyline sprint',air:true,brief:'Fly the helicopter through the gold rings. The timer starts on takeoff.',reward:1600,limit:75,points:[[-39,0],[0,-78],[140,-100],[246,0],[325,100],[350,-152],[188,-285],[15,-156],[-39,0]]}
+ {name:'Skyline sprint',air:true,brief:'Fly the helicopter through the gold rings. The timer starts on takeoff.',reward:1600,limit:75,points:[[-39,0],[0,-78],[140,-100],[246,0],[325,100],[350,-152],[188,-285],[15,-156],[-39,0]]},
+ {name:'Export order',export:true,brief:'Hijack moving traffic. Lose the police and stop at the dock buyer to trade for a Roadster. Damage lowers your payout.',reward:1150,points:[[200,124]]}
 ]
 export function contract(index){
  const job=jobs[index]
  let step=0,left=job.limit
  return {
   job,get step(){return step},get left(){return left},get point(){return job.points[step]},
-  advance(dt,p,model,wanted,report,speed=0){
+  advance(dt,p,model,wanted,report,speed=0,offer=0){
+   if(job.export){
+    if(!offer||!model||model==='Helicopter')return 'Hijack a car'
+    if(wanted)return 'Lose the police'
+    if(Math.hypot(p.x-200,p.z-124)>6)return 'Deliver · $'+offer
+    if(Math.abs(speed)>1)return 'Stop to trade'
+   }
    if(job.air&&model!=='Helicopter'&&step===0)return 'Board helicopter'
    if(left!==undefined&&(left-=dt)<=0)return 'Time up'
    if(job.air&&model!=='Helicopter')return 'Board helicopter'
@@ -123,16 +130,23 @@ export function activities({S,group,box,blocked,blocks,vehicles,car,patrol,$,cle
   $('list').replaceChildren()
   jobs.forEach((job,i)=>{
    const b=document.createElement('button')
-   b.innerHTML='<strong>'+(done.includes(i)?'✓ ':'')+job.name+'<b>$'+job.reward+'</b></strong><small>'+job.brief+'</small>'
+   b.innerHTML='<strong>'+(done.includes(i)?'✓ ':'')+job.name+'<b>'+(job.export?'Up to ':'')+'$'+job.reward+'</b></strong><small>'+job.brief+'</small>'
    b.onclick=()=>{
     active=contract(i);setGoal(active.job.air?[aircraft().craft.position.x,aircraft().craft.position.z]:active.point);ttl=0;updatePath(pos);toggle()
    }
    $('list').append(b)
   })
+  $('repair').disabled=vehicles.damaged===0||cash<75
+  $('repair').textContent=vehicles.damaged?'Repair $75':'No damage'
   $('upgrade').disabled=turbo||cash<400
   $('upgrade').textContent=turbo?'Turbo installed':'Turbo  $400'
   $('abort').hidden=!dest
   atlas();panel.showModal()
+ }
+ $('repair').onclick=()=>{
+  if(vehicles.damaged&&cash>=75){
+   cash-=75;vehicles.repair();save();toggle();toast('Car repaired')
+  }
  }
  $('upgrade').onclick=()=>{if(!turbo&&cash>=400){turbo=true;cash-=400;save();toggle();toast('Turbo installed')}}
  $('abort').onclick=()=>{cancel('Free roam');toggle()}
@@ -159,11 +173,12 @@ export function activities({S,group,box,blocked,blocks,vehicles,car,patrol,$,cle
   let text=''
   if(active){
    const model=aircraft().active?'Helicopter':drive?vehicles.model.name:null
-   const result=active.advance(dt,p,model,patrol.wanted,patrol.report,speed)
+   const result=active.advance(dt,p,model,patrol.wanted,patrol.report,speed,vehicles.offer)
    if(result==='Paid'){
     const {name,reward}=active.job,index=jobs.indexOf(active.job)
     if(!done.includes(index))done.push(index)
-    earn(reward);cancel(name+'  +$'+reward)
+    const paid=active.job.export?vehicles.sell():reward
+    earn(paid);cancel(name+'  +$'+paid)
    }else if(result==='Time up')cancel(result)
    else{
     if(active.job.air&&!aircraft().active){
@@ -173,7 +188,7 @@ export function activities({S,group,box,blocked,blocks,vehicles,car,patrol,$,cle
      const target=vehicles.locate(active.job.model,p)
      if(target&&Math.hypot(target.x-dest[0],target.z-dest[1])>2)setGoal([target.x,target.z])
     }else if(active.point!==dest)setGoal(active.point)
-    text=(result||active.job.name)+'  '+(active.step+1)+'/'+active.job.points.length
+    text=(result||active.job.name)+(active.job.export?'':'  '+(active.step+1)+'/'+active.job.points.length)
     if(active.left!==undefined)text+=' · '+Math.ceil(active.left)+'s'
    }
   }else if(dest&&Math.hypot(p.x-dest[0],p.z-dest[1])<5)cancel('Arrived')

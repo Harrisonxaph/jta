@@ -12,6 +12,7 @@ const assert=require('node:assert/strict')
  const code=fs.readFileSync('game.js','utf8')+`
  window.fast=()=>{for(let i=0;i<240;i++)air.update(1/60,0,0,0,0)}
  window.setup=(x,z,h)=>{car.position.set(x,0,z);car.rotation.y=h;v=0;cam=h;orbit=0;C.position.set(0,0,0)}
+ window.deliver=()=>{patrol.stop();window.setup(200,124,0)}
  window.hijack=()=>{const target=S.children.find(g=>g.name==='traffic');dog.position.copy(target.position);dog.position.z+=1.75}
  window.approach=(x,z)=>dog.position.set(x,0,z)
  window.state=()=>[vehicles.model.name,drive,patrol.wanted]
@@ -20,7 +21,7 @@ const assert=require('node:assert/strict')
  const html=fs.readFileSync('index.html','utf8').replace(/<script>[\s\S]*<\/script>/,()=>'<script>'+result.outputFiles[0].text+'</script>')
  await p.setContent(html)
  await p.tap('#jobs')
- await p.locator('#list button').last().tap()
+ await p.locator('#list button').filter({hasText:'Skyline sprint'}).tap()
  await p.evaluate(()=>approach(-36,0))
  await p.waitForFunction(()=>document.querySelector('footer').textContent.includes('Fly helicopter'))
  await p.tap('footer')
@@ -53,6 +54,11 @@ const assert=require('node:assert/strict')
  await p.waitForFunction(()=>document.querySelector('footer').textContent.includes('Hijack'))
  await p.tap('footer')
  assert.deepEqual(await p.evaluate(()=>state().slice(1)),[true,true])
+ await p.tap('#jobs')
+ await p.locator('#list button').filter({hasText:'Export order'}).tap()
+ await p.evaluate(()=>deliver())
+ await p.waitForFunction(()=>document.querySelector('#objective').textContent.includes('+$'))
+ assert.equal(await p.evaluate(()=>state()[0]),'Roadster')
  assert.deepEqual(errors,[])
  console.log('Job start, car theft and island views passed')
  }finally{await b.close()}
