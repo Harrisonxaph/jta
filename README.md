@@ -34,10 +34,16 @@ Three bridges connect the old town to a second island. Try Sunset Bridge at the 
 
 Walk up to traffic or a parked car and tap the prompt or press E. Hijacking an occupied car brings the police. Your old car stays where you left it. The Roadster, Comet, Ranger, Viper and Cab have different acceleration, steering and grip. Green dots mark parked cars.
 
-Five repeatable jobs pay cash. The bank getaway requires losing the police, and Hot Wheels requires a Comet. Bones pay $50 each. Use the Jobs garage for a free respray or a $400 turbo. Cash, job checkmarks and the upgrade are saved in local browser storage when available.
+Eight repeatable jobs pay cash. The bank getaway requires losing the police, and Hot Wheels requires a Comet. Bones pay $50 each. Use the Jobs garage for a free respray or a $400 turbo. Cash, job checkmarks and the upgrade are saved in local browser storage when available.
 
 ### After dark
 
 In Jobs, tap Day to cycle through Sunset, Night, Cycle and daylight. Tap Muted to choose Sound or Radio 88. The engine responds to speed, and the original synth loop plays in the car in radio mode. Three stars bring a police helicopter.
 
 Orange strips on the map are stunt jumps. Line up at speed from either direction. Earn distance bonuses for landing jumps and finishing drifts without stopping.
+
+### Airport and flight
+
+Drive north along Ocean Drive and follow Gull Causeway to Barkside International. The east entrance connects to Pacific Highway. Try Red-eye Run for a runway sprint or Airport Fare for a taxi job. Bring the Cab to a stop at the ferry pier to pick up the passenger, then again at the terminal.
+
+The orange H marks your helicopter. Walk to the outer end of Ferry Pier, board with E or the on-screen prompt and wait for automatic takeoff. Steer with the stick or WASD, release to hover and drag to turn the camera. Tap Land or press E above a clear road, runway or the launch pad. Reset returns the helicopter to the pier. Skyline Sprint is a timed aerial ring course.

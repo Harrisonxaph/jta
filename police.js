@@ -3,7 +3,7 @@ import {MeshBasicMaterial,MeshPhongMaterial} from 'three'
 // Breadth-first routes on a two-metre grid with clearance for the cruiser.
 export function roads(blocked){
  const cells=new Map()
- for(let x=-44;x<=354;x+=2)for(let z=-154;z<=154;z+=2){
+ for(let x=-44;x<=354;x+=2)for(let z=-304;z<=154;z+=2){
   if(!blocked(x,z,1.56))cells.set(x*512+z,{x,z,next:null,links:[]})
  }
  for(const [key,node] of cells)for(const step of [1024,-1024,2,-2]){

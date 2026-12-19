@@ -31,6 +31,7 @@ export function pedestrians({batch,S,group,box,cyl,white,dark,colors,P,car}){
   walker(x+5.22,z+25,false,21,x*.41)
   if(x>150)walker(x,z+7,true,6.25,(x-z)*.43)
  }
+ for(const x of [38,87,189,233,260,315])walker(x,-223,true,18,x*.36)
  function knock(w,heading,force){
   w.down=2.8
   w.root.rotation.y=heading

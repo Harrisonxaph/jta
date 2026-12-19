@@ -1,24 +1,32 @@
-import {MeshBasicMaterial,Mesh,RingGeometry,DoubleSide} from 'three'
+import {MeshBasicMaterial,Mesh,RingGeometry,DoubleSide,TorusGeometry} from 'three'
 import {roads} from './police.js'
 export const jobs=[
  {name:'Pier to pier',brief:'Race through the yellow gates before the clock runs out.',reward:450,limit:85,points:[[0,0],[0,-50],[50,-50],[100,-50],[100,0],[150,0],[150,-50],[198,-50]]},
- {name:'Hot wheels',brief:'Take a Comet. One is parked on Ocean Drive. Deliver it to Customs.',reward:650,points:[[3.5,-12],[100,0],[150,0],[200,50],[225,62]]},
+ {name:'Hot wheels',model:'Comet',brief:'Take the marked Comet and deliver it to Customs.',reward:650,points:[[3.5,-12],[100,0],[150,0],[200,50],[225,62]]},
  {name:'The bank job',brief:'Grab the cash at Bay Bank, cross Freight Bridge and lose the police.',reward:1200,points:[[275,43],[300,100],[150,100],[100,100],[50,50]]},
  {name:'Dock runner',brief:'Collect a crate from the port. Deliver it to the old fish market.',reward:700,limit:125,points:[[300,125],[250,100],[200,100],[150,100],[50,100],[50,75]]},
- {name:'Grand tour',brief:'Drive both islands, all three bridges and the highway against the clock.',reward:1500,limit:175,points:[[0,-100],[100,-100],[150,-100],[200,-150],[350,-150],[350,0],[250,0],[150,0],[100,0],[100,100],[150,100],[300,100],[350,150],[150,150],[150,100],[100,100],[0,100],[0,0]]}
+ {name:'Grand tour',brief:'Drive the old town, three bridges and the highway against the clock.',reward:1500,limit:175,points:[[0,-100],[100,-100],[150,-100],[200,-150],[350,-150],[350,0],[250,0],[150,0],[100,0],[100,100],[150,100],[300,100],[350,150],[150,150],[150,100],[100,100],[0,100],[0,0]]},
+ {name:'Red-eye run',brief:'Race the causeway, sprint along the runway and make the last flight.',reward:1100,limit:105,points:[[0,-100],[17,-156],[0,-216],[0,-286],[175,-286],[345,-286],[350,-216],[223,-224]]},
+ {name:'Airport fare',model:'Cab',brief:'Get a Cab. Stop at Ferry Pier for your passenger, then stop outside the terminal.',reward:800,points:[[3.5,32],[0,0],[0,-100],[17,-156],[0,-216],[223,-224]]},
+ {name:'Skyline sprint',air:true,brief:'Fly the helicopter through the gold rings. The timer starts on takeoff.',reward:1600,limit:75,points:[[-39,0],[0,-78],[140,-100],[246,0],[325,100],[350,-152],[188,-285],[15,-156],[-39,0]]}
 ]
 export function contract(index){
  const job=jobs[index]
  let step=0,left=job.limit
  return {
   job,get step(){return step},get left(){return left},get point(){return job.points[step]},
-  advance(dt,p,model,wanted,report){
+  advance(dt,p,model,wanted,report,speed=0){
+   if(job.air&&model!=='Helicopter'&&step===0)return 'Board helicopter'
    if(left!==undefined&&(left-=dt)<=0)return 'Time up'
-   if(index===1&&step===0&&model==='Comet')step++
+   if(job.air&&model!=='Helicopter')return 'Board helicopter'
+   if(!job.air&&model==='Helicopter')return 'Get in a car'
+   if(job.air&&step===0)step++
+   if(job.model&&model!==job.model)return 'Take a '+job.model
+   if(job.model&&step===0)step++
    if(!model)return 'Get in a car'
-   if(index===1&&model!=='Comet')return 'Take a Comet'
    const [x,z]=job.points[step]
-   if(Math.hypot(p.x-x,p.z-z)>6)return ''
+   if((job.air&&p.y<56)||Math.hypot(p.x-x,p.z-z)>(job.air?10:6))return ''
+   if(job.model==='Cab'&&(step===1||step===job.points.length-1)&&Math.abs(speed)>1)return step===1?'Stop for passenger':'Stop to drop off'
    if(index===2&&step===0){report();report();report()}
    if(index===2&&step===job.points.length-1&&wanted)return 'Lose the police'
    step++
@@ -26,11 +34,21 @@ export function contract(index){
   }
  }
 }
-export function activities({S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land}){
+export function activities({S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land,aircraft}){
+ const passenger=group(S)
+ passenger.visible=false
+ box(passenger,0xff8844,0,1,0,.49,.62,.34)
+ box(passenger,0xb96e3e,0,1.52,0,.39,.45,.37)
+ box(passenger,0xfed440,0,1.8,0,.56,.14,.53)
+ box(passenger,0x263244,0,1.53,.2,.39,.085,.044)
+ box(passenger,0x26afba,.51,.36,0,.37,.69,.43)
+ for(const i of [-1,1])box(passenger,0x2a466d,.13*i,.36,0,.21,.76,.22)
  const route=roads(blocked),marker=group(S)
  const light=new MeshBasicMaterial({color:0xffdc27,side:DoubleSide})
  const ring=new Mesh(new RingGeometry(4.5,4.95,48),light)
  ring.rotation.x=-Math.PI/2;ring.position.y=.2;marker.add(ring)
+ const gate=new Mesh(new TorusGeometry(10,.5,8,48),light)
+ gate.visible=false;gate.position.y=62;marker.add(gate)
  const arrow=group(marker)
  for(let i of [-1,1])box(arrow,light,i*.68,0,0,1.94,.39,.39).rotation.z=i*.67
  const panel=$('menu'),canvas=$('atlas'),ctx=canvas.getContext('2d')
@@ -56,6 +74,7 @@ export function activities({S,group,box,blocked,blocks,vehicles,car,patrol,$,cle
  }
  function updatePath(p){
   if(!tree)return
+  if(aircraft().active){path=[[p.x,p.z],dest];return}
   let first=null,best=Infinity
   for(const n of tree){
    const d=(p.x-n.x)**2+(p.z-n.z)**2
@@ -65,21 +84,32 @@ export function activities({S,group,box,blocked,blocks,vehicles,car,patrol,$,cle
   for(let n=first;n;n=n.next)path.push([n.x,n.z])
   path.push(dest)
  }
- function draw(m){
+ function draw(m,radar=false){
   if(!dest)return
   m.save();m.beginPath()
   for(const [x,z] of path)m.lineTo(x,z)
-  m.strokeStyle='#9137ee';m.lineWidth=3.2;m.lineJoin='round';m.stroke()
+  m.strokeStyle='#9137ee';m.lineWidth=radar&&aircraft().active?9:3.2;m.lineJoin='round';m.stroke()
   m.beginPath();m.arc(...dest,5,0,7);m.fillStyle='#ffdc21';m.fill()
-  m.lineWidth=1.5;m.strokeStyle='#2e1d45';m.stroke();m.restore()
+  m.lineWidth=1.5;m.strokeStyle='#2e1d45';m.stroke()
+  if(radar){
+   const scale=aircraft().active?.78:2
+   const aim=path.find(([x,z])=>Math.hypot(x-pos.x,z-pos.z)*scale>77)||dest
+   const dx=aim[0]-pos.x,dz=aim[1]-pos.z
+   if(Math.hypot(dx,dz)*scale>48){
+    m.translate(pos.x,pos.z);m.rotate(Math.atan2(dz,dx));m.scale(1/scale,1/scale)
+    m.beginPath();m.moveTo(132,0);m.lineTo(93,-21);m.lineTo(100,0);m.lineTo(93,21);m.closePath()
+    m.lineWidth=5;m.stroke();m.fill()
+   }
+  }
+  m.restore()
  }
  let pos=car.position
  function atlas(){
-  const m=ctx;m.save();m.scale(2,2);m.translate(52,170)
+  const m=ctx;m.save();m.scale(2,2);m.translate(52,318)
   land(m)
   draw(m)
-  m.textAlign='center';m.font='bold 10px sans-serif'
-  for(const [name,x,z] of [['OLD PORT',49,-77],['BARKSIDE',47,24],['MARKET',25,78],['WONDER PIER',174,-27],['STUDIOS',248,-75],['HEIGHTS',250,-124],['BAY BANK',275,25],['CUSTOMS',225,76],['DOCKS',279,125]]){
+  m.textAlign='center';m.font='bold 14px sans-serif'
+  for(const [name,x,z] of [['AIRPORT',221,-245],['HANGARS',76,-246],['OLD PORT',49,-77],['BARKSIDE',47,24],['MARKET',25,78],['PIER',174,-27],['STUDIOS',248,-75],['HEIGHTS',250,-124],['BAY BANK',275,25],['CUSTOMS',225,76],['DOCKS',279,125]]){
    m.lineWidth=3;m.strokeStyle='#163a52';m.strokeText(name,x,z);m.fillStyle='white';m.fillText(name,x,z)
   }
   m.fillStyle='#ed392c';m.fillRect(car.position.x-4,car.position.z-4,8,8)
@@ -95,7 +125,7 @@ export function activities({S,group,box,blocked,blocks,vehicles,car,patrol,$,cle
    const b=document.createElement('button')
    b.innerHTML='<strong>'+(done.includes(i)?'✓ ':'')+job.name+'<b>$'+job.reward+'</b></strong><small>'+job.brief+'</small>'
    b.onclick=()=>{
-    active=contract(i);setGoal(active.point);ttl=0;updatePath(pos);toggle()
+    active=contract(i);setGoal(active.job.air?[aircraft().craft.position.x,aircraft().craft.position.z]:active.point);ttl=0;updatePath(pos);toggle()
    }
    $('list').append(b)
   })
@@ -111,7 +141,7 @@ export function activities({S,group,box,blocked,blocks,vehicles,car,patrol,$,cle
  $('jobs').onclick=toggle
  canvas.onclick=e=>{
   const b=canvas.getBoundingClientRect()
-  const x=(e.clientX-b.left)/b.width*420-52,z=(e.clientY-b.top)/b.height*340-170
+  const x=(e.clientX-b.left)/b.width*420-52,z=(e.clientY-b.top)/b.height*488-318
   let best=Infinity,point
   for(let i=-16;i<=16;i+=2)for(let j=-16;j<=16;j+=2){
    const d=i*i+j*j
@@ -123,24 +153,41 @@ export function activities({S,group,box,blocked,blocks,vehicles,car,patrol,$,cle
   button.onclick=()=>{vehicles.paint(Number(button.value));toggle();toast('Resprayed')}
   button.style.background='#'+Number(button.value).toString(16).padStart(6,'0')
  }
- function update(dt,p,drive,t){
+ function update(dt,p,drive,t,speed){
   pos=p;ttl-=dt
   arrow.rotation.y=t*2;arrow.position.y=3.9+Math.sin(t*4)*.36
   let text=''
   if(active){
-   const step=active.step
-   const result=active.advance(dt,p,drive?vehicles.model.name:null,patrol.wanted,patrol.report)
+   const model=aircraft().active?'Helicopter':drive?vehicles.model.name:null
+   const result=active.advance(dt,p,model,patrol.wanted,patrol.report,speed)
    if(result==='Paid'){
     const {name,reward}=active.job,index=jobs.indexOf(active.job)
     if(!done.includes(index))done.push(index)
     earn(reward);cancel(name+'  +$'+reward)
    }else if(result==='Time up')cancel(result)
    else{
-    if(step!==active.step)setGoal(active.point)
+    if(active.job.air&&!aircraft().active){
+     const q=aircraft().craft.position
+     if(dest[0]!==q.x||dest[1]!==q.z)setGoal([q.x,q.z])
+    }else if(active.job.model&&model!==active.job.model){
+     const target=vehicles.locate(active.job.model,p)
+     if(target&&Math.hypot(target.x-dest[0],target.z-dest[1])>2)setGoal([target.x,target.z])
+    }else if(active.point!==dest)setGoal(active.point)
     text=(result||active.job.name)+'  '+(active.step+1)+'/'+active.job.points.length
     if(active.left!==undefined)text+=' · '+Math.ceil(active.left)+'s'
    }
   }else if(dest&&Math.hypot(p.x-dest[0],p.z-dest[1])<5)cancel('Arrived')
+  gate.visible=!!(active?.job.air&&aircraft().active&&dest)
+  if(gate.visible)gate.rotation.y=Math.atan2(p.x-dest[0],p.z-dest[1])
+  if(active?.job.model==='Cab'&&active.step>1&&vehicles.model.name==='Cab'){
+   if(passenger.parent!==car)car.add(passenger)
+   passenger.position.set(.45,.01,.28);passenger.rotation.y=Math.PI
+   passenger.visible=true
+  }else{
+   if(passenger.parent!==S)S.add(passenger)
+   passenger.visible=active?.job.model==='Cab'&&active.step<=1
+   passenger.position.set(-5.6,.1,1.2);passenger.rotation.y=Math.PI/2
+  }
   if(dest){
    if((elapsed-=dt)<0||!path.length){elapsed=.22;updatePath(p)}
    text=(text||'Waypoint')+' · '+Math.round(Math.hypot(p.x-dest[0],p.z-dest[1]))+'m'

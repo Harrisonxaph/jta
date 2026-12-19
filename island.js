@@ -1,12 +1,19 @@
+import {causeway} from './airport.js'
 import {MeshBasicMaterial} from 'three'
 
 export const bridges=[-100,0,100]
 export function outside(x,z,r){
+ if(z<=-206-r)return x< -8+r||x>356-r||z< -306+r
+ if(z<-106+r&&x<106)return Math.abs(x-causeway(z))>6.26-r
+ if(z<-156+r&&x>106)return Math.abs(x-350)>5.8-r
  if(x<=106-r)return x<(Math.abs(z)+r<3.38?-45:-8)+r||Math.abs(z)>106-r
  if(x>=144+r)return x>356-r||Math.abs(z)>156-r
  return !bridges.some(center=>Math.abs(center-z)<5.9-r)
 }
 export function district(x,z){
+ if(z<=-206)return z<-271?'Runway 09':x<142?'Hangar Row':'Barkside International'
+ if(z<-106&&x<106)return 'Gull Causeway'
+ if(z<-156&&x>=106)return 'Airport Express'
  if(x<106)return ''
  if(x<144)return z<-50?'North Span':z>50?'Freight Bridge':'Sunset Bridge'
  if(z<-100)return 'Coconut Heights'
@@ -38,8 +45,8 @@ export function island({S,G,box,ball,cyl,rod,group,sign,batch,blocks,palm,white,
   for(let x=107;x<145;x+=5)box(G,gold,x,.023,z,2.4,.01,.15)
  }
  for(let i of [-1,1]){
-  box(G,stone,250,.1,i*156,212,.26,1)
-  box(G,white,250,.78,i*156,212,.26,.26)
+  box(G,stone,i<0?244:250,.1,i*156,i<0?200:212,.26,1)
+  box(G,white,i<0?244:250,.78,i*156,i<0?200:212,.26,.26)
  }
  box(G,stone,356,.21,0,.86,.49,312)
  for(let z=-150;z<=150;z+=50){

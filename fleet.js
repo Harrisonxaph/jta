@@ -86,7 +86,7 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
    move(o)
   }
  }
- for(const a of [[3.5,-12,0,2],[46,18,PI,3],[82,-97,-PI/2,4],[153,38,0,1],[224,62,0,4],[272,62,0,2],[347,-64,PI,3],[304,119,0,2]])addCar(...a)
+ for(const a of [[3.5,32,0,1],[43,-226,0,4],[214,-226,0,1],[336,-232,0,3],[3.5,-12,0,2],[46,18,PI,3],[82,-97,-PI/2,4],[153,38,0,1],[224,62,0,4],[272,62,0,2],[347,-64,PI,3],[304,119,0,2]])addCar(...a)
  const temp=new Vector3()
  function inside(o,x,z,r){
   const q=o.g.position
@@ -102,6 +102,15 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
    if(!hit(1,z,1.98)&&!hit(3.21,z+.68,.5))return z
   }
   return 14
+ }
+ function locate(name,player){
+  if(models[current].name===name)return car.position
+  let best,score=Infinity
+  for(const o of others)if(models[o.k].name===name){
+   const d=player.distanceTo(o.g.position)+(o.route?500:0)
+   if(d<score){best=o.g.position;score=d}
+  }
+  return best
  }
  function nearest(){
   let best=null,dist=min(3.65,car.position.distanceTo(dog.position))
@@ -162,5 +171,5 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
    m.fillRect(o.g.position.x-1.6,o.g.position.z-1.6,3.2,3.2)
   }
  }
- return {spawn,hit,nearest,take,tick,paint,draw,get model(){return models[current]}}
+ return {locate,spawn,hit,nearest,take,tick,paint,draw,get model(){return models[current]}}
 }

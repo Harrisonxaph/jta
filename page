@@ -37,7 +37,7 @@ kbd{display:none}
 #pad .drift{bottom:calc(6% + 86px);font-size:15px}
 #pad .tool{width:44px;height:44px;font-size:14px;top:calc(4% + 85px)}
 #pad .reset{right:calc(4% + 49px)}
-#pad:not(.driving) .carOnly,#pad.driving .dogOnly{display:none}
+#pad:not(.driving) .carOnly,#pad.driving .dogOnly,#pad.airborne .dogOnly{display:none}
 @media(orientation:portrait){footer{bottom:calc(6% + 163px)}}
 @media(max-height:370px){#map{top:calc(3% + 58px);width:45px}#pad .tool{top:4%;right:145px}#pad .reset{right:195px}}
 }
@@ -61,7 +61,7 @@ kbd{display:none}
 #wallet{margin-left:auto;color:#66f3b7}
 #menu #close{background:#ffcf32;color:#11243c}
 #menu .columns{display:grid;grid-template-columns:1.28fr 1fr;gap:15px;margin-top:12px}
-#atlas{width:100%;display:block;cursor:crosshair;border-radius:10px}
+#atlas{width:100%;max-width:370px;margin:auto;display:block;cursor:crosshair;border-radius:10px}
 #list{display:grid;gap:6px;align-content:start}
 #list button{text-align:left}
 #list b{float:right;color:#66f3b7}
@@ -108,7 +108,7 @@ kbd{display:none}
 <dialog id="menu">
 <div class="bar"><span class="title">BAY JOBS</span><button id="sky">Day</button><button id="audio">Muted</button><span id="wallet"></span><button id="abort">Cancel route</button><button id="close">Resume</button></div>
 <div class="columns"><div>
-<canvas id="atlas" width="840" height="680"></canvas>
+<canvas id="atlas" width="840" height="976"></canvas>
 <small>Tap a road to replace your route. White marks you, red marks your car.</small>
 <div id="paint">GARAGE <button value="0xe51e21" aria-label="Red"></button><button value="0x13c2ab" aria-label="Turquoise"></button><button value="0xffcd28" aria-label="Yellow"></button><button value="0x8e55ff" aria-label="Violet"></button><button value="0x162338" aria-label="Midnight"></button><button id="upgrade">Turbo</button></div>
 <small>Free resprays. Turbo improves acceleration across your fleet.</small>

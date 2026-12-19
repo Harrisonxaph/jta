@@ -9,8 +9,8 @@ export function town({G,box,cyl,ball,rod,group,sign,posts,blocks,palm,white,ston
   blocks.push([x,z,w/2,d/2]);box(G,c,x,.01,z,w+.6,.24,d+.6)
  }
  for(let i of [-1,1]){
-  box(G,white,49,.55,i*106,114,.25,.3)
-  for(let x=-7;x<=106;x+=4)box(G,wood,x,.4,i*106,.25,1.3,.25)
+  box(G,white,i<0?56:49,.55,i*106,i<0?99:114,.25,.3)
+  for(let x=i<0?8:-7;x<=106;x+=4)box(G,wood,x,.4,i*106,.25,1.3,.25)
  }
  // Boardwalk and ferry landing
  for(let i=0;i<38;i++)box(G,i%2?0xb7774c:0xc98958,-9-i,.055,0,.98,.17,7)

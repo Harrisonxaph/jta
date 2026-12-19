@@ -1,3 +1,5 @@
+import {flight} from './flight.js'
+import {airport,causeway} from './airport.js'
 import {jumps,stunts} from './stunts.js'
 import {soundtrack} from './audio.js'
 import {coast} from './coast.js'
@@ -157,7 +159,7 @@ rod(boat,white,[0,.98,1],[0,6.52,0],1.22,.01,3)
 rod(boat,z%3?gold:red,[0,1,-1.23],[0,5.63,0],1,.01,3)
 }
 for(let i=0;i<50;i++){
-let a=i*2.4,r=266+rand()*50
+let a=i*2.4,r=sin(a)<0?407+rand()*50:266+rand()*50
 cyl(G,0x538793,153+r*cos(a),0,r*sin(a),42,15+rand()*48,4,8)
 let g=group(G,148+220*cos(a),32+rand()*25,203*sin(a))
 for(let j=-1;j<=1;j++)mesh(g,new T.SphereGeometry(1,10,6),white,j*6,0,0).scale.set(8,j?2:4,6)
@@ -199,6 +201,7 @@ let b=group(S,x,1.27,z);bones.push(b)
 box(b,gold,0,0,0,1.3,.29,.26,.1)
 for(let i of [-1,1])for(let j of [-1,1])ball(b,gold,.64*i,.142*j,0,.218)
 b.rotation.z=.38}
+const fly=airport({G,S,box,cyl,ball,rod,group,batch,blocks,sign,white,red,dark,glass,gold,stone,palm,P})
 const spin=island({S,G,box,ball,cyl,rod,group,sign,batch,blocks,palm,white,stone,dark,gold,glass,red,P,colors,rand})
 const updatePeople=pedestrians({batch,S,group,box,cyl,white,dark,colors,P,car})
 let keys={},drive=false,v=0,slide=0,turn=0,cam=.52,orbit=.52,drag=false,help=false,time=0,steps=0,score=0,zoom=0
@@ -214,17 +217,20 @@ updatePeople.onCollision=patrol.report
 const music=soundtrack($)
 const lighting=coast({S,C,sun,sea,car,mats,glass,$,group,box,cyl,ball,patrol})
 const attacks=combat({note:music.note,report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked:(x,z,r)=>blocked(x,z,r)||vehicles.hit(x,z,r),group,box,ball,$})
-const jobs=activities({S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land})
+const jobs=activities({aircraft:()=>air,S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land})
 const tricks=stunts({S,G,box,group,batch,car,jobs,music,$})
+const air=flight({S,dog,car,vehicles,group,box,cyl,ball,rod,sign,blocked,jobs,white,dark,gold})
 onkeydown=e=>{
 if(e.code==='KeyM'&&!e.repeat){jobs.toggle();return}
 if(jobs.paused)return
-if(!drive&&!e.repeat)attacks.press(e.code)
+if(!drive&&!air.active&&!e.repeat)attacks.press(e.code)
 keys[e.code]=1;if(e.repeat)return
-if(e.code==='KeyR'){clearInput();jobs.cancel('Free roam');patrol.stop();reset()}
+if(e.code==='KeyR'){clearInput();jobs.cancel('Free roam');patrol.stop();air.reset();reset();tricks.clear()}
 if(e.code==='KeyC')zoom=1-zoom
 if(e.code==='KeyH')help=!help
 if(e.code==='KeyE'&&!tricks.flying){
+if(air.active){clearInput();air.land();return}
+if(!drive&&air.ready()){clearInput();orbit=-1.52;air.board();return}
 if(!drive&&vehicles.nearest()){const target=vehicles.nearest();vehicles.take(target);jobs.toast((target.route?"Hijacked  ·  ":"Driving  ·  ")+vehicles.model.name);turn=v=slide=0}
 if(!drive&&distance()<3.65){releaseStick();drive=true;car.add(dog);dog.position.set(-.45,.875,.264);dog.rotation.y=0;orbit=0}
 else if(drive&&abs(v)<2){
@@ -282,11 +288,11 @@ R.domElement.onlostpointercapture=e=>{if(lookId===e.pointerId)drag=false}
 R.domElement.onpointermove=e=>{if(drag&&e.pointerId===lookId){orbit-=(e.clientX-lastX)*.009;lastX=e.clientX}}
 let ctx=$('map').getContext('2d')
 function map(p){
-let m=ctx;m.save();m.translate(150,150);m.rotate(cam);m.scale(2,2);m.translate(-p.x,-p.z)
-land(m);jobs.draw(m)
+let m=ctx;m.save();m.translate(150,150);m.rotate(cam);const scale=air.active?.78:2;m.scale(scale,scale);m.translate(-p.x,-p.z)
+land(m);jobs.draw(m,true)
 for(let b of bones)if(b.visible){m.fillStyle='#ffc329';m.strokeStyle='#995808';m.beginPath();m.arc(b.position.x,b.position.z,2.9,0,7);m.fill();m.stroke()}
 if(!drive){m.fillStyle='#e32e31';m.fillRect(car.position.x-2,car.position.z-2,4,4)}
-vehicles.draw(m,p);patrol.draw(m);m.restore();m.save();m.translate(150,150);m.rotate(cam-(drive?car:dog).rotation.y);m.fillStyle='white';m.strokeStyle='#17263b';m.lineWidth=5;m.beginPath();m.moveTo(0,-21);m.lineTo(15,16);m.lineTo(0,10);m.lineTo(-15,16);m.closePath();m.fill();m.stroke();m.restore()}
+vehicles.draw(m,p);patrol.draw(m);m.restore();m.save();m.translate(150,150);m.rotate(cam-(air.active?air.craft:drive?car:dog).rotation.y);m.fillStyle='white';m.strokeStyle='#17263b';m.lineWidth=5;m.beginPath();m.moveTo(0,-21);m.lineTo(15,16);m.lineTo(0,10);m.lineTo(-15,16);m.closePath();m.fill();m.stroke();m.restore()}
 let lastHint,lastPrompt,lastSpeed,lastStreet
 let diff=a=>Math.atan2(sin(a),cos(a)),prev=performance.now()
 function frame(now){
@@ -297,6 +303,29 @@ let f=+(keys.KeyW||keys.ArrowUp||0)-(keys.KeyS||keys.ArrowDown||0),s=+(keys.KeyA
 s=s||stickX
 if(!drive)f=f||stickY
 $('pad').classList.toggle('driving',drive)
+$('pad').classList.toggle('airborne',air.active)
+if(air.active){
+ air.update(dt,f,s,cam,time)
+ const position=air.craft.position
+ vehicles.tick(dt,position,true)
+ spin(time);fly(time);updatePeople(dt,position,false,0)
+ patrol.update(dt,position,true,50)
+ attacks.update(dt,true,keys)
+ cam+=diff(orbit-cam)*(1-Math.exp(-dt*5))
+ const pull=(zoom?1.6:1)*max(1,.73/C.aspect)
+ const focus=position.clone();focus.y+=1.3
+ const altitude=position.y/62
+ const eye=focus.clone().add(new V(sin(cam)*18*pull,(7+altitude*18)*pull,cos(cam)*18*pull))
+ C.position.lerp(eye,1-Math.exp(-dt*6));C.lookAt(focus)
+ sun.position.copy(focus).add(new V(-32,46,19));sun.target.position.copy(focus)
+ jobs.update(dt,position,false,time,0);map(position)
+ $('street').textContent='Bay Air · '+Math.round(position.y)+'m'
+ $('promptBox').style.display='flex';$('promptBox').innerHTML='<kbd>E</kbd> '+air.label
+ $('hint').innerHTML='W A S D　 Fly<br>Drag　 Look around<br>E　 Land on clear ground'
+ $('speed').hidden=true
+ lastPrompt=lastHint=lastStreet=null
+ lighting(time,position,false);R.render(S,C);requestAnimationFrame(frame);return
+}
 vehicles.tick(dt,p,drive)
 if(drive){
 let brake=f*v<0
@@ -322,7 +351,7 @@ return vehicles.hit(x,z,.32)||blocked(x,z,.37)||abs(d.x)<1.36&&abs(d.z)<2.52}
 if(drive&&hit(p.x,p.z))a.rotation.y=h=oldH;for(let k=0;k<4;k++){
 if(!hit(p.x+dx*dt/4,p.z))p.x+=dx*dt/4;else if(drive&&abs(dx)>abs(dz)){v*=-.23;slide=0;break}
 if(!hit(p.x,p.z+dz*dt/4))p.z+=dz*dt/4;else if(drive&&abs(dz)>=abs(dx)){v*=-.23;slide=0;break}}
-tricks.update(dt,drive,v,slide);spin(time);updatePeople(dt,p,drive,v)
+tricks.update(dt,drive,v,slide);spin(time);fly(time);updatePeople(dt,p,drive,v)
 if(patrol.update(dt,p,drive,drive?v:Math.hypot(dx,dz))){
  clearInput();jobs.cancel('Job failed');drive=false;S.add(dog);reset();tricks.clear()
  requestAnimationFrame(frame);return
@@ -342,22 +371,23 @@ for(let k=1;k<=20;k++){let q=focus.clone().lerp(goal,k/20);if(blocks.some(([x,z,
 C.position.lerp(goal,now<100||!C.position.length()?1:1-Math.exp(-dt*10));C.lookAt(focus)
 C.updateMatrixWorld();attacks.update(dt,drive,keys)
 sun.position.copy(focus).add(new V(-32,46,19));sun.target.position.copy(focus)
-jobs.update(dt,p,drive,time);map(p)
+jobs.update(dt,p,drive,time,v);map(p)
 let {x,z}=p
 const street=district(x,z)||(x<-8?'Ferry Pier':x<6?'Ocean Drive':abs(x-50)<5?'Palm Avenue':x>95?'East Quay':abs(z+100)<6?'Lighthouse Road':abs(z+50)<6?'Coral Street':abs(z)<6?'Pier Street':abs(z-50)<6?'Market Street':z>94?'South Beach':z<-55?'Old Port':x<50?(z<0?'Fountain Park':'Fish Market'):z>55?'Clock Square':z<0?'Rose Lane':'Shell Lane')
 if(street!==lastStreet){$('street').textContent=street;lastStreet=street}
 $("speed").style.bottom=help?"auto":"";$("speed").style.top=help?"18%":"";$("speed").hidden=!drive;const kmh=Math.round(abs(v)*3.6)
 if(drive&&lastSpeed!==kmh){lastSpeed=kmh;$('speed').innerHTML=kmh+' <b>KM/H</b>'}
 const nearby=drive?null:vehicles.nearest()
-let msg=drive?abs(v)<2&&!tricks.flying?'<kbd>E</kbd> Exit car':'':nearby?'<kbd>E</kbd> '+(nearby.route?'Hijack':'Take car'):distance()<3.65?'<kbd>E</kbd> Enter car':''
+let msg=!drive&&air.ready()?'<kbd>E</kbd> Fly helicopter':drive?abs(v)<2&&!tricks.flying?'<kbd>E</kbd> Exit car':'':nearby?'<kbd>E</kbd> '+(nearby.route?'Hijack':'Take car'):distance()<3.65?'<kbd>E</kbd> Enter car':''
 if(msg!==lastPrompt){lastPrompt=msg;$('promptBox').style.display=msg?'flex':'none';$('promptBox').innerHTML=msg}
 if(lastHint!==drive+2*help){lastHint=drive+2*help;$('hint').innerHTML=(drive?'W A S D　 Drive<br>Space　 Handbrake':'W A S D　 Move<br>F　 Punch　 ·　 G　 Shoot')+'<br>M　 Map & jobs<br>C　 Camera　 ·　 H　 Help'+(help?'<br>Drag　 Look around<br>Shift　 Run　 ·　 R　 Reset<br>Stop to exit with E<br>Collect 12 golden bones':'')}
 lighting(time,p,drive);R.render(S,C);if($('loading'))$('loading').remove();requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
 
 function land(m){
-m.fillStyle='#34bed4';m.fillRect(-300,-300,800,800);m.fillStyle='#f6d990';m.fillRect(-24,-114,136,228);m.fillStyle='#fff5df';m.fillRect(-6,-106,112,212);m.fillRect(144,-156,212,312);for(const z of [-100,0,100])m.fillRect(106,z-6,38,12)
+m.fillStyle='#34bed4';m.fillRect(-300,-500,800,800);m.fillStyle="#fff5df";m.fillRect(-8,-306,364,100);m.fillRect(344,-206,12,50);for(let z=-206;z<-106;z++)m.fillRect(causeway(z)-6,z,12,1.7);m.fillStyle="#aec7cb";m.fillRect(0,-299,350,26);m.fillStyle='#f6d990';m.fillRect(-24,-114,136,228);m.fillStyle='#fff5df';m.fillRect(-6,-106,112,212);m.fillRect(144,-156,212,312);for(const z of [-100,0,100])m.fillRect(106,z-6,38,12)
 m.fillStyle='#f07723'
 for(const [x,z,side] of jumps)m.fillRect(x-(side?5:2),z-(side?2:5),side?10:4,side?4:10)
 m.fillStyle='#859fa6';m.fillRect(-45,-3,40,6);for(let [x,z,w,d] of blocks){m.fillStyle=w===6.5?"#6fb970":"#859fa6";m.fillRect(x-w,z-d,w*2,d*2)}
+air.draw(m)
 }

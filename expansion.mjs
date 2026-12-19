@@ -41,11 +41,12 @@ for(const [i,job] of jobs.entries()){
   assert(grid.some(n=>Math.hypot(n.x-x,n.z-z)<5))
   if(i===1&&!run.step)assert.equal(run.advance(1,{x,z},'Cab',false,noop),'Take a Comet')
   if(i===2&&run.step===job.points.length-1)assert.equal(run.advance(1,{x,z},'Cab',true,noop),'Lose the police')
-  result=run.advance(1,{x,z},'Comet',false,()=>alarm++)
+  if(i===6&&run.step===1)assert.equal(run.advance(1,{x,z},'Cab',false,noop,10),'Stop for passenger')
+  result=run.advance(1,{x,z,y:62},job.air?'Helicopter':job.model||'Comet',false,()=>alarm++)
  }
  assert.equal(result,'Paid')
  if(i===2)assert.equal(alarm,3)
- if(job.limit)assert.equal(contract(i).advance(job.limit+1,new Vector3(),'Cab',false,noop),'Time up')
+ if(job.limit)assert.equal(contract(i).advance(job.limit+1,new Vector3(),job.air?'Helicopter':'Cab',false,noop),'Time up')
 }
 console.log('Parked swaps, hijacking, reset, bridges, jobs and time limits passed')
 
