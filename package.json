@@ -6,7 +6,9 @@
     "three": "^0.180.0"
   },
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "test": "node collision.mjs"
   },
-  "name": "jta"
+  "name": "jta",
+  "type": "module"
 }

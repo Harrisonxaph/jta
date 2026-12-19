@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><title>Barkside Bay</title><style>
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>Barkside Bay</title><style>
 @font-face{font-family:B;src:url(data:font/woff2;base64,FONT)}
 body{margin:0;overflow:hidden;background:#74d7ff;color:white;font:24px B;user-select:none}
 #ui{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 3px 4px #12283d66)}
@@ -12,8 +12,40 @@ kbd{background:white;color:#132438;font:bold 16px Arial;padding:5px 9px;border-r
 #hint{right:3%;bottom:5%;font:600 13px Arial;background:#102338aa;line-height:2}
 #speed{right:3%;bottom:calc(5% + 106px);font-size:36px}
 @media(max-width:780px){#hint{display:none}footer{font-size:17px}}
+body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#street{position:absolute;left:3%;top:calc(3% + clamp(46px,5vw,86px));font-size:20px;text-shadow:1px 2px 3px #14263a}
+#pad{display:none}
+@media(any-pointer:coarse),(max-width:780px){
+#ui{filter:none;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#pad{display:block}
+#hint{display:none}
+header{font-size:28px}#street{top:calc(3% + 35px);font-size:17px}
+aside,#speed{padding:4px 10px;font-size:19px;border-radius:10px}
+#speed{top:calc(4% + 42px);bottom:auto}
+#map{bottom:auto;top:calc(3% + 66px);width:min(21vw,18vh);border-width:3px}
+footer{pointer-events:auto;background:#ffda35;color:#14263a;padding:12px 19px;font-size:21px;bottom:7%;border:2px solid white}
+kbd{display:none}
+#pad button,#stick{pointer-events:auto;position:absolute;display:grid;place-items:center;background:#102338b8;border:2px solid #ffffffbe;color:white;border-radius:50%;font:18px B;width:58px;height:58px;bottom:6%;right:4%}
+#pad button:active{background:#ffbf20;color:#102338}
+#stick{left:5%;width:112px;height:112px;background:#10233870}
+#stick i{border-radius:50%;width:52px;height:52px;background:#fff9eaea;box-shadow:0 3px 8px #0005}
+#pad .gas{height:80px;background:#00866eda;border-radius:25px}
+#pad .reverse{right:calc(4% + 66px)}
+#pad .drift{bottom:calc(6% + 86px);font-size:15px}
+#pad .tool{width:44px;height:44px;font-size:14px;top:calc(4% + 85px)}
+#pad .reset{right:calc(4% + 49px)}
+#pad:not(.driving) .carOnly,#pad.driving .dogOnly{display:none}
+@media(orientation:portrait){footer{bottom:calc(6% + 163px)}}
+@media(max-height:370px){#map{top:calc(3% + 58px);width:45px}#pad .tool{top:4%;right:145px}#pad .reset{right:195px}}
+}
 </style><div id=ui><header>BARKSIDE <b>BAY</b></header>
-<aside><svg width="35" height="29" viewBox="-20 -15 40 30"><path transform="rotate(-27)" fill="#ffdb42" d="M-10 -4C-17 -16 -24 -2 -16 0C-24 4 -14 15 -10 4H10C16 16 24 2 16 0C24 -4 15 -15 10 -4Z"/></svg><span id=count>0 / 12</span></aside>
+<div id="street"></div><div id="pad">
+<div id="stick"><i></i></div>
+<button class="tool" data-key="KeyC">CAM</button><button class="tool reset" data-key="KeyR">RESET</button>
+<button class="dogOnly" data-key="ShiftLeft">RUN</button>
+<button class="carOnly gas" data-key="KeyW">GAS</button>
+<button class="carOnly reverse" data-key="KeyS">REV</button>
+<button class="carOnly drift" data-key="Space">DRIFT</button></div><aside><svg width="35" height="29" viewBox="-20 -15 40 30"><path transform="rotate(-27)" fill="#ffdb42" d="M-10 -4C-17 -16 -24 -2 -16 0C-24 4 -14 15 -10 4H10C16 16 24 2 16 0C24 -4 15 -15 10 -4Z"/></svg><span id=count>0 / 12</span></aside>
 <canvas id=map width=300 height=300></canvas><footer id=promptBox></footer><div id=hint>W A S D　 Move<br>C　 Camera　 ·　 H　 Help</div><div hidden id=speed></div></div><script>
 GAME
 </script>

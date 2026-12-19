@@ -1,0 +1,17 @@
+const {chromium}=require('playwright-core');(async()=>{
+let b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
+try{
+let p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})
+p.on('pageerror',console.log);await p.setContent(require('fs').readFileSync('index.html','utf8'));await p.waitForSelector('footer kbd',{state:'attached'});await p.screenshot({path:'/tmp/phone.jpg'})
+await p.tap('footer');await p.waitForSelector('.gas')
+await p.setViewportSize({width:844,height:390})
+let session=await p.context().newCDPSession(p)
+let touch=(type,touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints})
+let q=await p.locator('.gas').boundingBox()
+await touch('touchStart',[{x:q.x+20,y:q.y+20}])
+await p.waitForFunction(()=>parseInt(document.querySelector('#speed').textContent)>25)
+await p.screenshot({path:'/tmp/go.jpg'})
+await touch('touchEnd',[])
+await p.tap('.reset');await p.tap('footer');await p.waitForSelector('.dogOnly')
+console.log('Touch enter, drive, reset, exit passed')
+}finally{await b.close()}})()

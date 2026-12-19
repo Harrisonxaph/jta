@@ -1,0 +1,58 @@
+export function pedestrians({S,group,box,cyl,white,dark,colors,P,car}){
+ const crowd=[]
+ function walker(x,z,horizontal,range,offset){
+  const n=crowd.length,root=group(S,x,0,z),body=group(root,0,.91,0)
+  const skin=[0xb86c43,0xf4bc8b,0x844932,0xe29d6b][n%4],shirt=colors[n%6],limbs=[]
+  box(body,shirt,0,.24,0,.48,.61,.29)
+  box(body,skin,0,.76,0,.344,.4,.35)
+  box(body,n%2?dark:0x64371c,0,.955,-.03,.389,.15,.41)
+  box(body,dark,0,.802,.18,.36,.078,.036)
+  if(n%3===0)cyl(body,0xffc951,0,1.05,0,.325,.075)
+  for(let i of [-1,1]){
+   let leg=group(body,i*.126,-.035,0),arm=group(body,i*.31,.47,0)
+   limbs.push(leg,arm)
+   box(leg,0x254967,0,-.214,0,.209,.48,.244)
+   box(leg,skin,0,-.603,0,.16,.34,.17)
+   box(leg,white,0,-.796,.04,.205,.15,.326)
+   box(arm,shirt,0,-.115,0,.154,.26,.218)
+   box(arm,skin,0,-.413,0,.142,.368,.166)
+  }
+  crowd.push({root,body,limbs,x,z,horizontal,range,t:offset,down:0,speed:1.04+(n%5)*.167})
+ }
+ for(let z of [-100,-50,0,50,100])for(let x of [0,50,100]){
+  walker(x,z+(z===100?-7:7),true,6.6,x===0&&z===0?3.7:((x+z+200)*.173)%22)
+  walker(x===100?94.6:x-5.64,z===100?81:z===-100?-81:z,false,19,(z+x+110)*.32)
+  if(x!==100)walker(x+25,z+(z===100?-5.14:5.14),true,23,(z+125)*.51)
+ }
+ return function update(dt,player,drive,speed){
+  const h=car.rotation.y,s=Math.sin(h),c=Math.cos(h)
+  for(let w of crowd){
+   const {root,body,limbs,x,z,horizontal,range}=w,p=root.position
+   let dx=p.x-car.position.x,dz=p.z-car.position.z
+   const near=Math.abs(c*dx-s*dz)<1.29&&Math.abs(s*dx+c*dz)<2.49
+   if(near&&drive&&Math.abs(speed)>2&&!w.down){
+    w.down=2.8
+    root.rotation.y=h+(speed>0?P:0)
+    w.force=Math.min(5,Math.abs(speed)*.35)
+   }
+   if(w.down){
+    w.down=Math.max(0,w.down-dt)
+    const age=2.8-w.down,u=Math.min(1,age/.56),tilt=Math.min(u,w.down/.55)
+    body.rotation.x=tilt*P/2
+    body.position.y=.91-.7*tilt+3.8*u*(1-u)
+    body.position.z=w.force*(1-(1-u)**2)*Math.min(1,w.down/.88)
+    limbs.forEach((l,i)=>l.rotation.x=(i%2?-1.8:.35)*tilt)
+    if(near&&w.down<.85)w.down=.85
+   }else{
+    if(!near||Math.abs(speed)>2)w.t+=dt*w.speed
+    else continue
+    const phase=w.t%(range*4),d=range-Math.abs(phase-2*range)
+    p.set(x+(horizontal?d:0),.09,z+(horizontal?0:d))
+    root.rotation.y=(horizontal?P/2:0)+(phase>range*2?P:0)
+    body.position.y=.91+.037*Math.abs(Math.sin(w.t*4))
+    limbs.forEach((l,i)=>l.rotation.x=Math.sin(w.t*4)*(i===0||i===3?.46:-.46))
+   }
+   root.visible=(p.x-player.x)**2+(p.z-player.z)**2<43**2
+  }
+ }
+}

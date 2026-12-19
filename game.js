@@ -1,14 +1,16 @@
+import {pedestrians} from "./people.js"
+import {town} from './town.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 const S=new T.Scene,C=new T.PerspectiveCamera(54,1,.04,460),R=new T.WebGLRenderer({antialias:true}),V=T.Vector3,P=Math.PI,{sin,cos,abs,min,max}=Math
 document.body.append(R.domElement)
-onresize=()=>{C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);R.setPixelRatio(min(devicePixelRatio,1.6))};onresize()
+onresize=()=>{C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);R.setPixelRatio(min(devicePixelRatio,matchMedia("(any-pointer:coarse)").matches?1.15:1.6))};onresize()
 S.fog=new T.FogExp2(0xffeed9,.009)
 S.background=new T.Color(0x71d7ff)
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap
 let sun=new T.DirectionalLight(0xffebcc,2.25)
-sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
+sun.castShadow=true;sun.shadow.mapSize.set(1024,1024)
 Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,near:1,far:115});sun.shadow.normalBias=.023
 S.add(sun,sun.target,new T.HemisphereLight(0xfffaff,0xffdaca,1.74))
 const white=0xfff7e6,dark=0x172233,black=0x191820,red=0xe51e21,gold=0xffbc17,tan=0xb25118,chrome=0xc6d4da,glass=0x175470
@@ -139,8 +141,11 @@ for(let i=0;i<5;i++)cyl(G,i%2?red:white,-24,3.55+i*2.75,z,2.63-i*.21,2.77,2.42-i
 cyl(G,dark,-24,16,z,2.2,.46);cyl(G,gold,-24,17,z,1.31,2);cyl(G,red,-24,18.75,z,2,1.6,.01)}
 batch(G)
 let names=['SURF CLUB','GELATO','CAFE','MARINA','PIZZA','PALMS'],colors=[0x52cec0,0xff937c,0xffcf73,0x87c9eb,0xffaf92,0xffe6ad]
+town({G,box,cyl,ball,rod,group,sign,posts,blocks,palm,white,stone,dark,gold,glass,red,P,colors})
+batch(G)
 for(let x of [25,75])for(let z of [-75,-25,25,75]){
-blocks.push([x,z]);box(G,stone,x,.014,z,40,.22,40)
+if(z!==-75&&!(x===25&&z===25))continue
+blocks.push([x,z,17.25,17.25]);box(G,stone,x,.014,z,40,.22,40)
 for(let i=0;i<4;i++)for(let j=0;j<4;j++){
 if(i*j&&(i!==3&&j!==3))continue
 let g=group(G,x+(i-1.5)*8.55,0,z+(j-1.5)*8.55)
@@ -167,33 +172,56 @@ let b=group(S,x,1.27,z);bones.push(b)
 box(b,gold,0,0,0,1.3,.29,.26,.1)
 for(let i of [-1,1])for(let j of [-1,1])ball(b,gold,.64*i,.142*j,0,.218)
 b.rotation.z=.38}
+const updatePeople=pedestrians({S,group,box,cyl,white,dark,colors,P,car})
 let keys={},drive=false,v=0,slide=0,turn=0,cam=.52,orbit=.52,drag=false,help=false,time=0,steps=0,score=0,zoom=0
 let $=id=>document.getElementById(id)
 function reset(){car.position.set(1,0,14);car.rotation.set(0,0,0);dog.position.set(3.21,0,14.68);dog.rotation.y=-1.85;cam=orbit=.52;turn=v=slide=0}
 reset()
 function distance(){return dog.position.distanceTo(car.position)}
 function blocked(x,z,r){
-return x<-8+r||x>106-r||abs(z)>106-r||blocks.some(([a,b])=>abs(a-x)<17.25+r&&abs(b-z)<17.25+r)||posts.some(([a,b])=>Math.hypot(a-x,b-z)<r+.22)}
+return x<(abs(z)+r<3.38?-45:-8)+r||x>106-r||abs(z)>106-r||blocks.some(([a,b,w,d])=>abs(a-x)<w+r&&abs(b-z)<d+r)||posts.some(([a,b])=>Math.hypot(a-x,b-z)<r+.22)}
 onkeydown=e=>{
 keys[e.code]=1;if(e.repeat)return
 if(e.code==='KeyR')reset()
 if(e.code==='KeyC')zoom=1-zoom
 if(e.code==='KeyH')help=!help
 if(e.code==='KeyE'){
-if(!drive&&distance()<3.65){drive=true;car.add(dog);dog.position.set(-.45,.875,.264);dog.rotation.y=0;orbit=0}
+if(!drive&&distance()<3.65){releaseStick();drive=true;car.add(dog);dog.position.set(-.45,.875,.264);dog.rotation.y=0;orbit=0}
 else if(drive&&abs(v)<2){
 for(let i of [1,-1]){
 let p=car.localToWorld(new V(i*2,0,0))
-if(!blocked(p.x,p.z,.37)){drive=false;S.add(dog);dog.position.set(p.x,0,p.z);dog.rotation.y=car.rotation.y;v=slide=0;break}}}
+if(!blocked(p.x,p.z,.37)){releaseStick();keys.Space=keys.KeyW=keys.KeyS=0;drive=false;S.add(dog);dog.position.set(p.x,0,p.z);dog.rotation.y=car.rotation.y;v=slide=0;break}}}
 }}
 onkeyup=e=>keys[e.code]=0;onblur=()=>{keys={};drag=false}
-onpointerdown=()=>drag=true;onpointerup=()=>drag=false
-onpointermove=e=>{if(drag)orbit-=e.movementX*.006}
+let stickX=0,stickY=0,stickId,lookId,lastX
+const stick=$('stick')
+function releaseStick(){
+ stickX=stickY=0;stickId=null;stick.firstElementChild.style.transform=''
+}
+function steer(e){
+ if(stickId!==e.pointerId)return
+ const b=stick.getBoundingClientRect(),x=b.left+b.width/2-e.clientX,y=b.top+b.height/2-e.clientY
+ let scale=max(37,Math.hypot(x,y))
+ stickX=abs(x)>5?x/scale:0;stickY=abs(y)>5?y/scale:0
+ stick.firstElementChild.style.transform='translate('+(-37*x/scale)+'px,'+(-37*y/scale)+'px)'
+}
+stick.onpointerdown=e=>{stick.setPointerCapture(stickId=e.pointerId);steer(e)}
+stick.onpointermove=steer
+stick.onlostpointercapture=e=>{if(e.pointerId===stickId)releaseStick()}
+for(let button of document.querySelectorAll('#pad button,footer')){
+ const code=button.dataset.key||'KeyE'
+ button.onpointerdown=e=>{button.setPointerCapture(e.pointerId);onkeydown({code})}
+ button.onlostpointercapture=()=>keys[code]=0
+}
+onblur=()=>{keys={};drag=false;releaseStick()}
+R.domElement.onpointerdown=e=>{R.domElement.setPointerCapture(lookId=e.pointerId);lastX=e.clientX;drag=true}
+R.domElement.onlostpointercapture=e=>{if(lookId===e.pointerId)drag=false}
+R.domElement.onpointermove=e=>{if(drag&&e.pointerId===lookId){orbit-=(e.clientX-lastX)*.009;lastX=e.clientX}}
 let ctx=$('map').getContext('2d')
 function map(p){
 let m=ctx;m.save();m.translate(150,150);m.rotate(cam);m.scale(2,2);m.translate(-p.x,-p.z)
 m.fillStyle='#34bed4';m.fillRect(-300,-300,800,800);m.fillStyle='#f6d990';m.fillRect(-24,-114,136,228);m.fillStyle='#fff5df';m.fillRect(-6,-106,112,212)
-m.fillStyle='#859fa6';for(let [x,z] of blocks)m.fillRect(x-20,z-20,40,40)
+m.fillStyle='#859fa6';m.fillRect(-45,-3,40,6);for(let [x,z,w,d] of blocks){m.fillStyle=w===6.5?"#6fb970":"#859fa6";m.fillRect(x-w,z-d,w*2,d*2)}
 for(let b of bones)if(b.visible){m.fillStyle='#ffc329';m.strokeStyle='#995808';m.beginPath();m.arc(b.position.x,b.position.z,2.9,0,7);m.fill();m.stroke()}
 if(!drive){m.fillStyle='#e32e31';m.fillRect(car.position.x-2,car.position.z-2,4,4)}
 m.restore();m.save();m.translate(150,150);m.rotate(cam-(drive?car:dog).rotation.y);m.fillStyle='white';m.strokeStyle='#17263b';m.lineWidth=5;m.beginPath();m.moveTo(0,-21);m.lineTo(15,16);m.lineTo(0,10);m.lineTo(-15,16);m.closePath();m.fill();m.stroke();m.restore()}
@@ -201,6 +229,9 @@ let diff=a=>Math.atan2(sin(a),cos(a)),prev=performance.now()
 function frame(now){
 let dt=min(.08,(now-prev)/1000);prev=now;time+=dt
 let f=+(keys.KeyW||keys.ArrowUp||0)-(keys.KeyS||keys.ArrowDown||0),s=+(keys.KeyA||keys.ArrowLeft||0)-(keys.KeyD||keys.ArrowRight||0),a=drive?car:dog,p=a.position,h=a.rotation.y,oldH=h,dx=0,dz=0
+s=s||stickX
+if(!drive)f=f||stickY
+$('pad').classList.toggle('driving',drive)
 if(drive){
 let brake=f*v<0
 v+=(brake?22:f<0?8:12)*f*dt
@@ -216,7 +247,7 @@ for(let l of lights)l.material.color.set(brake||keys.Space?0xff9871:0xef1a0b)
 if(!drag&&abs(v)>1)orbit*=Math.exp(-dt*3)
 }else if(s||f){
 let angle=cam+Math.atan2(s,f);a.rotation.y+=diff(angle-h)*(1-Math.exp(-13*dt))
-let speed=keys.ShiftLeft?8:4.7;dx=-sin(angle)*speed;dz=-cos(angle)*speed;steps+=dt*speed*3
+let speed=(keys.ShiftLeft?8:4.7)*min(1,Math.hypot(s,f));dx=-sin(angle)*speed;dz=-cos(angle)*speed;steps+=dt*speed*3
 }
 function hit(x,z){
 if(drive)return [-1.12,0,1.12].some(k=>blocked(x+k*sin(h),z+k*cos(h),1))
@@ -225,6 +256,7 @@ return blocked(x,z,.37)||abs(d.x)<1.36&&abs(d.z)<2.52}
 if(drive&&hit(p.x,p.z))a.rotation.y=h=oldH;for(let k=0;k<4;k++){
 if(!hit(p.x+dx*dt/4,p.z))p.x+=dx*dt/4;else if(drive&&abs(dx)>abs(dz)){v*=-.23;slide=0;break}
 if(!hit(p.x,p.z+dz*dt/4))p.z+=dz*dt/4;else if(drive&&abs(dz)>=abs(dx)){v*=-.23;slide=0;break}}
+updatePeople(dt,p,drive,v)
 let walk=!drive&&(s||f)
 legs.forEach((l,i)=>l.rotation.x=walk?sin(steps)*(i===1||i===2?.77:-.77):0)
 body.position.y=walk?.07*abs(cos(steps)):sin(time*3)*.011
@@ -233,13 +265,15 @@ for(let b of bones)if(b.visible){b.rotation.y=time*1.7;b.position.y=1.25+.17*sin
 if(Math.hypot(b.position.x-p.x,b.position.z-p.z)<(drive?2.45:1.28)){b.visible=false;$('count').textContent=++score===12?'BAY CHAMP!':score+' / 12'}}
 cam+=diff(orbit+(drive?h:0)-cam)*(1-Math.exp(-dt*5))
 let focus=p.clone();focus.y=drive?1.12:.9
-if(!drive&&distance()<3.65)focus.lerp(new V(car.position.x,1,car.position.z),.59)
-let d=(drive?6.85+abs(v)*.062:distance()<3.65?5.68:4.2)*(zoom?1.47:1)*max(1,1.38/C.aspect)
+if(!drive&&distance()<3.65)focus.lerp(new V(car.position.x,1,car.position.z),C.aspect<.8?.76:.59)
+let d=(drive?6.85+abs(v)*.062:distance()<3.65?5.68:4.2)*(zoom?1.47:1)*max(1,1.23/C.aspect)
 let goal=focus.clone().add(new V(sin(cam)*d,d*(drive?.391:.285),cos(cam)*d))
-for(let k=1;k<=20;k++){let q=focus.clone().lerp(goal,k/20);if(blocks.some(([x,z])=>abs(q.x-x)<17.65&&abs(q.z-z)<17.65)){goal.lerpVectors(focus,goal,max(.18,(k-1)/20));break}}
+for(let k=1;k<=20;k++){let q=focus.clone().lerp(goal,k/20);if(blocks.some(([x,z,w,d])=>abs(q.x-x)<w+.3&&abs(q.z-z)<d+.3)){goal.lerpVectors(focus,goal,max(.18,(k-1)/20));break}}
 C.position.lerp(goal,now<100||!C.position.length()?1:1-Math.exp(-dt*10));C.lookAt(focus)
 sun.position.copy(focus).add(new V(-32,46,19));sun.target.position.copy(focus)
 map(p)
+let {x,z}=p
+$('street').textContent=x<-8?'Ferry Pier':x<6?'Ocean Drive':abs(x-50)<5?'Palm Avenue':x>95?'East Quay':abs(z+100)<6?'Lighthouse Road':abs(z+50)<6?'Coral Street':abs(z)<6?'Pier Street':abs(z-50)<6?'Market Street':z>94?'South Beach':z<-55?'Old Port':x<50?(z<0?'Fountain Park':'Fish Market'):z>55?'Clock Square':z<0?'Rose Lane':'Shell Lane'
 $("speed").style.bottom=help?"auto":"";$("speed").style.top=help?"18%":"";$("speed").hidden=!drive;$('speed').innerHTML=Math.round(abs(v)*3.6)+' <b>KM/H</b>'
 let msg=drive?abs(v)<2?'<kbd>E</kbd> Exit car':'':distance()<3.65?'<kbd>E</kbd> Enter car':''
 $('promptBox').style.display=msg?'flex':'none';$('promptBox').innerHTML=msg
