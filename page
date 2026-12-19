@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf-8><title>Barkside Bay</title><style>
+@font-face{font-family:B;src:url(data:font/woff2;base64,FONT)}
+body{margin:0;overflow:hidden;background:#74d7ff;color:white;font:24px B;user-select:none}
+#ui{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 3px 4px #12283d66)}
+header{position:absolute;top:3%;left:3%;font-size:clamp(34px,4vw,70px);letter-spacing:-.03em;transform:rotate(-4deg);text-shadow:2px 3px #10263e;-webkit-text-stroke:5px #10263e;paint-order:stroke}
+b{color:#ffdc41;font-weight:400}
+aside,footer,#hint,#speed{position:absolute;background:#102338eb;border-radius:14px;padding:9px 18px}
+aside{right:3%;top:4%;display:flex;align-items:center;gap:12px}
+#map{position:absolute;left:3%;bottom:5%;width:min(17vw,22vh);border:5px solid #14263a;border-radius:100%;outline:2px solid white}
+footer{bottom:5%;left:50%;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:10px}
+kbd{background:white;color:#132438;font:bold 16px Arial;padding:5px 9px;border-radius:6px;box-shadow:0 3px #bfcdd8}
+#hint{right:3%;bottom:5%;font:600 13px Arial;background:#102338aa;line-height:2}
+#speed{right:3%;bottom:calc(5% + 106px);font-size:36px}
+@media(max-width:780px){#hint{display:none}footer{font-size:17px}}
+</style><div id=ui><header>BARKSIDE <b>BAY</b></header>
+<aside><svg width="35" height="29" viewBox="-20 -15 40 30"><path transform="rotate(-27)" fill="#ffdb42" d="M-10 -4C-17 -16 -24 -2 -16 0C-24 4 -14 15 -10 4H10C16 16 24 2 16 0C24 -4 15 -15 10 -4Z"/></svg><span id=count>0 / 12</span></aside>
+<canvas id=map width=300 height=300></canvas><footer id=promptBox></footer><div id=hint>W A S D　 Move<br>C　 Camera　 ·　 H　 Help</div><div hidden id=speed></div></div><script>
+GAME
+</script>
