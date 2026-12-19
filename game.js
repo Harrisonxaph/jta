@@ -1,3 +1,5 @@
+import {police} from './police.js'
+import {combat} from './combat.js'
 import {pedestrians} from "./people.js"
 import {town} from './town.js'
 import * as T from 'three'
@@ -175,14 +177,18 @@ b.rotation.z=.38}
 const updatePeople=pedestrians({S,group,box,cyl,white,dark,colors,P,car})
 let keys={},drive=false,v=0,slide=0,turn=0,cam=.52,orbit=.52,drag=false,help=false,time=0,steps=0,score=0,zoom=0
 let $=id=>document.getElementById(id)
-function reset(){car.position.set(1,0,14);car.rotation.set(0,0,0);dog.position.set(3.21,0,14.68);dog.rotation.y=-1.85;cam=orbit=.52;turn=v=slide=0}
+function reset(){car.position.set(1,0,14);car.rotation.set(0,0,0);if(drive){dog.position.set(-.45,.875,.264);dog.rotation.y=0}else{dog.position.set(3.21,0,14.68);dog.rotation.y=-1.85};cam=orbit=.52;turn=v=slide=0}
 reset()
 function distance(){return dog.position.distanceTo(car.position)}
 function blocked(x,z,r){
 return x<(abs(z)+r<3.38?-45:-8)+r||x>106-r||abs(z)>106-r||blocks.some(([a,b,w,d])=>abs(a-x)<w+r&&abs(b-z)<d+r)||posts.some(([a,b])=>Math.hypot(a-x,b-z)<r+.22)}
+const patrol=police({S,car,box,sign,blocked,$,red,white,dark})
+updatePeople.onCollision=patrol.report
+const attacks=combat({report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked,group,box,ball,$})
 onkeydown=e=>{
+if(!drive&&!e.repeat)attacks.press(e.code)
 keys[e.code]=1;if(e.repeat)return
-if(e.code==='KeyR'){clearInput();reset()}
+if(e.code==='KeyR'){clearInput();patrol.stop();reset()}
 if(e.code==='KeyC')zoom=1-zoom
 if(e.code==='KeyH')help=!help
 if(e.code==='KeyE'){
@@ -232,7 +238,7 @@ for(let button of document.querySelectorAll('#pad button,footer')){
  button.onpointerdown=e=>{button.setPointerCapture(e.pointerId);onkeydown({code})}
  button.onlostpointercapture=()=>keys[code]=0
 }
-function clearInput(){keys={};drag=false;releaseStick()}
+function clearInput(){attacks.clear();keys={};drag=false;releaseStick()}
 onblur=clearInput
 addEventListener('pagehide',clearInput)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()})
@@ -247,7 +253,7 @@ m.fillStyle='#34bed4';m.fillRect(-300,-300,800,800);m.fillStyle='#f6d990';m.fill
 m.fillStyle='#859fa6';m.fillRect(-45,-3,40,6);for(let [x,z,w,d] of blocks){m.fillStyle=w===6.5?"#6fb970":"#859fa6";m.fillRect(x-w,z-d,w*2,d*2)}
 for(let b of bones)if(b.visible){m.fillStyle='#ffc329';m.strokeStyle='#995808';m.beginPath();m.arc(b.position.x,b.position.z,2.9,0,7);m.fill();m.stroke()}
 if(!drive){m.fillStyle='#e32e31';m.fillRect(car.position.x-2,car.position.z-2,4,4)}
-m.restore();m.save();m.translate(150,150);m.rotate(cam-(drive?car:dog).rotation.y);m.fillStyle='white';m.strokeStyle='#17263b';m.lineWidth=5;m.beginPath();m.moveTo(0,-21);m.lineTo(15,16);m.lineTo(0,10);m.lineTo(-15,16);m.closePath();m.fill();m.stroke();m.restore()}
+patrol.draw(m);m.restore();m.save();m.translate(150,150);m.rotate(cam-(drive?car:dog).rotation.y);m.fillStyle='white';m.strokeStyle='#17263b';m.lineWidth=5;m.beginPath();m.moveTo(0,-21);m.lineTo(15,16);m.lineTo(0,10);m.lineTo(-15,16);m.closePath();m.fill();m.stroke();m.restore()}
 let lastHint,lastPrompt,lastSpeed
 let diff=a=>Math.atan2(sin(a),cos(a)),prev=performance.now()
 function frame(now){
@@ -281,6 +287,10 @@ if(drive&&hit(p.x,p.z))a.rotation.y=h=oldH;for(let k=0;k<4;k++){
 if(!hit(p.x+dx*dt/4,p.z))p.x+=dx*dt/4;else if(drive&&abs(dx)>abs(dz)){v*=-.23;slide=0;break}
 if(!hit(p.x,p.z+dz*dt/4))p.z+=dz*dt/4;else if(drive&&abs(dz)>=abs(dx)){v*=-.23;slide=0;break}}
 updatePeople(dt,p,drive,v)
+if(patrol.update(dt,p,drive,drive?v:Math.hypot(dx,dz))){
+ clearInput();drive=false;S.add(dog);reset()
+ requestAnimationFrame(frame);return
+}
 let walk=!drive&&(s||f)
 legs.forEach((l,i)=>l.rotation.x=walk?sin(steps)*(i===1||i===2?.77:-.77):0)
 body.position.y=walk?.07*abs(cos(steps)):sin(time*3)*.011
@@ -294,6 +304,7 @@ let d=(drive?6.85+abs(v)*.062:distance()<3.65?5.68:4.2)*(zoom?1.47:1)*max(1,1.23
 let goal=focus.clone().add(new V(sin(cam)*d,d*(drive?.391:.285),cos(cam)*d))
 for(let k=1;k<=20;k++){let q=focus.clone().lerp(goal,k/20);if(blocks.some(([x,z,w,d])=>abs(q.x-x)<w+.3&&abs(q.z-z)<d+.3)){goal.lerpVectors(focus,goal,max(.18,(k-1)/20));break}}
 C.position.lerp(goal,now<100||!C.position.length()?1:1-Math.exp(-dt*10));C.lookAt(focus)
+C.updateMatrixWorld();attacks.update(dt,drive,keys)
 sun.position.copy(focus).add(new V(-32,46,19));sun.target.position.copy(focus)
 map(p)
 let {x,z}=p
@@ -302,6 +313,6 @@ $("speed").style.bottom=help?"auto":"";$("speed").style.top=help?"18%":"";$("spe
 if(drive&&lastSpeed!==kmh){lastSpeed=kmh;$('speed').innerHTML=kmh+' <b>KM/H</b>'}
 let msg=drive?abs(v)<2?'<kbd>E</kbd> Exit car':'':distance()<3.65?'<kbd>E</kbd> Enter car':''
 if(msg!==lastPrompt){lastPrompt=msg;$('promptBox').style.display=msg?'flex':'none';$('promptBox').innerHTML=msg}
-if(lastHint!==drive+2*help){lastHint=drive+2*help;$('hint').innerHTML=(drive?'W A S D　 Drive<br>Space　 Handbrake':'W A S D　 Move')+'<br>C　 Camera　 ·　 H　 Help'+(help?'<br>Drag　 Look around<br>Shift　 Run　 ·　 R　 Reset<br>Stop to exit with E<br>Collect 12 golden bones':'')}
+if(lastHint!==drive+2*help){lastHint=drive+2*help;$('hint').innerHTML=(drive?'W A S D　 Drive<br>Space　 Handbrake':'W A S D　 Move<br>F　 Punch　 ·　 G　 Shoot')+'<br>C　 Camera　 ·　 H　 Help'+(help?'<br>Drag　 Look around<br>Shift　 Run　 ·　 R　 Reset<br>Stop to exit with E<br>Collect 12 golden bones':'')}
 R.render(S,C);requestAnimationFrame(frame)}
 requestAnimationFrame(frame)

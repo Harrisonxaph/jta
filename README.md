@@ -21,3 +21,9 @@ Drive from the ferry pier to Fountain Park, explore Rose Lane and Shell Lane, or
 ### Tests
 
 Run `npm test` to check pedestrian collisions and recovery. Run `node phone.cjs` on Linux with Chromium installed at /usr/bin/chromium to check touch interactions in portrait and landscape.
+
+### On foot and police chases
+
+Tap Punch (F) to hit the nearest pedestrian within reach. Tap Shoot (G) to fire at the pedestrian marked by the ring. Drag the camera to aim. The ring turns yellow at close range. Hold either control to repeat. Pedestrians tumble and recover, and bystanders scatter.
+
+Hitting pedestrians on foot or with the convertible brings a police cruiser. The flashing minimap dot tracks its position. More stars increase its pursuit speed. Get some distance or duck behind buildings until the stars clear. Stay too close at low speed and the police send you back to Ocean Drive. You keep your bones.

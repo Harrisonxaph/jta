@@ -30,6 +30,8 @@ kbd{display:none}
 #stick{touch-action:none;left:5%;width:120px;height:120px;background:#10233870}
 #stick::before{content:"";position:absolute;inset:-22px;touch-action:none}
 #stick i{pointer-events:none;border-radius:50%;width:52px;height:52px;background:#fff9eaea;box-shadow:0 3px 8px #0005}
+#pad .punch{right:calc(4% + 66px);background:#d85c2de6}
+#pad .shoot{bottom:calc(6% + 66px);background:#ffd13d;color:#102338}
 #pad .gas{height:80px;background:#00866eda;border-radius:25px}
 #pad .reverse{right:calc(4% + 66px)}
 #pad .drift{bottom:calc(6% + 86px);font-size:15px}
@@ -39,10 +41,19 @@ kbd{display:none}
 @media(orientation:portrait){footer{bottom:calc(6% + 163px)}}
 @media(max-height:370px){#map{top:calc(3% + 58px);width:45px}#pad .tool{top:4%;right:145px}#pad .reset{right:195px}}
 }
+#aim,#impact{position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+#aim{width:24px;height:24px;border:2px solid white;box-shadow:0 0 0 1px #16233499,inset 0 0 0 1px #16233499;border-radius:50%}
+#aim:after{content:"";position:absolute;inset:9px;border-radius:50%;background:#ff4929}
+#aim.close{border-color:#ffcf24}
+#impact{color:#ffdc36;font-size:32px;-webkit-text-stroke:5px #112139;paint-order:stroke;transform:translate(-50%,-100%) rotate(-12deg)}
+#heat:empty{display:none}#heat{background:#102338df;padding:4px 9px;border-radius:10px;position:absolute;right:3%;top:calc(4% + 52px);color:gold;letter-spacing:3px;text-shadow:0 2px 3px #162334}
+@media(any-pointer:coarse),(max-width:780px){#heat{top:calc(4% + 43px);font-size:19px}#ui.driving #heat{right:calc(3% + 113px);top:4%}}
 </style><div id=ui><header>BARKSIDE <b>BAY</b></header>
-<div id="street"></div><div id="pad">
+<div hidden id="aim"></div><div hidden id="impact"></div><div id="heat"></div><div id="street"></div><div id="pad">
 <div id="stick"><i></i></div>
 <button class="tool" data-key="KeyC">CAM</button><button class="tool reset" data-key="KeyR">RESET</button>
+<button class="dogOnly punch" data-key="KeyF">PUNCH</button>
+<button class="dogOnly shoot" data-key="KeyG">SHOOT</button>
 <button class="dogOnly" data-key="ShiftLeft">RUN</button>
 <button class="carOnly gas" data-key="KeyW">GAS</button>
 <button class="carOnly reverse" data-key="KeyS">REV</button>

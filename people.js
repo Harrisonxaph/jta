@@ -24,16 +24,23 @@ export function pedestrians({S,group,box,cyl,white,dark,colors,P,car}){
   walker(x===100?94.6:x-5.64,z===100?81:z===-100?-81:z,false,19,(z+x+110)*.32)
   if(x!==100)walker(x+25,z+(z===100?-5.14:5.14),true,23,(z+125)*.51)
  }
- return function update(dt,player,drive,speed){
+ function knock(w,heading,force){
+  w.down=2.8
+  w.root.rotation.y=heading
+  w.force=force
+  for(const other of crowd){
+   if(other.root.position.distanceTo(w.root.position)<13)other.panic=3
+  }
+ }
+ function update(dt,player,drive,speed){
   const h=car.rotation.y,s=Math.sin(h),c=Math.cos(h)
   for(let w of crowd){
    const {root,body,limbs,x,z,horizontal,range}=w,p=root.position
    let dx=p.x-car.position.x,dz=p.z-car.position.z
    const near=Math.abs(c*dx-s*dz)<1.29&&Math.abs(s*dx+c*dz)<2.49
    if(near&&drive&&Math.abs(speed)>2&&!w.down){
-    w.down=2.8
-    root.rotation.y=h+(speed>0?P:0)
-    w.force=Math.min(5,Math.abs(speed)*.35)
+    update.onCollision?.()
+    knock(w,h+(speed>0?P:0),Math.min(5,Math.abs(speed)*.35))
    }
    if(w.down){
     w.down=Math.max(0,w.down-dt)
@@ -44,8 +51,9 @@ export function pedestrians({S,group,box,cyl,white,dark,colors,P,car}){
     limbs.forEach((l,i)=>l.rotation.x=(i%2?-1.8:.35)*tilt)
     if(near&&w.down<.85)w.down=.85
    }else{
-    if(!near||Math.abs(speed)>2)w.t+=dt*w.speed
+    if(!near||Math.abs(speed)>2)w.t+=dt*w.speed*(w.panic>0?2.6:1)
     else continue
+    if(w.panic>0)w.panic-=dt
     const phase=w.t%(range*4),d=range-Math.abs(phase-2*range)
     p.set(x+(horizontal?d:0),.09,z+(horizontal?0:d))
     root.rotation.y=(horizontal?P/2:0)+(phase>range*2?P:0)
@@ -55,4 +63,5 @@ export function pedestrians({S,group,box,cyl,white,dark,colors,P,car}){
    root.visible=(p.x-player.x)**2+(p.z-player.z)**2<43**2
   }
  }
+ return Object.assign(update,{crowd,knock})
 }
