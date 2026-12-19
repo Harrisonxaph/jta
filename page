@@ -25,10 +25,11 @@ aside,#speed{padding:4px 10px;font-size:19px;border-radius:10px}
 #map{bottom:auto;top:calc(3% + 66px);width:min(21vw,18vh);border-width:3px}
 footer{pointer-events:auto;background:#ffda35;color:#14263a;padding:12px 19px;font-size:21px;bottom:7%;border:2px solid white}
 kbd{display:none}
-#pad button,#stick{pointer-events:auto;position:absolute;display:grid;place-items:center;background:#102338b8;border:2px solid #ffffffbe;color:white;border-radius:50%;font:18px B;width:58px;height:58px;bottom:6%;right:4%}
+#pad button,#stick{touch-action:none;pointer-events:auto;position:absolute;display:grid;place-items:center;background:#102338b8;border:2px solid #ffffffbe;color:white;border-radius:50%;font:18px B;width:58px;height:58px;bottom:6%;right:4%}
 #pad button:active{background:#ffbf20;color:#102338}
-#stick{left:5%;width:112px;height:112px;background:#10233870}
-#stick i{border-radius:50%;width:52px;height:52px;background:#fff9eaea;box-shadow:0 3px 8px #0005}
+#stick{touch-action:none;left:5%;width:120px;height:120px;background:#10233870}
+#stick::before{content:"";position:absolute;inset:-22px;touch-action:none}
+#stick i{pointer-events:none;border-radius:50%;width:52px;height:52px;background:#fff9eaea;box-shadow:0 3px 8px #0005}
 #pad .gas{height:80px;background:#00866eda;border-radius:25px}
 #pad .reverse{right:calc(4% + 66px)}
 #pad .drift{bottom:calc(6% + 86px);font-size:15px}

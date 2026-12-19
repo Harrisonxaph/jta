@@ -182,7 +182,7 @@ function blocked(x,z,r){
 return x<(abs(z)+r<3.38?-45:-8)+r||x>106-r||abs(z)>106-r||blocks.some(([a,b,w,d])=>abs(a-x)<w+r&&abs(b-z)<d+r)||posts.some(([a,b])=>Math.hypot(a-x,b-z)<r+.22)}
 onkeydown=e=>{
 keys[e.code]=1;if(e.repeat)return
-if(e.code==='KeyR')reset()
+if(e.code==='KeyR'){clearInput();reset()}
 if(e.code==='KeyC')zoom=1-zoom
 if(e.code==='KeyH')help=!help
 if(e.code==='KeyE'){
@@ -192,28 +192,51 @@ for(let i of [1,-1]){
 let p=car.localToWorld(new V(i*2,0,0))
 if(!blocked(p.x,p.z,.37)){releaseStick();keys.Space=keys.KeyW=keys.KeyS=0;drive=false;S.add(dog);dog.position.set(p.x,0,p.z);dog.rotation.y=car.rotation.y;v=slide=0;break}}}
 }}
-onkeyup=e=>keys[e.code]=0;onblur=()=>{keys={};drag=false}
-let stickX=0,stickY=0,stickId,lookId,lastX
-const stick=$('stick')
+onkeyup=e=>keys[e.code]=0
+let stickX=0,stickY=0,stickId=null,lookId,lastX,centerX,centerY
+const stick=$('stick'),knob=stick.firstElementChild
 function releaseStick(){
- stickX=stickY=0;stickId=null;stick.firstElementChild.style.transform=''
+ const id=stickId
+ stickX=stickY=0
+ stickId=null
+ knob.style.transform=''
+ if(id!==null&&stick.hasPointerCapture(id))stick.releasePointerCapture(id)
 }
 function steer(e){
  if(stickId!==e.pointerId)return
- const b=stick.getBoundingClientRect(),x=b.left+b.width/2-e.clientX,y=b.top+b.height/2-e.clientY
- let scale=max(37,Math.hypot(x,y))
- stickX=abs(x)>5?x/scale:0;stickY=abs(y)>5?y/scale:0
- stick.firstElementChild.style.transform='translate('+(-37*x/scale)+'px,'+(-37*y/scale)+'px)'
+ const x=centerX-e.clientX,y=drive?0:centerY-e.clientY
+ // Ramp from the neutral zone to full travel, even outside the ring.
+ const radius=Math.hypot(x,y)
+ const strength=min(1,max(0,(radius-6)/32))
+ const scale=strength/max(1,radius)
+ stickX=x*scale
+ stickY=y*scale
+ knob.style.transform='translate('+(-36*stickX)+'px,'+(-36*stickY)+'px)'
 }
-stick.onpointerdown=e=>{stick.setPointerCapture(stickId=e.pointerId);steer(e)}
+stick.onpointerdown=e=>{
+ if(stickId!==null)return
+ e.preventDefault()
+ const b=stick.getBoundingClientRect()
+ centerX=b.left+b.width/2
+ centerY=b.top+b.height/2
+ stickId=e.pointerId
+ stick.setPointerCapture(stickId)
+ steer(e)
+}
 stick.onpointermove=steer
-stick.onlostpointercapture=e=>{if(e.pointerId===stickId)releaseStick()}
+stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{
+ if(e.pointerId===stickId)releaseStick()
+}
 for(let button of document.querySelectorAll('#pad button,footer')){
  const code=button.dataset.key||'KeyE'
  button.onpointerdown=e=>{button.setPointerCapture(e.pointerId);onkeydown({code})}
  button.onlostpointercapture=()=>keys[code]=0
 }
-onblur=()=>{keys={};drag=false;releaseStick()}
+function clearInput(){keys={};drag=false;releaseStick()}
+onblur=clearInput
+addEventListener('pagehide',clearInput)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()})
+addEventListener('resize',releaseStick)
 R.domElement.onpointerdown=e=>{R.domElement.setPointerCapture(lookId=e.pointerId);lastX=e.clientX;drag=true}
 R.domElement.onlostpointercapture=e=>{if(lookId===e.pointerId)drag=false}
 R.domElement.onpointermove=e=>{if(drag&&e.pointerId===lookId){orbit-=(e.clientX-lastX)*.009;lastX=e.clientX}}
@@ -225,6 +248,7 @@ m.fillStyle='#859fa6';m.fillRect(-45,-3,40,6);for(let [x,z,w,d] of blocks){m.fil
 for(let b of bones)if(b.visible){m.fillStyle='#ffc329';m.strokeStyle='#995808';m.beginPath();m.arc(b.position.x,b.position.z,2.9,0,7);m.fill();m.stroke()}
 if(!drive){m.fillStyle='#e32e31';m.fillRect(car.position.x-2,car.position.z-2,4,4)}
 m.restore();m.save();m.translate(150,150);m.rotate(cam-(drive?car:dog).rotation.y);m.fillStyle='white';m.strokeStyle='#17263b';m.lineWidth=5;m.beginPath();m.moveTo(0,-21);m.lineTo(15,16);m.lineTo(0,10);m.lineTo(-15,16);m.closePath();m.fill();m.stroke();m.restore()}
+let lastHint,lastPrompt,lastSpeed
 let diff=a=>Math.atan2(sin(a),cos(a)),prev=performance.now()
 function frame(now){
 let dt=min(.08,(now-prev)/1000);prev=now;time+=dt
@@ -274,9 +298,10 @@ sun.position.copy(focus).add(new V(-32,46,19));sun.target.position.copy(focus)
 map(p)
 let {x,z}=p
 $('street').textContent=x<-8?'Ferry Pier':x<6?'Ocean Drive':abs(x-50)<5?'Palm Avenue':x>95?'East Quay':abs(z+100)<6?'Lighthouse Road':abs(z+50)<6?'Coral Street':abs(z)<6?'Pier Street':abs(z-50)<6?'Market Street':z>94?'South Beach':z<-55?'Old Port':x<50?(z<0?'Fountain Park':'Fish Market'):z>55?'Clock Square':z<0?'Rose Lane':'Shell Lane'
-$("speed").style.bottom=help?"auto":"";$("speed").style.top=help?"18%":"";$("speed").hidden=!drive;$('speed').innerHTML=Math.round(abs(v)*3.6)+' <b>KM/H</b>'
+$("speed").style.bottom=help?"auto":"";$("speed").style.top=help?"18%":"";$("speed").hidden=!drive;const kmh=Math.round(abs(v)*3.6)
+if(drive&&lastSpeed!==kmh){lastSpeed=kmh;$('speed').innerHTML=kmh+' <b>KM/H</b>'}
 let msg=drive?abs(v)<2?'<kbd>E</kbd> Exit car':'':distance()<3.65?'<kbd>E</kbd> Enter car':''
-$('promptBox').style.display=msg?'flex':'none';$('promptBox').innerHTML=msg
-$('hint').innerHTML=(drive?'W A S D　 Drive<br>Space　 Handbrake':'W A S D　 Move')+'<br>C　 Camera　 ·　 H　 Help'+(help?'<br>Drag　 Look around<br>Shift　 Run　 ·　 R　 Reset<br>Stop to exit with E<br>Collect 12 golden bones':'')
+if(msg!==lastPrompt){lastPrompt=msg;$('promptBox').style.display=msg?'flex':'none';$('promptBox').innerHTML=msg}
+if(lastHint!==drive+2*help){lastHint=drive+2*help;$('hint').innerHTML=(drive?'W A S D　 Drive<br>Space　 Handbrake':'W A S D　 Move')+'<br>C　 Camera　 ·　 H　 Help'+(help?'<br>Drag　 Look around<br>Shift　 Run　 ·　 R　 Reset<br>Stop to exit with E<br>Collect 12 golden bones':'')}
 R.render(S,C);requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
