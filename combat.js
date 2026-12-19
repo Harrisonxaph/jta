@@ -1,6 +1,6 @@
 import {Vector3,MeshBasicMaterial} from 'three'
 
-export function combat({S,C,dog,body,legs,car,report=()=>{},people,blocked,group,box,ball,$}){
+export function combat({S,C,dog,body,legs,car,report=()=>{},note=()=>{},people,blocked,group,box,ball,$}){
  const gun=group(body,.36,.78,-.18)
  box(gun,0x263346,0,0,0,.17,.19,.59,.04)
  box(gun,0xff8821,0,.06,-.12,.18,.12,.43,.03)
@@ -62,6 +62,7 @@ export function combat({S,C,dog,body,legs,car,report=()=>{},people,blocked,group
   if(!drive&&action&&delay<=0){
    queued=''
    shoot=action==='KeyG'
+   note(shoot?700:184,shoot?.15:.19,.13,'triangle',.17)
    delay=shoot?.31:.41
    pose=delay
    const victim=shoot?ranged:target(true)

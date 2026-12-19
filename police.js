@@ -100,5 +100,5 @@ export function police({S,car,box,sign,blocked,$,red,white,dark}){
   m.beginPath();m.arc(pos.x,pos.z,3.8,0,7);m.fillStyle=Math.floor(clock*6)%2?'#ff2635':'#0756ef';m.fill()
   m.strokeStyle='white';m.stroke()
  }
- return {report,update,draw,stop,get wanted(){return wanted>0}}
+ return {report,update,draw,stop,get wanted(){return wanted>0},get level(){return Math.ceil(wanted)}}
 }

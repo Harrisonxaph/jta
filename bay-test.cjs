@@ -7,9 +7,11 @@ const assert=require('node:assert/strict')
  try{
  const p=await b.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true})
  const errors=[]
+ p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
  p.on('pageerror',e=>{errors.push(e.message);console.error(e)})
  const code=fs.readFileSync('game.js','utf8')+`
  window.setup=(x,z,h)=>{car.position.set(x,0,z);car.rotation.y=h;v=0;cam=h;orbit=0;C.position.set(0,0,0)}
+ window.hijack=()=>{const target=S.children.find(g=>g.name==='traffic');dog.position.copy(target.position);dog.position.z+=1.75}
  window.approach=(x,z)=>dog.position.set(x,0,z)
  window.state=()=>[vehicles.model.name,drive,patrol.wanted]
  `
@@ -18,17 +20,25 @@ const assert=require('node:assert/strict')
  await p.setContent(html)
  await p.tap('#jobs')
  await p.screenshot({path:'/tmp/menu.jpg'})
+ await p.tap('#sky')
+ await p.tap('#sky')
+ await p.tap('#audio')
  await p.locator('#list button').nth(1).tap()
  await p.waitForSelector('#objective:not(:empty)')
  await p.evaluate(()=>approach(1.7,-12))
  await p.waitForFunction(()=>document.querySelector('footer').textContent.includes('Take car'))
  await p.tap('footer')
  assert.deepEqual(await p.evaluate(()=>state()),['Comet',true,false])
- for(const [x,z,h,name] of [[109,0,-Math.PI/2,'bridge'],[150,-9,Math.PI,'wheel'],[251,9,0,'bank']]){
+ for(const [x,z,h,name] of [[109,0,-Math.PI/2,'bridge'],[150,-24,-Math.PI/2,'wheel'],[251,9,0,'bank']]){
   await p.evaluate(args=>setup(...args),[x,z,h])
   await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))))
   await p.screenshot({path:'/tmp/'+name+'.jpg'})
  }
+ await p.tap('footer')
+ await p.evaluate(()=>hijack())
+ await p.waitForFunction(()=>document.querySelector('footer').textContent.includes('Hijack'))
+ await p.tap('footer')
+ assert.deepEqual(await p.evaluate(()=>state().slice(1)),[true,true])
  assert.deepEqual(errors,[])
  console.log('Job start, car theft and island views passed')
  }finally{await b.close()}

@@ -1,4 +1,4 @@
-export function pedestrians({S,group,box,cyl,white,dark,colors,P,car}){
+export function pedestrians({batch,S,group,box,cyl,white,dark,colors,P,car}){
  const crowd=[]
  function walker(x,z,horizontal,range,offset){
   const n=crowd.length,root=group(S,x,0,z),body=group(root,0,.91,0)
@@ -8,6 +8,7 @@ export function pedestrians({S,group,box,cyl,white,dark,colors,P,car}){
   box(body,n%2?dark:0x64371c,0,.955,-.03,.389,.15,.41)
   box(body,dark,0,.802,.18,.36,.078,.036)
   if(n%3===0)cyl(body,0xffc951,0,1.05,0,.325,.075)
+  batch?.(body,true)
   for(let i of [-1,1]){
    let leg=group(body,i*.126,-.035,0),arm=group(body,i*.31,.47,0)
    limbs.push(leg,arm)
@@ -16,6 +17,7 @@ export function pedestrians({S,group,box,cyl,white,dark,colors,P,car}){
    box(leg,white,0,-.796,.04,.205,.15,.326)
    box(arm,shirt,0,-.115,0,.154,.26,.218)
    box(arm,skin,0,-.413,0,.142,.368,.166)
+   batch?.(arm,true);batch?.(leg,true)
   }
   crowd.push({root,body,limbs,x,z,horizontal,range,t:offset,down:0,speed:1.04+(n%5)*.167})
  }

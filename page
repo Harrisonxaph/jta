@@ -91,9 +91,22 @@ kbd{display:none}
  #paint{gap:5px;font-size:16px}
  #paint button[value]{width:24px;height:24px}
 }
-</style>
+@media(max-width:620px){
+ #menu .bar{flex-wrap:wrap;gap:6px}
+ #menu .bar button{font-size:16px;padding:7px}
+ #menu .title{display:none}
+}
+#loading{position:fixed;inset:0;display:grid;place-content:center;background:linear-gradient(155deg,#1c668e,#102338);z-index:10;font-size:40px;text-align:center}
+#loading small{font-size:18px;margin-top:8px;color:#ffdd4b}
+@media(max-width:620px){
+ #jobs{top:calc(3% + 37px);font-size:14px}
+ #objective{top:calc(3% + 79px);max-width:39%;padding:5px;font-size:14px}
+ #ui.driving #heat,#heat{top:calc(4% + 136px);right:3%;font-size:15px}
+ #street{font-size:14px}
+}
+</style><div id="loading">BARKSIDE BAY<small>Loading the waterfront…</small></div>
 <dialog id="menu">
-<div class="bar">BAY JOBS <span id="wallet"></span><button id="abort">Cancel route</button><button id="close">Resume</button></div>
+<div class="bar"><span class="title">BAY JOBS</span><button id="sky">Day</button><button id="audio">Muted</button><span id="wallet"></span><button id="abort">Cancel route</button><button id="close">Resume</button></div>
 <div class="columns"><div>
 <canvas id="atlas" width="840" height="680"></canvas>
 <small>Tap a road to replace your route. White marks you, red marks your car.</small>

@@ -35,3 +35,9 @@ Three bridges connect the old town to a second island. Try Sunset Bridge at the 
 Walk up to traffic or a parked car and tap the prompt or press E. Hijacking an occupied car brings the police. Your old car stays where you left it. The Roadster, Comet, Ranger, Viper and Cab have different acceleration, steering and grip. Green dots mark parked cars.
 
 Five repeatable jobs pay cash. The bank getaway requires losing the police, and Hot Wheels requires a Comet. Bones pay $50 each. Use the Jobs garage for a free respray or a $400 turbo. Cash, job checkmarks and the upgrade are saved in local browser storage when available.
+
+### After dark
+
+In Jobs, tap Day to cycle through Sunset, Night, Cycle and daylight. Tap Muted to choose Sound or Radio 88. The engine responds to speed, and the original synth loop plays in the car in radio mode. Three stars bring a police helicopter.
+
+Orange strips on the map are stunt jumps. Line up at speed from either direction. Earn distance bonuses for landing jumps and finishing drifts without stopping.

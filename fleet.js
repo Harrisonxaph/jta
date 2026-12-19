@@ -16,7 +16,7 @@ function along(route,d){
  d-=h
  return d<w?[x+w-d,z+h]:[x,z+h-(d-w)]
 }
-export function fleet({S,car,dog,box,ball,cyl,group,white,glass,dark,red,sign,blocked,report}){
+export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,sign,blocked,report}){
  const others=[],body=new MeshPhongMaterial({color:red,shininess:64})
  car.traverse(o=>{if(o.material?.color.getHex()===red)o.material=body})
  const custom=group(car)
@@ -66,6 +66,9 @@ export function fleet({S,car,dog,box,ball,cyl,group,white,glass,dark,red,sign,bl
   box(driver,dark,0,.37,0,.35,.12,.36)
   driver.visible=!!route
   if(k===0)for(let i of [-1,1])for(let j of [-1,1])box(g,white,.25*i,1.09,j*1.55,.27,.01,1.12)
+  if(!driver.visible)g.remove(driver)
+  batch?.(g,true)
+  g.name=route?'traffic':'parked'
   const vehicle={g,k,color,route,d,driver,speed:5+k,wait:0}
   others.push(vehicle)
   return vehicle
@@ -121,7 +124,7 @@ export function fleet({S,car,dog,box,ball,cyl,group,white,glass,dark,red,sign,bl
   p.copy(o.g.position)
   car.rotation.set(0,o.g.rotation.y,0)
   style(o.k,o.color)
-  S.remove(o.g);others.splice(others.indexOf(o),1)
+  S.remove(o.g);o.g.traverse(m=>m.geometry?.dispose());others.splice(others.indexOf(o),1)
   if(o.route){
    report()
    witness.position.copy(dog.position)

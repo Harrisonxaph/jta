@@ -48,3 +48,22 @@ for(const [i,job] of jobs.entries()){
  if(job.limit)assert.equal(contract(i).advance(job.limit+1,new Vector3(),'Cab',false,noop),'Time up')
 }
 console.log('Parked swaps, hijacking, reset, bridges, jobs and time limits passed')
+
+import {stunts,jumps} from './stunts.js'
+let money=0
+const tricks=stunts({S,G:group(S),box:noop,group,batch:noop,car,jobs:{earn:cash=>money+=cash,toast:noop},music:{note:noop}})
+for(const [x,z,side] of jumps){
+ const initial=money
+ let airborne=false
+ for(let i=-40;i<170;i++){
+  const d=i*20/60
+  car.position.x=x+(side?d:0)
+  car.position.z=z+(side?0:d)
+  if(i===-40)tricks.clear()
+  tricks.update(1/60,true,20,0)
+  airborne||=tricks.flying
+ }
+ assert(airborne)
+ assert(!tricks.flying&&car.position.y===0&&money>initial)
+}
+console.log('All five ramp launches, landings and rewards passed')

@@ -1,3 +1,6 @@
+import {jumps,stunts} from './stunts.js'
+import {soundtrack} from './audio.js'
+import {coast} from './coast.js'
 import {activities} from './jobs.js'
 import {fleet} from './fleet.js'
 import {island,outside,district} from './island.js'
@@ -29,10 +32,29 @@ function box(g,c,x,y,z,w,h,d,r){return mesh(g,r?new RoundedBoxGeometry(w,h,d,2,r
 function ball(g,c,x,y,z,w,h=w,d=w){let o=mesh(g,new T.SphereGeometry(1,20,14),c,x,y,z);o.scale.set(w,h,d);return o}
 function cyl(g,c,x,y,z,r,h,t=r,n=16){return mesh(g,new T.CylinderGeometry(t,r,h,n),c,x,y,z)}
 function rod(g,c,a,b,r,t=r){let u=new V(...a),v=new V(...b),m=u.clone().lerp(v,.5),o=cyl(g,c,...m,r,u.distanceTo(v),t,8);o.quaternion.setFromUnitVectors(new V(0,1,0),v.sub(u).normalize());return o}
-function batch(g){
-g.updateWorldMatrix(true,true);let sets=new Map
-g.traverse(o=>{if(o.isMesh){let a=sets.get(o.material)||[];a.push((o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrixWorld));sets.set(o.material,a)}})
-g.clear();for(let [m,a] of sets)mesh(S,mergeGeometries(a),m,0,0,0)
+// Merge opaque painted geometry by vertex color, retaining textured signs,
+// double-sided leaves and windows that light up at night.
+const surfaces=new T.MeshPhongMaterial({vertexColors:true,shininess:30,specular:0x151515})
+function batch(g,relative=false){
+ g.updateWorldMatrix(true,true)
+ const inverse=relative?g.matrixWorld.clone().invert():new T.Matrix4()
+ const sets=new Map()
+ g.traverse(o=>{
+  if(!o.isMesh)return
+  let material=o.material
+  const geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()
+  geo.applyMatrix4(new T.Matrix4().multiplyMatrices(inverse,o.matrixWorld))
+  if(material.isMeshPhongMaterial&&!material.map&&material.side===T.FrontSide&&material!==mats[glass]){
+   const colors=new Float32Array(geo.attributes.position.count*3)
+   for(let i=0;i<colors.length;i+=3)material.color.toArray(colors,i)
+   geo.setAttribute('color',new T.BufferAttribute(colors,3))
+   material=surfaces
+  }
+  if(!sets.has(material))sets.set(material,[])
+  sets.get(material).push(geo)
+ })
+ g.clear()
+ for(const [material,geometry] of sets)mesh(relative?g:S,mergeGeometries(geometry),material,0,0,0)
 }
 let dog=group(S,1.85,0,1.4),body=group(dog),head=group(body,0,.84,-.43),legs=[]
 ball(body,white,0,.54,0,.27,.3,.56)
@@ -135,10 +157,10 @@ rod(boat,white,[0,.98,1],[0,6.52,0],1.22,.01,3)
 rod(boat,z%3?gold:red,[0,1,-1.23],[0,5.63,0],1,.01,3)
 }
 for(let i=0;i<50;i++){
-let a=i*2.4,r=260+rand()*50
+let a=i*2.4,r=266+rand()*50
 cyl(G,0x538793,153+r*cos(a),0,r*sin(a),42,15+rand()*48,4,8)
 let g=group(G,148+220*cos(a),32+rand()*25,203*sin(a))
-for(let j=-1;j<=1;j++)ball(g,white,j*6,0,0,8,j?2:4,6)
+for(let j=-1;j<=1;j++)mesh(g,new T.SphereGeometry(1,10,6),white,j*6,0,0).scale.set(8,j?2:4,6)
 }
 for(let z of [-82,79]){
 cyl(G,0x998572,-24,.72,z,11,3,8,9)
@@ -178,7 +200,7 @@ box(b,gold,0,0,0,1.3,.29,.26,.1)
 for(let i of [-1,1])for(let j of [-1,1])ball(b,gold,.64*i,.142*j,0,.218)
 b.rotation.z=.38}
 const spin=island({S,G,box,ball,cyl,rod,group,sign,batch,blocks,palm,white,stone,dark,gold,glass,red,P,colors,rand})
-const updatePeople=pedestrians({S,group,box,cyl,white,dark,colors,P,car})
+const updatePeople=pedestrians({batch,S,group,box,cyl,white,dark,colors,P,car})
 let keys={},drive=false,v=0,slide=0,turn=0,cam=.52,orbit=.52,drag=false,help=false,time=0,steps=0,score=0,zoom=0
 let $=id=>document.getElementById(id)
 function reset(){const z=vehicles.spawn();car.position.set(1,0,z);car.rotation.set(0,0,0);if(drive){dog.position.set(-.45,.875,.264);dog.rotation.y=0}else{dog.position.set(3.21,0,z+.68);dog.rotation.y=-1.85};cam=orbit=.52;turn=v=slide=0}
@@ -186,11 +208,14 @@ function distance(){return dog.position.distanceTo(car.position)}
 function blocked(x,z,r){
 return outside(x,z,r)||blocks.some(([a,b,w,d])=>abs(a-x)<w+r&&abs(b-z)<d+r)||posts.some(([a,b])=>Math.hypot(a-x,b-z)<r+.22)}
 const patrol=police({S,car,box,sign,blocked,$,red,white,dark})
-const vehicles=fleet({S,car,dog,box,ball,cyl,group,white,glass,dark,red,sign,blocked,report:patrol.report})
+const vehicles=fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,sign,blocked,report:patrol.report})
 reset()
 updatePeople.onCollision=patrol.report
-const attacks=combat({report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked:(x,z,r)=>blocked(x,z,r)||vehicles.hit(x,z,r),group,box,ball,$})
+const music=soundtrack($)
+const lighting=coast({S,C,sun,sea,car,mats,glass,$,group,box,cyl,ball,patrol})
+const attacks=combat({note:music.note,report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked:(x,z,r)=>blocked(x,z,r)||vehicles.hit(x,z,r),group,box,ball,$})
 const jobs=activities({S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land})
+const tricks=stunts({S,G,box,group,batch,car,jobs,music,$})
 onkeydown=e=>{
 if(e.code==='KeyM'&&!e.repeat){jobs.toggle();return}
 if(jobs.paused)return
@@ -199,7 +224,7 @@ keys[e.code]=1;if(e.repeat)return
 if(e.code==='KeyR'){clearInput();jobs.cancel('Free roam');patrol.stop();reset()}
 if(e.code==='KeyC')zoom=1-zoom
 if(e.code==='KeyH')help=!help
-if(e.code==='KeyE'){
+if(e.code==='KeyE'&&!tricks.flying){
 if(!drive&&vehicles.nearest()){const target=vehicles.nearest();vehicles.take(target);jobs.toast((target.route?"Hijacked  ·  ":"Driving  ·  ")+vehicles.model.name);turn=v=slide=0}
 if(!drive&&distance()<3.65){releaseStick();drive=true;car.add(dog);dog.position.set(-.45,.875,.264);dog.rotation.y=0;orbit=0}
 else if(drive&&abs(v)<2){
@@ -262,9 +287,10 @@ land(m);jobs.draw(m)
 for(let b of bones)if(b.visible){m.fillStyle='#ffc329';m.strokeStyle='#995808';m.beginPath();m.arc(b.position.x,b.position.z,2.9,0,7);m.fill();m.stroke()}
 if(!drive){m.fillStyle='#e32e31';m.fillRect(car.position.x-2,car.position.z-2,4,4)}
 vehicles.draw(m,p);patrol.draw(m);m.restore();m.save();m.translate(150,150);m.rotate(cam-(drive?car:dog).rotation.y);m.fillStyle='white';m.strokeStyle='#17263b';m.lineWidth=5;m.beginPath();m.moveTo(0,-21);m.lineTo(15,16);m.lineTo(0,10);m.lineTo(-15,16);m.closePath();m.fill();m.stroke();m.restore()}
-let lastHint,lastPrompt,lastSpeed
+let lastHint,lastPrompt,lastSpeed,lastStreet
 let diff=a=>Math.atan2(sin(a),cos(a)),prev=performance.now()
 function frame(now){
+music.update(drive,v,patrol.wanted,jobs.paused)
 if(jobs.paused){prev=now;requestAnimationFrame(frame);return}
 let dt=min(.08,(now-prev)/1000);prev=now;time+=dt
 let f=+(keys.KeyW||keys.ArrowUp||0)-(keys.KeyS||keys.ArrowDown||0),s=+(keys.KeyA||keys.ArrowLeft||0)-(keys.KeyD||keys.ArrowRight||0),a=drive?car:dog,p=a.position,h=a.rotation.y,oldH=h,dx=0,dz=0
@@ -296,9 +322,9 @@ return vehicles.hit(x,z,.32)||blocked(x,z,.37)||abs(d.x)<1.36&&abs(d.z)<2.52}
 if(drive&&hit(p.x,p.z))a.rotation.y=h=oldH;for(let k=0;k<4;k++){
 if(!hit(p.x+dx*dt/4,p.z))p.x+=dx*dt/4;else if(drive&&abs(dx)>abs(dz)){v*=-.23;slide=0;break}
 if(!hit(p.x,p.z+dz*dt/4))p.z+=dz*dt/4;else if(drive&&abs(dz)>=abs(dx)){v*=-.23;slide=0;break}}
-spin(time);updatePeople(dt,p,drive,v)
+tricks.update(dt,drive,v,slide);spin(time);updatePeople(dt,p,drive,v)
 if(patrol.update(dt,p,drive,drive?v:Math.hypot(dx,dz))){
- clearInput();jobs.cancel('Job failed');drive=false;S.add(dog);reset()
+ clearInput();jobs.cancel('Job failed');drive=false;S.add(dog);reset();tricks.clear()
  requestAnimationFrame(frame);return
 }
 let walk=!drive&&(s||f)
@@ -306,9 +332,9 @@ legs.forEach((l,i)=>l.rotation.x=walk?sin(steps)*(i===1||i===2?.77:-.77):0)
 body.position.y=walk?.07*abs(cos(steps)):sin(time*3)*.011
 tail.rotation.z=.55*sin(time*10);head.rotation.y=!drive&&!walk&&distance()<3.65?-.76:0;head.rotation.z=.09*sin(time*2)
 for(let b of bones)if(b.visible){b.rotation.y=time*1.7;b.position.y=1.25+.17*sin(time*3)
-if(Math.hypot(b.position.x-p.x,b.position.z-p.z)<(drive?2.45:1.28)){b.visible=false;jobs.earn(50);$('count').textContent=++score===12?'BAY CHAMP!':score+' / 12'}}
+if(Math.hypot(b.position.x-p.x,b.position.z-p.z)<(drive?2.45:1.28)){b.visible=false;music.note(540,.23,.14,"sine",2);jobs.earn(50);$('count').textContent=++score===12?'BAY CHAMP!':score+' / 12'}}
 cam+=diff(orbit+(drive?h:0)-cam)*(1-Math.exp(-dt*5))
-let focus=p.clone();focus.y=drive?1.12:.9
+let focus=p.clone();focus.y=drive?1.12+car.position.y*.7:.9
 if(!drive&&distance()<3.65)focus.lerp(new V(car.position.x,1,car.position.z),C.aspect<.8?.76:.59)
 let d=(drive?6.85+abs(v)*.062:distance()<3.65?5.68:4.2)*(zoom?1.47:1)*max(1,1.23/C.aspect)
 let goal=focus.clone().add(new V(sin(cam)*d,d*(drive?.391:.285),cos(cam)*d))
@@ -318,17 +344,20 @@ C.updateMatrixWorld();attacks.update(dt,drive,keys)
 sun.position.copy(focus).add(new V(-32,46,19));sun.target.position.copy(focus)
 jobs.update(dt,p,drive,time);map(p)
 let {x,z}=p
-$('street').textContent=district(x,z)||(x<-8?'Ferry Pier':x<6?'Ocean Drive':abs(x-50)<5?'Palm Avenue':x>95?'East Quay':abs(z+100)<6?'Lighthouse Road':abs(z+50)<6?'Coral Street':abs(z)<6?'Pier Street':abs(z-50)<6?'Market Street':z>94?'South Beach':z<-55?'Old Port':x<50?(z<0?'Fountain Park':'Fish Market'):z>55?'Clock Square':z<0?'Rose Lane':'Shell Lane')
+const street=district(x,z)||(x<-8?'Ferry Pier':x<6?'Ocean Drive':abs(x-50)<5?'Palm Avenue':x>95?'East Quay':abs(z+100)<6?'Lighthouse Road':abs(z+50)<6?'Coral Street':abs(z)<6?'Pier Street':abs(z-50)<6?'Market Street':z>94?'South Beach':z<-55?'Old Port':x<50?(z<0?'Fountain Park':'Fish Market'):z>55?'Clock Square':z<0?'Rose Lane':'Shell Lane')
+if(street!==lastStreet){$('street').textContent=street;lastStreet=street}
 $("speed").style.bottom=help?"auto":"";$("speed").style.top=help?"18%":"";$("speed").hidden=!drive;const kmh=Math.round(abs(v)*3.6)
 if(drive&&lastSpeed!==kmh){lastSpeed=kmh;$('speed').innerHTML=kmh+' <b>KM/H</b>'}
 const nearby=drive?null:vehicles.nearest()
-let msg=drive?abs(v)<2?'<kbd>E</kbd> Exit car':'':nearby?'<kbd>E</kbd> '+(nearby.route?'Hijack':'Take car'):distance()<3.65?'<kbd>E</kbd> Enter car':''
+let msg=drive?abs(v)<2&&!tricks.flying?'<kbd>E</kbd> Exit car':'':nearby?'<kbd>E</kbd> '+(nearby.route?'Hijack':'Take car'):distance()<3.65?'<kbd>E</kbd> Enter car':''
 if(msg!==lastPrompt){lastPrompt=msg;$('promptBox').style.display=msg?'flex':'none';$('promptBox').innerHTML=msg}
 if(lastHint!==drive+2*help){lastHint=drive+2*help;$('hint').innerHTML=(drive?'W A S D　 Drive<br>Space　 Handbrake':'W A S D　 Move<br>F　 Punch　 ·　 G　 Shoot')+'<br>M　 Map & jobs<br>C　 Camera　 ·　 H　 Help'+(help?'<br>Drag　 Look around<br>Shift　 Run　 ·　 R　 Reset<br>Stop to exit with E<br>Collect 12 golden bones':'')}
-R.render(S,C);requestAnimationFrame(frame)}
+lighting(time,p,drive);R.render(S,C);if($('loading'))$('loading').remove();requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
 
 function land(m){
 m.fillStyle='#34bed4';m.fillRect(-300,-300,800,800);m.fillStyle='#f6d990';m.fillRect(-24,-114,136,228);m.fillStyle='#fff5df';m.fillRect(-6,-106,112,212);m.fillRect(144,-156,212,312);for(const z of [-100,0,100])m.fillRect(106,z-6,38,12)
+m.fillStyle='#f07723'
+for(const [x,z,side] of jumps)m.fillRect(x-(side?5:2),z-(side?2:5),side?10:4,side?4:10)
 m.fillStyle='#859fa6';m.fillRect(-45,-3,40,6);for(let [x,z,w,d] of blocks){m.fillStyle=w===6.5?"#6fb970":"#859fa6";m.fillRect(x-w,z-d,w*2,d*2)}
 }
