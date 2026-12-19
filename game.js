@@ -1,3 +1,6 @@
+import {activities} from './jobs.js'
+import {fleet} from './fleet.js'
+import {island,outside,district} from './island.js'
 import {police} from './police.js'
 import {combat} from './combat.js'
 import {pedestrians} from "./people.js"
@@ -94,7 +97,7 @@ const sand=0xffd88b,stone=0xe6cfb2
 box(G,0x535566,50,-.22,0,120,.44,230)
 box(G,sand,-16,-.54,0,17,.6,230)
 box(G,stone,-7,-.06,0,4,.34,230)
-let sea=box(S,0x04bccc,-57,-.62,0,500,.4,500);sea.castShadow=false
+let sea=box(S,0x04bccc,140,-.62,0,960,.4,850);sea.castShadow=false
 let seed=121,rand=()=> (seed=seed*16807%2147483647)/2147483647
 for(let k=0;k<1100;k++)box(G,k%4?0x65ecee:white,-24-rand()*70,-.402,rand()*220-110,rand()*2,.01,.055+rand()*.16)
 for(let z=-110;z<=110;z+=5){
@@ -132,9 +135,9 @@ rod(boat,white,[0,.98,1],[0,6.52,0],1.22,.01,3)
 rod(boat,z%3?gold:red,[0,1,-1.23],[0,5.63,0],1,.01,3)
 }
 for(let i=0;i<50;i++){
-let a=i*2.4,r=145+rand()*40
-cyl(G,0x538793,40+r*cos(a),0,r*sin(a),42,15+rand()*48,4,8)
-let g=group(G,110*cos(a),19+rand()*25,110*sin(a))
+let a=i*2.4,r=260+rand()*50
+cyl(G,0x538793,153+r*cos(a),0,r*sin(a),42,15+rand()*48,4,8)
+let g=group(G,148+220*cos(a),32+rand()*25,203*sin(a))
 for(let j=-1;j<=1;j++)ball(g,white,j*6,0,0,8,j?2:4,6)
 }
 for(let z of [-82,79]){
@@ -174,29 +177,35 @@ let b=group(S,x,1.27,z);bones.push(b)
 box(b,gold,0,0,0,1.3,.29,.26,.1)
 for(let i of [-1,1])for(let j of [-1,1])ball(b,gold,.64*i,.142*j,0,.218)
 b.rotation.z=.38}
+const spin=island({S,G,box,ball,cyl,rod,group,sign,batch,blocks,palm,white,stone,dark,gold,glass,red,P,colors,rand})
 const updatePeople=pedestrians({S,group,box,cyl,white,dark,colors,P,car})
 let keys={},drive=false,v=0,slide=0,turn=0,cam=.52,orbit=.52,drag=false,help=false,time=0,steps=0,score=0,zoom=0
 let $=id=>document.getElementById(id)
-function reset(){car.position.set(1,0,14);car.rotation.set(0,0,0);if(drive){dog.position.set(-.45,.875,.264);dog.rotation.y=0}else{dog.position.set(3.21,0,14.68);dog.rotation.y=-1.85};cam=orbit=.52;turn=v=slide=0}
-reset()
+function reset(){const z=vehicles.spawn();car.position.set(1,0,z);car.rotation.set(0,0,0);if(drive){dog.position.set(-.45,.875,.264);dog.rotation.y=0}else{dog.position.set(3.21,0,z+.68);dog.rotation.y=-1.85};cam=orbit=.52;turn=v=slide=0}
 function distance(){return dog.position.distanceTo(car.position)}
 function blocked(x,z,r){
-return x<(abs(z)+r<3.38?-45:-8)+r||x>106-r||abs(z)>106-r||blocks.some(([a,b,w,d])=>abs(a-x)<w+r&&abs(b-z)<d+r)||posts.some(([a,b])=>Math.hypot(a-x,b-z)<r+.22)}
+return outside(x,z,r)||blocks.some(([a,b,w,d])=>abs(a-x)<w+r&&abs(b-z)<d+r)||posts.some(([a,b])=>Math.hypot(a-x,b-z)<r+.22)}
 const patrol=police({S,car,box,sign,blocked,$,red,white,dark})
+const vehicles=fleet({S,car,dog,box,ball,cyl,group,white,glass,dark,red,sign,blocked,report:patrol.report})
+reset()
 updatePeople.onCollision=patrol.report
-const attacks=combat({report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked,group,box,ball,$})
+const attacks=combat({report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked:(x,z,r)=>blocked(x,z,r)||vehicles.hit(x,z,r),group,box,ball,$})
+const jobs=activities({S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land})
 onkeydown=e=>{
+if(e.code==='KeyM'&&!e.repeat){jobs.toggle();return}
+if(jobs.paused)return
 if(!drive&&!e.repeat)attacks.press(e.code)
 keys[e.code]=1;if(e.repeat)return
-if(e.code==='KeyR'){clearInput();patrol.stop();reset()}
+if(e.code==='KeyR'){clearInput();jobs.cancel('Free roam');patrol.stop();reset()}
 if(e.code==='KeyC')zoom=1-zoom
 if(e.code==='KeyH')help=!help
 if(e.code==='KeyE'){
+if(!drive&&vehicles.nearest()){const target=vehicles.nearest();vehicles.take(target);jobs.toast((target.route?"Hijacked  ·  ":"Driving  ·  ")+vehicles.model.name);turn=v=slide=0}
 if(!drive&&distance()<3.65){releaseStick();drive=true;car.add(dog);dog.position.set(-.45,.875,.264);dog.rotation.y=0;orbit=0}
 else if(drive&&abs(v)<2){
 for(let i of [1,-1]){
 let p=car.localToWorld(new V(i*2,0,0))
-if(!blocked(p.x,p.z,.37)){releaseStick();keys.Space=keys.KeyW=keys.KeyS=0;drive=false;S.add(dog);dog.position.set(p.x,0,p.z);dog.rotation.y=car.rotation.y;v=slide=0;break}}}
+if(!blocked(p.x,p.z,.37)&&!vehicles.hit(p.x,p.z,.37)){releaseStick();keys.Space=keys.KeyW=keys.KeyS=0;drive=false;S.add(dog);dog.position.set(p.x,0,p.z);dog.rotation.y=car.rotation.y;v=slide=0;break}}}
 }}
 onkeyup=e=>keys[e.code]=0
 let stickX=0,stickY=0,stickId=null,lookId,lastX,centerX,centerY
@@ -249,27 +258,28 @@ R.domElement.onpointermove=e=>{if(drag&&e.pointerId===lookId){orbit-=(e.clientX-
 let ctx=$('map').getContext('2d')
 function map(p){
 let m=ctx;m.save();m.translate(150,150);m.rotate(cam);m.scale(2,2);m.translate(-p.x,-p.z)
-m.fillStyle='#34bed4';m.fillRect(-300,-300,800,800);m.fillStyle='#f6d990';m.fillRect(-24,-114,136,228);m.fillStyle='#fff5df';m.fillRect(-6,-106,112,212)
-m.fillStyle='#859fa6';m.fillRect(-45,-3,40,6);for(let [x,z,w,d] of blocks){m.fillStyle=w===6.5?"#6fb970":"#859fa6";m.fillRect(x-w,z-d,w*2,d*2)}
+land(m);jobs.draw(m)
 for(let b of bones)if(b.visible){m.fillStyle='#ffc329';m.strokeStyle='#995808';m.beginPath();m.arc(b.position.x,b.position.z,2.9,0,7);m.fill();m.stroke()}
 if(!drive){m.fillStyle='#e32e31';m.fillRect(car.position.x-2,car.position.z-2,4,4)}
-patrol.draw(m);m.restore();m.save();m.translate(150,150);m.rotate(cam-(drive?car:dog).rotation.y);m.fillStyle='white';m.strokeStyle='#17263b';m.lineWidth=5;m.beginPath();m.moveTo(0,-21);m.lineTo(15,16);m.lineTo(0,10);m.lineTo(-15,16);m.closePath();m.fill();m.stroke();m.restore()}
+vehicles.draw(m,p);patrol.draw(m);m.restore();m.save();m.translate(150,150);m.rotate(cam-(drive?car:dog).rotation.y);m.fillStyle='white';m.strokeStyle='#17263b';m.lineWidth=5;m.beginPath();m.moveTo(0,-21);m.lineTo(15,16);m.lineTo(0,10);m.lineTo(-15,16);m.closePath();m.fill();m.stroke();m.restore()}
 let lastHint,lastPrompt,lastSpeed
 let diff=a=>Math.atan2(sin(a),cos(a)),prev=performance.now()
 function frame(now){
+if(jobs.paused){prev=now;requestAnimationFrame(frame);return}
 let dt=min(.08,(now-prev)/1000);prev=now;time+=dt
 let f=+(keys.KeyW||keys.ArrowUp||0)-(keys.KeyS||keys.ArrowDown||0),s=+(keys.KeyA||keys.ArrowLeft||0)-(keys.KeyD||keys.ArrowRight||0),a=drive?car:dog,p=a.position,h=a.rotation.y,oldH=h,dx=0,dz=0
 s=s||stickX
 if(!drive)f=f||stickY
 $('pad').classList.toggle('driving',drive)
+vehicles.tick(dt,p,drive)
 if(drive){
 let brake=f*v<0
-v+=(brake?22:f<0?8:12)*f*dt
+v+=(brake?22:f<0?8:vehicles.model.power*jobs.boost)*f*dt
 v*=Math.exp(-dt*((keys.Space?1.32:f?.11:.75)+abs(v)*.011));v=max(-10,min(31,v))
 turn+=(s-turn)*(1-Math.exp(-9*dt))
-let yaw=turn*Math.sign(v)*min(abs(v)*.46,2.36)/(1+abs(v)*.035)*(keys.Space?1.52:1)
+let yaw=vehicles.model.steer*turn*Math.sign(v)*min(abs(v)*.46,2.36)/(1+abs(v)*.035)*(keys.Space?1.52:1)
 a.rotation.y=h+=yaw*dt
-slide=(slide+v*yaw*dt)*Math.exp(-dt*(keys.Space?2:11))
+slide=(slide+v*yaw*dt)*Math.exp(-dt*(keys.Space?2:vehicles.model.grip))
 dx=-sin(h)*v+cos(h)*slide;dz=-cos(h)*v-sin(h)*slide
 car.rotation.order='YXZ';car.rotation.z=-yaw*v*.002;car.rotation.x=brake?.045:-f*.014
 for(let w of wheels){w.rotation.x-=dt*v/.408;if(w.parent.position.z<0)w.parent.rotation.y=turn*.48}
@@ -280,15 +290,15 @@ let angle=cam+Math.atan2(s,f);a.rotation.y+=diff(angle-h)*(1-Math.exp(-13*dt))
 let speed=(keys.ShiftLeft?8:4.7)*min(1,Math.hypot(s,f));dx=-sin(angle)*speed;dz=-cos(angle)*speed;steps+=dt*speed*3
 }
 function hit(x,z){
-if(drive)return [-1.12,0,1.12].some(k=>blocked(x+k*sin(h),z+k*cos(h),1))
+if(drive)return [-1.12,0,1.12].some(k=>blocked(x+k*sin(h),z+k*cos(h),1)||vehicles.hit(x+k*sin(h),z+k*cos(h),.94))
 let d=new V(x,0,z).sub(car.position).applyAxisAngle(new V(0,1,0),-car.rotation.y)
-return blocked(x,z,.37)||abs(d.x)<1.36&&abs(d.z)<2.52}
+return vehicles.hit(x,z,.32)||blocked(x,z,.37)||abs(d.x)<1.36&&abs(d.z)<2.52}
 if(drive&&hit(p.x,p.z))a.rotation.y=h=oldH;for(let k=0;k<4;k++){
 if(!hit(p.x+dx*dt/4,p.z))p.x+=dx*dt/4;else if(drive&&abs(dx)>abs(dz)){v*=-.23;slide=0;break}
 if(!hit(p.x,p.z+dz*dt/4))p.z+=dz*dt/4;else if(drive&&abs(dz)>=abs(dx)){v*=-.23;slide=0;break}}
-updatePeople(dt,p,drive,v)
+spin(time);updatePeople(dt,p,drive,v)
 if(patrol.update(dt,p,drive,drive?v:Math.hypot(dx,dz))){
- clearInput();drive=false;S.add(dog);reset()
+ clearInput();jobs.cancel('Job failed');drive=false;S.add(dog);reset()
  requestAnimationFrame(frame);return
 }
 let walk=!drive&&(s||f)
@@ -296,7 +306,7 @@ legs.forEach((l,i)=>l.rotation.x=walk?sin(steps)*(i===1||i===2?.77:-.77):0)
 body.position.y=walk?.07*abs(cos(steps)):sin(time*3)*.011
 tail.rotation.z=.55*sin(time*10);head.rotation.y=!drive&&!walk&&distance()<3.65?-.76:0;head.rotation.z=.09*sin(time*2)
 for(let b of bones)if(b.visible){b.rotation.y=time*1.7;b.position.y=1.25+.17*sin(time*3)
-if(Math.hypot(b.position.x-p.x,b.position.z-p.z)<(drive?2.45:1.28)){b.visible=false;$('count').textContent=++score===12?'BAY CHAMP!':score+' / 12'}}
+if(Math.hypot(b.position.x-p.x,b.position.z-p.z)<(drive?2.45:1.28)){b.visible=false;jobs.earn(50);$('count').textContent=++score===12?'BAY CHAMP!':score+' / 12'}}
 cam+=diff(orbit+(drive?h:0)-cam)*(1-Math.exp(-dt*5))
 let focus=p.clone();focus.y=drive?1.12:.9
 if(!drive&&distance()<3.65)focus.lerp(new V(car.position.x,1,car.position.z),C.aspect<.8?.76:.59)
@@ -306,13 +316,19 @@ for(let k=1;k<=20;k++){let q=focus.clone().lerp(goal,k/20);if(blocks.some(([x,z,
 C.position.lerp(goal,now<100||!C.position.length()?1:1-Math.exp(-dt*10));C.lookAt(focus)
 C.updateMatrixWorld();attacks.update(dt,drive,keys)
 sun.position.copy(focus).add(new V(-32,46,19));sun.target.position.copy(focus)
-map(p)
+jobs.update(dt,p,drive,time);map(p)
 let {x,z}=p
-$('street').textContent=x<-8?'Ferry Pier':x<6?'Ocean Drive':abs(x-50)<5?'Palm Avenue':x>95?'East Quay':abs(z+100)<6?'Lighthouse Road':abs(z+50)<6?'Coral Street':abs(z)<6?'Pier Street':abs(z-50)<6?'Market Street':z>94?'South Beach':z<-55?'Old Port':x<50?(z<0?'Fountain Park':'Fish Market'):z>55?'Clock Square':z<0?'Rose Lane':'Shell Lane'
+$('street').textContent=district(x,z)||(x<-8?'Ferry Pier':x<6?'Ocean Drive':abs(x-50)<5?'Palm Avenue':x>95?'East Quay':abs(z+100)<6?'Lighthouse Road':abs(z+50)<6?'Coral Street':abs(z)<6?'Pier Street':abs(z-50)<6?'Market Street':z>94?'South Beach':z<-55?'Old Port':x<50?(z<0?'Fountain Park':'Fish Market'):z>55?'Clock Square':z<0?'Rose Lane':'Shell Lane')
 $("speed").style.bottom=help?"auto":"";$("speed").style.top=help?"18%":"";$("speed").hidden=!drive;const kmh=Math.round(abs(v)*3.6)
 if(drive&&lastSpeed!==kmh){lastSpeed=kmh;$('speed').innerHTML=kmh+' <b>KM/H</b>'}
-let msg=drive?abs(v)<2?'<kbd>E</kbd> Exit car':'':distance()<3.65?'<kbd>E</kbd> Enter car':''
+const nearby=drive?null:vehicles.nearest()
+let msg=drive?abs(v)<2?'<kbd>E</kbd> Exit car':'':nearby?'<kbd>E</kbd> '+(nearby.route?'Hijack':'Take car'):distance()<3.65?'<kbd>E</kbd> Enter car':''
 if(msg!==lastPrompt){lastPrompt=msg;$('promptBox').style.display=msg?'flex':'none';$('promptBox').innerHTML=msg}
-if(lastHint!==drive+2*help){lastHint=drive+2*help;$('hint').innerHTML=(drive?'W A S D　 Drive<br>Space　 Handbrake':'W A S D　 Move<br>F　 Punch　 ·　 G　 Shoot')+'<br>C　 Camera　 ·　 H　 Help'+(help?'<br>Drag　 Look around<br>Shift　 Run　 ·　 R　 Reset<br>Stop to exit with E<br>Collect 12 golden bones':'')}
+if(lastHint!==drive+2*help){lastHint=drive+2*help;$('hint').innerHTML=(drive?'W A S D　 Drive<br>Space　 Handbrake':'W A S D　 Move<br>F　 Punch　 ·　 G　 Shoot')+'<br>M　 Map & jobs<br>C　 Camera　 ·　 H　 Help'+(help?'<br>Drag　 Look around<br>Shift　 Run　 ·　 R　 Reset<br>Stop to exit with E<br>Collect 12 golden bones':'')}
 R.render(S,C);requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
+
+function land(m){
+m.fillStyle='#34bed4';m.fillRect(-300,-300,800,800);m.fillStyle='#f6d990';m.fillRect(-24,-114,136,228);m.fillStyle='#fff5df';m.fillRect(-6,-106,112,212);m.fillRect(144,-156,212,312);for(const z of [-100,0,100])m.fillRect(106,z-6,38,12)
+m.fillStyle='#859fa6';m.fillRect(-45,-3,40,6);for(let [x,z,w,d] of blocks){m.fillStyle=w===6.5?"#6fb970":"#859fa6";m.fillRect(x-w,z-d,w*2,d*2)}
+}

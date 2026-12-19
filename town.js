@@ -12,8 +12,6 @@ export function town({G,box,cyl,ball,rod,group,sign,posts,blocks,palm,white,ston
   box(G,white,49,.55,i*106,114,.25,.3)
   for(let x=-7;x<=106;x+=4)box(G,wood,x,.4,i*106,.25,1.3,.25)
  }
- box(G,white,106,.55,0,.3,.25,212)
- for(let z=-106;z<=106;z+=4)box(G,wood,106,.4,z,.25,1.3,.25)
  // Boardwalk and ferry landing
  for(let i=0;i<38;i++)box(G,i%2?0xb7774c:0xc98958,-9-i,.055,0,.98,.17,7)
  for(let j of [-1,1]){

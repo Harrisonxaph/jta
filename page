@@ -48,7 +48,59 @@ kbd{display:none}
 #impact{color:#ffdc36;font-size:32px;-webkit-text-stroke:5px #112139;paint-order:stroke;transform:translate(-50%,-100%) rotate(-12deg)}
 #heat:empty{display:none}#heat{background:#102338df;padding:4px 9px;border-radius:10px;position:absolute;right:3%;top:calc(4% + 52px);color:gold;letter-spacing:3px;text-shadow:0 2px 3px #162334}
 @media(any-pointer:coarse),(max-width:780px){#heat{top:calc(4% + 43px);font-size:19px}#ui.driving #heat{right:calc(3% + 113px);top:4%}}
-</style><div id=ui><header>BARKSIDE <b>BAY</b></header>
+#map,#jobs{pointer-events:auto;cursor:pointer}
+#jobs,#objective{position:absolute;background:#15263df2;color:#ffdf49;font:20px B;border-radius:12px;padding:8px 14px;left:50%;transform:translateX(-50%);white-space:nowrap;top:4%;border:1px solid #ffffff50}
+#objective{top:calc(4% + 50px);color:white}
+#objective:empty{display:none}
+#menu{width:min(92vw,960px);box-sizing:border-box;max-height:92dvh;background:#102338;color:white;border:1px solid #69839d;border-radius:19px;padding:18px;overflow:auto;touch-action:pan-y}
+#menu::backdrop{background:#031227ba}
+#menu button{cursor:pointer;background:#233e56;border:none;border-radius:9px;color:white;font:18px B;padding:9px 13px}
+#menu button:hover,#menu button:focus-visible{background:#365875}
+#menu button:disabled{opacity:.55}
+#menu .bar,#paint{display:flex;align-items:center;gap:10px}
+#wallet{margin-left:auto;color:#66f3b7}
+#menu #close{background:#ffcf32;color:#11243c}
+#menu .columns{display:grid;grid-template-columns:1.28fr 1fr;gap:15px;margin-top:12px}
+#atlas{width:100%;display:block;cursor:crosshair;border-radius:10px}
+#list{display:grid;gap:6px;align-content:start}
+#list button{text-align:left}
+#list b{float:right;color:#66f3b7}
+#menu small{display:block;color:#ccdeef;font:13px/1.35 Arial;margin:5px 0}
+#paint{margin-top:10px;flex-wrap:wrap}
+#paint button[value]{width:30px;height:30px;border:2px solid white;border-radius:50%}
+@media(any-pointer:coarse),(max-width:780px){
+ #jobs,#objective{font-size:16px;padding:6px 11px}
+ #objective{top:calc(4% + 39px)}
+ #menu{padding:10px;font-size:21px}
+}
+@media(max-width:620px){
+ #menu .columns{grid-template-columns:1fr}
+ #jobs{top:calc(3% + 34px)}
+ #objective{top:calc(3% + 75px);max-width:45%;white-space:normal;text-align:center}
+ #street{max-width:30%}
+ #menu .bar{position:sticky;top:-10px;background:#102338;padding:6px 0;z-index:1}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #menu{padding:10px;width:96vw;max-height:96dvh}
+ #menu .columns{margin-top:5px;grid-template-columns:1fr 1fr}
+ #menu .bar{position:sticky;top:-10px;background:#102338;z-index:1}
+ #menu button{padding:5px 10px}
+ #list{max-height:calc(96dvh - 65px);overflow-y:auto;touch-action:pan-y}
+ #atlas{width:auto;height:calc(96dvh - 165px);max-width:100%;margin:auto}
+ #menu small{font-size:12px}
+ #paint{gap:5px;font-size:16px}
+ #paint button[value]{width:24px;height:24px}
+}
+</style>
+<dialog id="menu">
+<div class="bar">BAY JOBS <span id="wallet"></span><button id="abort">Cancel route</button><button id="close">Resume</button></div>
+<div class="columns"><div>
+<canvas id="atlas" width="840" height="680"></canvas>
+<small>Tap a road to replace your route. White marks you, red marks your car.</small>
+<div id="paint">GARAGE <button value="0xe51e21" aria-label="Red"></button><button value="0x13c2ab" aria-label="Turquoise"></button><button value="0xffcd28" aria-label="Yellow"></button><button value="0x8e55ff" aria-label="Violet"></button><button value="0x162338" aria-label="Midnight"></button><button id="upgrade">Turbo</button></div>
+<small>Free resprays. Turbo improves acceleration across your fleet.</small>
+</div><div id="list"></div></div></dialog>
+<div id=ui><button id="jobs">JOBS</button><div id="objective"></div><header>BARKSIDE <b>BAY</b></header>
 <div hidden id="aim"></div><div hidden id="impact"></div><div id="heat"></div><div id="street"></div><div id="pad">
 <div id="stick"><i></i></div>
 <button class="tool" data-key="KeyC">CAM</button><button class="tool reset" data-key="KeyR">RESET</button>

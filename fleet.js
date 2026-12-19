@@ -1,0 +1,163 @@
+import {MeshPhongMaterial,Vector3} from 'three'
+export const models=[
+ {name:'Roadster',color:0xe51e21,power:12,steer:1,grip:11},
+ {name:'Cab',color:0xffae09,power:13,steer:.91,grip:13},
+ {name:'Comet',color:0x00b8a0,power:18,steer:1.12,grip:9},
+ {name:'Ranger',color:0x3852a3,power:10,steer:.83,grip:15},
+ {name:'Viper',color:0xc836a6,power:20,steer:.95,grip:8}
+]
+const {sin,cos,abs,hypot,atan2,PI,min,max}=Math
+function along(route,d){
+ const [x,z,w,h]=route
+ d=((d%(2*w+2*h))+2*w+2*h)%(2*w+2*h)
+ if(d<w)return [x+d,z]
+ d-=w
+ if(d<h)return [x+w,z+d]
+ d-=h
+ return d<w?[x+w-d,z+h]:[x,z+h-(d-w)]
+}
+export function fleet({S,car,dog,box,ball,cyl,group,white,glass,dark,red,sign,blocked,report}){
+ const others=[],body=new MeshPhongMaterial({color:red,shininess:64})
+ car.traverse(o=>{if(o.material?.color.getHex()===red)o.material=body})
+ const custom=group(car)
+ let current=0
+ function trim(g,k,paint){
+  if(k===1||k===3){
+   box(g,glass,0,1.31,.23,1.76,.66,1.75)
+   box(g,paint,0,1.69,.2,1.86,.13,1.89)
+   for(let i of [-1,1])box(g,paint,i*.88,1.35,.2,.08,.72,.13)
+   if(k===1){
+    box(g,white,0,1.84,.2,.84,.23,.33)
+    sign(g,'TAXI',0,1.85,.374,.78,.2,'black','#ffcf33')
+    for(let i of [-1,1])box(g,dark,i*1.03,.72,0,.03,.19,1.76)
+   }else{
+    box(g,paint,0,1.31,1.41,1.88,.84,1.51)
+    box(g,glass,0,1.39,2.18,1.68,.48,.06)
+    for(let i of [-1,1])box(g,dark,i*.68,1.8,.89,.11,.14,2.43)
+   }
+  }else if(k){
+   for(let i of [-1,1])box(g,dark,i*.62,1.24,1.87,.08,.4,.19)
+   box(g,dark,0,1.46,1.87,2.08,.12,.43)
+   if(k===4)box(g,dark,0,1.1,-1.47,.65,.15,.65)
+  }
+ }
+ function paint(color){body.color.set(color)}
+ function style(k,color){
+  current=k
+  paint(color)
+  custom.clear()
+  trim(custom,k,body)
+ }
+ function addCar(x,z,h,k,route,d=0,color=models[k].color){
+  const g=group(S,x,0,z)
+  g.rotation.y=h
+  box(g,color,0,.71,0,2,.75,4.35,.13)
+  box(g,dark,0,.99,.14,1.71,.26,1.92)
+  box(g,glass,0,1.35,-.61,1.78,.65,.12).rotation.x=.36
+  for(let i of [-1,1]){
+   for(let j of [-1,1])cyl(g,0x151925,i*.96,.39,j*1.39,.394,.3,.394,12).rotation.z=PI/2
+   box(g,white,.66*i,.8,-2.17,.48,.21,.08)
+   box(g,red,.66*i,.8,2.17,.48,.2,.08)
+   box(g,dark,.46*i,1.28,.65,.66,.55,.18)
+  }
+  trim(g,k,color)
+  const driver=group(g,-.45,1.25,0)
+  ball(driver,0xe29d6b,0,.17,0,.188,.23,.2)
+  box(driver,dark,0,.37,0,.35,.12,.36)
+  driver.visible=!!route
+  if(k===0)for(let i of [-1,1])for(let j of [-1,1])box(g,white,.25*i,1.09,j*1.55,.27,.01,1.12)
+  const vehicle={g,k,color,route,d,driver,speed:5+k,wait:0}
+  others.push(vehicle)
+  return vehicle
+ }
+ function move(o){
+  const [x,z]=along(o.route,o.d)
+  const [a,b]=along(o.route,o.d+3)
+  o.g.position.set(x,0,z)
+  o.g.rotation.y=atan2(x-a,z-b)
+ }
+ // Separate lanes for the seafront, cross-bay traffic and the island loops.
+ for(const [i,route] of [[-2,-52,54,104],[48,-98,50,146],[2,-98,146,96],[102,2,146,96],[152,-148,146,96],[202,-48,146,96],[152,52,196,96]].entries()){
+  for(let j=0;j<3;j++){
+   const o=addCar(0,0,0,1+(i+j)%4,route,(i===0?36:20)+j*(route[2]+route[3])*2/3)
+   move(o)
+  }
+ }
+ for(const a of [[3.5,-12,0,2],[46,18,PI,3],[82,-97,-PI/2,4],[153,38,0,1],[224,62,0,4],[272,62,0,2],[347,-64,PI,3],[304,119,0,2]])addCar(...a)
+ const temp=new Vector3()
+ function inside(o,x,z,r){
+  const q=o.g.position
+  if(abs(x-q.x)>4||abs(z-q.z)>4)return false
+  temp.set(x-q.x,0,z-q.z).applyAxisAngle(up,-o.g.rotation.y)
+  return abs(temp.x)<1.02+r&&abs(temp.z)<2.18+r
+ }
+ const up=new Vector3(0,1,0)
+ function hit(x,z,r){return others.some(o=>inside(o,x,z,r))}
+ function spawn(){
+  for(let i=0;i<30;i++){
+   const z=14+6*(i%2?1:-1)*Math.ceil(i/2)
+   if(!hit(1,z,1.98)&&!hit(3.21,z+.68,.5))return z
+  }
+  return 14
+ }
+ function nearest(){
+  let best=null,dist=min(3.65,car.position.distanceTo(dog.position))
+  for(const o of others){
+   const d=o.g.position.distanceTo(dog.position)
+   if(d<dist){dist=d;best=o}
+  }
+  return best
+ }
+ const witness=group(S)
+ witness.visible=false
+ box(witness,0xf57841,0,1,0,.53,.73,.36)
+ ball(witness,0xe29d6b,0,1.59,0,.23,.27,.23)
+ for(const i of [-1,1])box(witness,dark,.14*i,.39,0,.23,.78,.27)
+ let flee=0
+ function take(o){
+  if(!o)return
+  const p=car.position
+  addCar(p.x,p.z,car.rotation.y,current,null,0,body.color.getHex())
+  p.copy(o.g.position)
+  car.rotation.set(0,o.g.rotation.y,0)
+  style(o.k,o.color)
+  S.remove(o.g);others.splice(others.indexOf(o),1)
+  if(o.route){
+   report()
+   witness.position.copy(dog.position)
+   witness.rotation.y=atan2(witness.position.x-p.x,witness.position.z-p.z)
+   flee=2
+  }
+ }
+ function tick(dt,player,drive){
+  witness.visible=flee>0
+  if(flee>0){
+   flee-=dt
+   const x=witness.position.x+sin(witness.rotation.y)*4*dt,z=witness.position.z+cos(witness.rotation.y)*4*dt
+   if(!blocked(x,z,.3))witness.position.set(x,.12*abs(sin(flee*14)),z)
+  }
+  for(const o of others){
+   const p=o.g.position
+   o.g.visible=p.distanceToSquared(player)<85**2
+   if(!o.route)continue
+   const near=p.distanceToSquared(player)<17
+   const [x,z]=along(o.route,o.d+o.speed*dt)
+   const obstacle=car.position.distanceToSquared(p)<21&&hypot(x-car.position.x,z-car.position.z)<hypot(p.x-car.position.x,p.z-car.position.z)
+   const ahead=along(o.route,o.d+3.65)
+   const queue=others.some(q=>q!==o&&inside(q,...ahead,.64)&&p.distanceToSquared(q.g.position)<30)
+   if((!drive&&near)||obstacle||queue){
+    o.wait+=dt
+    if(o.wait>8&&!near&&p.distanceToSquared(player)>75**2)o.d+=10
+    else continue
+   }
+   o.wait=0;o.d+=dt*o.speed;move(o)
+  }
+ }
+ function draw(m,p){
+  for(const o of others)if(o.g.position.distanceToSquared(p)<70**2){
+   m.fillStyle=o.route?'#344459':'#106846'
+   m.fillRect(o.g.position.x-1.6,o.g.position.z-1.6,3.2,3.2)
+  }
+ }
+ return {spawn,hit,nearest,take,tick,paint,draw,get model(){return models[current]}}
+}

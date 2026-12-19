@@ -1,0 +1,35 @@
+const {chromium}=require('playwright-core')
+const {build}=require('esbuild')
+const fs=require('node:fs')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
+ try{
+ const p=await b.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true})
+ const errors=[]
+ p.on('pageerror',e=>{errors.push(e.message);console.error(e)})
+ const code=fs.readFileSync('game.js','utf8')+`
+ window.setup=(x,z,h)=>{car.position.set(x,0,z);car.rotation.y=h;v=0;cam=h;orbit=0;C.position.set(0,0,0)}
+ window.approach=(x,z)=>dog.position.set(x,0,z)
+ window.state=()=>[vehicles.model.name,drive,patrol.wanted]
+ `
+ const result=await build({stdin:{contents:code,resolveDir:process.cwd()},bundle:true,write:false,minify:true})
+ const html=fs.readFileSync('index.html','utf8').replace(/<script>[\s\S]*<\/script>/,()=>'<script>'+result.outputFiles[0].text+'</script>')
+ await p.setContent(html)
+ await p.tap('#jobs')
+ await p.screenshot({path:'/tmp/menu.jpg'})
+ await p.locator('#list button').nth(1).tap()
+ await p.waitForSelector('#objective:not(:empty)')
+ await p.evaluate(()=>approach(1.7,-12))
+ await p.waitForFunction(()=>document.querySelector('footer').textContent.includes('Take car'))
+ await p.tap('footer')
+ assert.deepEqual(await p.evaluate(()=>state()),['Comet',true,false])
+ for(const [x,z,h,name] of [[109,0,-Math.PI/2,'bridge'],[150,-9,Math.PI,'wheel'],[251,9,0,'bank']]){
+  await p.evaluate(args=>setup(...args),[x,z,h])
+  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))))
+  await p.screenshot({path:'/tmp/'+name+'.jpg'})
+ }
+ assert.deepEqual(errors,[])
+ console.log('Job start, car theft and island views passed')
+ }finally{await b.close()}
+})()

@@ -27,3 +27,11 @@ Run `npm test` to check pedestrian collisions and recovery. Run `node phone.cjs`
 Tap Punch (F) to hit the nearest pedestrian within reach. Tap Shoot (G) to fire at the pedestrian marked by the ring. Drag the camera to aim. The ring turns yellow at close range. Hold either control to repeat. Pedestrians tumble and recover, and bystanders scatter.
 
 Hitting pedestrians on foot or with the convertible brings a police cruiser. The flashing minimap dot tracks its position. More stars increase its pursuit speed. Get some distance or duck behind buildings until the stars clear. Stay too close at low speed and the police send you back to Ocean Drive. You keep your bones.
+
+### Across the bay
+
+Three bridges connect the old town to a second island. Try Sunset Bridge at the east end of Pier Street to reach Wonder Pier. Tap the minimap or Jobs, or press M, to pause and see both islands. Choose a job or tap a road for a custom route. Follow the purple line to the yellow marker.
+
+Walk up to traffic or a parked car and tap the prompt or press E. Hijacking an occupied car brings the police. Your old car stays where you left it. The Roadster, Comet, Ranger, Viper and Cab have different acceleration, steering and grip. Green dots mark parked cars.
+
+Five repeatable jobs pay cash. The bank getaway requires losing the police, and Hot Wheels requires a Comet. Bones pay $50 each. Use the Jobs garage for a free respray or a $400 turbo. Cash, job checkmarks and the upgrade are saved in local browser storage when available.

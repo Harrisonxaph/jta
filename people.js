@@ -24,6 +24,11 @@ export function pedestrians({S,group,box,cyl,white,dark,colors,P,car}){
   walker(x===100?94.6:x-5.64,z===100?81:z===-100?-81:z,false,19,(z+x+110)*.32)
   if(x!==100)walker(x+25,z+(z===100?-5.14:5.14),true,23,(z+125)*.51)
  }
+ for(let x=150;x<=300;x+=50)for(let z=-150;z<150;z+=50){
+  walker(x+25,z+5.25,true,22,(x+z)*.7)
+  walker(x+5.22,z+25,false,21,x*.41)
+  if(x>150)walker(x,z+7,true,6.25,(x-z)*.43)
+ }
  function knock(w,heading,force){
   w.down=2.8
   w.root.rotation.y=heading

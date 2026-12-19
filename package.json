@@ -7,7 +7,7 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node collision.mjs && node attacks.mjs && node pursuit.mjs"
+    "test": "node collision.mjs && node attacks.mjs && node pursuit.mjs && node expansion.mjs"
   },
   "name": "jta",
   "type": "module"

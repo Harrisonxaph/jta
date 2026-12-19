@@ -3,10 +3,10 @@ import {MeshBasicMaterial,MeshPhongMaterial} from 'three'
 // Breadth-first routes on a two-metre grid with clearance for the cruiser.
 export function roads(blocked){
  const cells=new Map()
- for(let x=-44;x<=104;x+=2)for(let z=-104;z<=104;z+=2){
-  if(!blocked(x,z,1.56))cells.set(x*256+z,{x,z,next:null,links:[]})
+ for(let x=-44;x<=354;x+=2)for(let z=-154;z<=154;z+=2){
+  if(!blocked(x,z,1.56))cells.set(x*512+z,{x,z,next:null,links:[]})
  }
- for(const [key,node] of cells)for(const step of [512,-512,2,-2]){
+ for(const [key,node] of cells)for(const step of [1024,-1024,2,-2]){
   const n=cells.get(key+step)
   if(n&&!blocked((node.x+n.x)/2,(node.z+n.z)/2,1.56))node.links.push(n)
  }
@@ -100,5 +100,5 @@ export function police({S,car,box,sign,blocked,$,red,white,dark}){
   m.beginPath();m.arc(pos.x,pos.z,3.8,0,7);m.fillStyle=Math.floor(clock*6)%2?'#ff2635':'#0756ef';m.fill()
   m.strokeStyle='white';m.stroke()
  }
- return {report,update,draw,stop}
+ return {report,update,draw,stop,get wanted(){return wanted>0}}
 }
