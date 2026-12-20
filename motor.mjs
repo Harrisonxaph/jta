@@ -35,7 +35,7 @@ car.position.set(1,0,14)
 const data=new Map()
 globalThis.localStorage={setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)}
 const cars=fleet({S,car,dog,box,cyl,ball:box,group,red,white,dark,glass,sign(){},blocked:outside,report(){}})
-assert.equal(models.length,11)
+assert.equal(models.length,14)
 assert.equal(shell.material.envMap.image.length,6)
 const before=shell.geometry.attributes.position.array.slice()
 cars.crash(28)
@@ -121,3 +121,24 @@ assert.equal(cars.race(4,12),'1st / 3')
 cars.race(null)
 assert.equal(cars.rank,'')
 console.log('Nitrous power, cooldown, race staging, rival trajectories, placings and deadline passed')
+
+for(const model of models.slice(11)){
+ cars.switchCar(model.name)
+ assert.equal(cars.model.name,model.name)
+ assert(cars.closed)
+ cars.crash(15)
+ assert(cars.damaged>0)
+ cars.repair()
+ if(model.name==='Ambulance'){
+  assert(cars.cruiser);cars.toggleSiren();assert(cars.siren)
+  cars.animate(1,.02)
+ }
+}
+const offshore=new Vector3(-200,0,-200)
+function countTraffic(night){
+ for(let i=0;i<60;i++)cars.tick(1/60,offshore,true,night)
+ return cars.trafficCount
+}
+const normal=countTraffic(0),rush=countTraffic(.43),late=countTraffic(1)
+assert(late<normal&&normal<rush)
+console.log('Service vehicles and traffic counts passed',{normal,rush,late})

@@ -1,0 +1,43 @@
+const {chromium}=require('playwright-core')
+const {build}=require('esbuild')
+const fs=require('node:fs'),assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
+ try{
+  const p=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true})
+  p.setDefaultTimeout(65000)
+  const errors=[]
+  p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
+  p.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.log(m.text().slice(0,400))}})
+  const code=fs.readFileSync('game.js','utf8')+`
+   window.testBay={rail,city,car,jobs,rooms,lighting,style,vehicles,arms,go(x,z){dog.position.set(x,0,z);C.position.set(0,0,0);cam=orbit=0}}
+  `
+  const result=await build({stdin:{contents:code,resolveDir:process.cwd()},bundle:true,write:false,minify:true})
+  const html=fs.readFileSync('index.html','utf8').replace(/<script>[\s\S]*<\/script>/,()=>'<script>'+result.outputFiles[0].text+'</script>')
+  await p.route('https://bay.test/',r=>r.fulfill({contentType:'text/html',body:html}))
+  await p.goto('https://bay.test/')
+  const snap=async name=>p.screenshot({path:'/tmp/living-'+name+'.jpg',quality:90})
+  const app=name=>p.locator('#apps button').filter({hasText:name}).first().tap()
+  await p.waitForSelector('#loading',{state:'detached'})
+  await snap('start')
+  await p.tap('#phone');await app('City');await snap('phone')
+  await app('Surfside')
+  await p.waitForFunction(()=>document.querySelector('#objective').textContent.includes('Waypoint'))
+  await p.evaluate(()=>testBay.go(25,4.35))
+  await p.waitForFunction(()=>document.querySelector('footer').textContent.includes('Board'))
+  await snap('station')
+  await p.tap('footer')
+  await p.waitForFunction(()=>testBay.rail.active)
+  await p.evaluate(()=>testBay.rail.tick(5))
+  await p.waitForFunction(()=>document.querySelector('footer').textContent.includes('Stop at'))
+  await snap('ride')
+  await p.tap('footer')
+  await p.waitForFunction(()=>document.querySelector('footer').textContent.includes('Stopping'))
+  await p.evaluate(()=>{for(let i=0;i<80&&testBay.rail.active;i++)testBay.rail.tick(.1)})
+  await p.waitForFunction(()=>!testBay.rail.active)
+  await p.waitForFunction(()=>document.querySelector('#street').textContent!=='Bay Metro')
+  await snap('arrival')
+  assert.deepEqual(errors,[])
+  console.log('City, station navigation, boarding, stop request and exit passed')
+ }finally{await browser.close()}
+})()

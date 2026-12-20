@@ -1,9 +1,10 @@
+import {railStops} from './railway.js'
 import {story} from './syndicate.js'
 import {venues} from './interiors.js'
 import {weapons} from './arsenal.js'
 import {weatherOptions,outfits,accessories} from './atmosphere.js'
 import {streetRace} from './motor.js'
-export function mobile({$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
+export function mobile({city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
  let data={}
  try{data=JSON.parse(localStorage.getItem('bay-phone'))||{}}catch{}
  const owned=data.owned ??= {},storage=data.storage ??= {}
@@ -46,7 +47,7 @@ export function mobile({$,clearInput,jobs,vehicles,arms,style,lighting,quality,r
   if(tab==='Home'){
    const next=story.find(j=>!jobs.finished(j))
    label(next?'New lead · '+next.who+' — '+next.name:'Story complete · King of the Bay')
-   for(const [glyph,title,desc] of [['☎','Contacts','Story'],['➤','Map','Waypoints'],['★','Jobs','Contracts'],['⌂','Property','Empire'],['⚑','Garage','Mods & races'],['✦','Store','Gear & style'],['☀','Settings','Play & weather'],['♫','Radio',$('audio').textContent],['◷','Time',$('sky').textContent]]){
+   for(const [glyph,title,desc] of [['M','City','Metro & news'],['☎','Contacts','Story'],['➤','Map','Waypoints'],['★','Jobs','Contracts'],['⌂','Property','Empire'],['⚑','Garage','Mods & races'],['✦','Store','Gear & style'],['☀','Settings','Play & weather'],['♫','Radio',$('audio').textContent],['◷','Time',$('sky').textContent]]){
     item(glyph,title,desc,()=>{
      if(title==='Time'||title==='Radio'){$(title==='Time'?'sky':'audio').click();show('Home')}
      else if(['Jobs','Map'].includes(title)){close();$(title.toLowerCase()).click()}
@@ -54,6 +55,12 @@ export function mobile({$,clearInput,jobs,vehicles,arms,style,lighting,quality,r
     })
    }
    label(['Rookie','Runner','Operator','Boss','Kingpin'][Math.min(4,Math.floor(jobs.rep/4))]+' · '+jobs.rep+' jobs cleared'+(jobs.rep>=4?' · Bounty active':''))
+  }else if(tab==='City'){
+   label('Barkside Live · '+vehicles.period+' · '+vehicles.trafficCount+' vehicles in traffic')
+   if(city.location)item('!',city.type,'Last reported position',()=>route(city.location),'GPS')
+   else label('No active street incidents. Look for an orange ! while exploring in free roam.')
+   label('Bay Metro · Choose a station for directions. Use the illuminated entrance in free roam, without stars. Press E or tap Board, then request your stop.')
+   for(const stop of railStops)item('M',stop.name,'Pier Street line',()=>route([stop.x,stop.z-.75]),'GPS')
   }else if(tab==='Contacts'){
    label('Tap to accept · Replaces your current job')
    story.forEach(j=>item(j.icon,j.who+' · '+j.name,j.area+' — '+j.brief,()=>start(j),(jobs.finished(j)?'✓ ':'')+'$'+j.reward))

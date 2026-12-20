@@ -1,0 +1,31 @@
+# Grand Theft Terrier development roadmap
+
+[Play the current build](https://jta-inky.vercel.app/) · [Controls and tests](README.md)
+
+## 2.1 · Living City
+
+- [x] Timed lights, zebra crossings and scheduled traffic density
+- [x] Shuttle minibuses, ambulances, courier vans and rush-hour cabs
+- [x] Shoppers, café customers, dog walkers and waterfront activity
+- [x] Street fights, thefts, police foot pursuits and recoverable cash
+- [x] Five Bay Metro stops, ride camera, map and phone directions
+
+## Upcoming releases
+
+These are design targets. No release dates or unattended builds are scheduled.
+
+| Release | Playable goal | Backlog and acceptance check |
+| --- | --- | --- |
+| 2.2 · Criminal Empire | Recruit a crew and complete a heist with them | Bodyguards, getaway drivers, rival takeovers, nightclub and dealership income, furniture, cutscenes and branching endings. Save and restore crew, turf and decisions. |
+| 2.3 · Beyond the Bay | Travel to a new region by road, boat or air | Paradise Island, Barkshire Mountains, Metro City, Dusty Plains, Smuggler’s Cove and Motorsport Park. Stream distant regions and check routes, collision, race gates and map coverage. |
+| 2.4 · Vehicle overhaul | Shop for, modify and race 30+ vehicles | Dealerships, auctions, planes, jet skis, monster trucks, dirt bikes, quads, suspension, tyre smoke, burnouts, doors, detachable parts and dashboard views. Compare handling across frame rates. |
+| 2.5 · Combat and response | Play both sides of a pursuit | Cover, improved sights, ragdolls, searchlights, breakable glass and fences, surrender, prison breaks, police shifts, ambulance calls and firefighting. Test failure and recovery in every role. |
+| 3.0 · Graphics | Photograph the bay from any district | Start profiling during 2.2. Test fur, gait, lighting, reflections, ambient occlusion, clouds, fog, interiors and cinematic introductions with adaptive quality and photo mode. Keep the low-power path usable. |
+| Multiplayer prototype | Join a private session with a friend | Separate authoritative server, invite links, co-op jobs, racing, shared businesses, crews and character sync. Prototype reconnects and conflict handling before touching local saves. |
+
+## Release process
+
+1. Preserve existing save keys and append new job and vehicle indices. Add migration tests when schemas change.
+2. Run `npm ci`, `npm run build` and `npm test`. Run the relevant Chromium journeys in README, including touch controls and older saves.
+3. Exercise new routes, indoor transitions and free-roam interruptions. Check portrait and landscape layouts. Compare physical-device frame times before claiming a performance improvement.
+4. Update version, release notes and generated HTML together. Push the approved release and verify the public HTML against the local build.

@@ -20,15 +20,8 @@ export function downtown({G,box,cyl,sign,glass,blocks,white,dark,batch,palm}){
  for(let x=350;x<=550;x+=50)for(let z=-150;z<=150;z+=50){
   if(x<550)for(let k=9;k<45;k+=6)box(G,z===0?0xffcb37:white,x+k,.022,z,3,.015,.15)
   if(x>350&&z<150)for(let k=9;k<45;k+=6)box(G,white,x,.022,z+k,.15,.015,3)
-  if(x>350&&x<550&&z<150){
+  if(x>350&&x<550&&z<150&&z%100!==0){
    for(let i=-4;i<=4;i++)box(G,white,x+i,.025,z+6,.47,.018,2)
-   if(z%100===0){
-    for(let i=-4;i<=4;i++)box(G,white,x-6,.025,z+i,2,.018,.47)
-    box(G,dark,x-6.5,2.92,z+6.5,.21,5.84,.21)
-    box(G,dark,x-2.7,5.82,z+6.5,7.8,.18,.18)
-    box(G,dark,x-2,5.08,z+6.5,.66,1.58,.53)
-    for(let k=-1;k<=1;k++)box(G,k===-1?mint:k===0?0x765635:0x8e3a31,x-2,5.08+.46*k,z+6.79,.34,.34,.04)
-   }
   }
  }
  // The eastbound gateway also frames the waterfront from the return lane.

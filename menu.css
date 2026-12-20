@@ -244,3 +244,7 @@
 #armory #slots span{position:static;float:none;font-size:14px}
 #armory #slots::after{content:'✦';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#102236;border:2px solid #ffd65c;border-radius:100%;padding:5px 11px;color:#ffd65c;pointer-events:none}
 @media(max-height:490px){#armory #slots button{padding:6px}#armory #slots span{display:none}#armory[open] #slots{border-radius:28%}}
+#ui.onrail :is(#pad,#phone,#jobs,#hint,#event,#objective,#impact,#aim,#pickup,#speed){display:none}
+#ui.onrail #map{pointer-events:none}
+#apps.home button:first-of-type{grid-column:1/-1;flex-direction:row;padding:6px;justify-content:center}
+#apps.home button:first-of-type i{height:30px;width:30px;font:20px B;border-radius:10px}

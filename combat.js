@@ -37,7 +37,7 @@ export function combat({arms,S,C,dog,body,legs,car,shootVehicle=()=>false,report
  function target(melee,range=25,cone){
   let best=null,score=Infinity
   for(const w of people.crowd){
-   if(w.down||w.defeated)continue
+   if(w.down||w.defeated||w.inside)continue
    const p=w.root.position,x=p.x-origin.x,z=p.z-origin.z,d=Math.hypot(x,z)
    if(d>(melee?1.85:range)||d<.001)continue
    if(cone!==undefined&&(-x*Math.sin(cone)-z*Math.cos(cone))/d<.9)continue

@@ -118,7 +118,7 @@ export function pedestrians({batch,S,group,box,cyl,white,dark,colors,P,car}){
   const h=car.rotation.y,s=Math.sin(h),c=Math.cos(h)
   for(let w of crowd){
    const {root,body,limbs,x,z,horizontal,range}=w,p=root.position
-   if(w.defeated){root.visible=false;continue}
+   if(w.defeated||w.inside){root.visible=false;continue}
    let dx=p.x-car.position.x,dz=p.z-car.position.z
    const near=Math.abs(c*dx-s*dz)<1.29&&Math.abs(s*dx+c*dz)<2.49
    if(near&&drive&&Math.abs(speed)>2&&!w.down){
@@ -158,8 +158,8 @@ export function pedestrians({batch,S,group,box,cyl,white,dark,colors,P,car}){
  // in the crowd but are excluded from targeting, collisions and animation.
  function deploy(role,x,z){
   let w=crowd.find(o=>o.role===role&&o.retired)
-  if(!w)w=walker(x,z,false,0,0,role==='hunter'?0x9f3c20:0,role==='K9'?0:role==='hunter'?1:3,role)
-  Object.assign(w,{retired:false,defeated:false,down:0,shield:role==='tactical',stun:0,t:0})
+  if(!w)w=walker(x,z,false,0,0,role==='hunter'?0x9f3c20:role==='bandit'?0xbc2552:0,role==='K9'||role==='local'?0:role==='hunter'||role==='bandit'?1:3,role)
+  Object.assign(w,{x,z,inside:false,retired:false,defeated:false,down:0,shield:role==='tactical',stun:0,t:0})
   w.root.name=role;w.root.visible=true;w.root.position.set(x,.09,z)
   w.body.rotation.x=0;w.body.position.set(0,.91,0)
   w.limbs.forEach(l=>l.rotation.x=0)

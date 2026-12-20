@@ -8,6 +8,15 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 2.1 · Living City
+
+Open **Phone → City** for live traffic, incident reports and railway directions. The [roadmap](ROADMAP.md) tracks upcoming releases.
+
+- **Bay Metro** runs from Surfside via Neon Strip, Downtown and Lucky Star to Windmill. Look for teal M markers. Walk to a lit entrance in free roam without stars. When the destination appears, tap Board or press E. Request the next stop while moving or leave during a station halt. Your vehicle stays behind.
+- **Street incidents** appear in free roam. Follow the orange exclamation mark to a fight, bag snatch or police pursuit. Pick up recovered cash marked with a green dollar sign on foot for $180. Intervening can attract the police.
+- **Traffic** follows the time of day. Tap Time on the phone for sunset rush hour, a quieter night or a full cycle. Look for the Shuttle, Ambulance and Courier. All three are drivable. The ambulance uses the siren button or L.
+- **Waterfront** · Watch for surfers, dolphins and fishing boats from Ferry Pier. These are ambient scenery. Salty remains the playable boat.
+
 ### The Eastport Stories
 
 Tap the turquoise phone or press **P**. Open **Contacts** and take Big Rott’s job to begin. The six calls form a story, but you can play them in any order. Accepting a job or setting a waypoint replaces the current route.
@@ -141,7 +150,7 @@ Hard collisions reduce acceleration and resale value. The bar under your speed s
 
 ### Verification
 
-Run `npm test` for the vehicle, pedestrian, combat, route, pursuit, job, jump and drift simulations. This includes all eleven vehicle models and a complete 31-gate speedboat run at 15, 30, 60 and 120 fps.
+Run `npm test` for the vehicle, pedestrian, combat, route, pursuit, job, jump and drift simulations. This includes all fourteen vehicle models and a complete 31-gate speedboat run at 15, 30, 60 and 120 fps.
 
 The optional browser tests use Playwright with Chromium installed at `/usr/bin/chromium`. Run each with Node. The longer travel tests use positioning shortcuts.
 
@@ -149,6 +158,7 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | --- | --- |
 | `phone.cjs` and `stick.cjs` | Portrait and landscape input, touch cancellation, steering with gas |
 | `biscuit-test.cjs` | Finding Don, accepting a job, three weapon drops, touch and keyboard swaps, payout and reload |
+| `living-test.cjs` | City, station navigation, boarding, stop request and exit with simulated travel time |
 | `eastport-test.cjs` | Phone settings, purchases, contacts, entering and leaving the casino, driving controls |
 | `combat-test.cjs` | Aiming, impact, police response and entering a car |
 | `bay-test.cjs` | Flight, car theft, export trade and island views |
