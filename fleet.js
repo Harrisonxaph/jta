@@ -1,10 +1,13 @@
+import {BIKE,CRUISER,stands,motorcycle,interceptor} from './specials.js'
 import {MeshPhongMaterial,Vector3} from 'three'
 export const models=[
  {name:'Roadster',color:0xe51e21,power:12,steer:1,grip:11},
  {name:'Cab',color:0xffae09,power:13,steer:.91,grip:13},
  {name:'Comet',color:0x00b8a0,power:18,steer:1.12,grip:9},
  {name:'Ranger',color:0x3852a3,power:10,steer:.83,grip:15},
- {name:'Viper',color:0xc836a6,power:20,steer:.95,grip:8}
+ {name:'Viper',color:0xc836a6,power:20,steer:.95,grip:8},
+ {name:'Sting',color:0xff580e,power:22,steer:1.26,grip:13},
+ {name:'Interceptor',color:0x182b44,power:17,steer:1,grip:12}
 ]
 const {sin,cos,abs,hypot,atan2,PI,min,max}=Math
 function along(route,d){
@@ -16,10 +19,27 @@ function along(route,d){
  d-=h
  return d<w?[x+w-d,z+h]:[x,z+h-(d-w)]
 }
-export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,sign,blocked,report}){
+export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,sign,blocked,report,explode}){
  const others=[],body=new MeshPhongMaterial({color:red,shininess:64})
  car.traverse(o=>{if(o.material?.color.getHex()===red)o.material=body})
+ const parts={group,box,cyl,white,dark,glass,sign}
+ const base=[...car.children]
  const custom=group(car)
+ let rims=[],lamps=[],siren=false
+ function seat(){
+  if(dog.parent!==car)return
+  if(current===BIKE)dog.position.set(0,.99,.21)
+  else{
+   const roof=current===CRUISER||current===1||current===3
+   dog.position.set(roof?-.65:-.45,roof?.54:.875,.264)
+  }
+ }
+ function animate(t,travel){
+  for(const wheel of rims)wheel.rotation.x-=travel/.36
+  for(const [i,lamp] of lamps.entries()){
+   lamp.color.set(i?0x259aff:0xff143e).multiplyScalar(siren?(Math.floor(t*7)%2===i?3:.08):.42)
+  }
+ }
  let current=0,damage=0,stolen=null
  function crash(speed){
   if(abs(speed)<8)return 0
@@ -27,7 +47,7 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
   damage+=cost
   return cost
  }
- function value(){return Math.round([0,480,920,650,1150][current]*(1-damage*.006))}
+ function value(){return Math.round([0,480,920,650,1150,900,1400][current]*(1-damage*.006))}
  function restoreTraffic(){
   if(!stolen)return
   const route=stolen
@@ -78,11 +98,18 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
   paint(color)
   custom.traverse(part=>part.geometry?.dispose())
   custom.clear()
-  trim(custom,k,body)
+  for(const part of base)part.visible=k!==BIKE
+  rims=[];lamps=[];siren=k===CRUISER
+  if(k===BIKE)rims=motorcycle(custom,body,parts)
+  else if(k===CRUISER)lamps=interceptor(custom,parts,true)
+  else trim(custom,k,body)
+  seat()
  }
  function addCar(x,z,h,k,route,d=0,color=models[k].color){
   const g=group(S,x,0,z)
   g.rotation.y=h
+  if(k===BIKE)motorcycle(g,color,parts)
+  else{
   box(g,color,0,.71,0,2,.75,4.35,.13)
   box(g,dark,0,.99,.14,1.71,.26,1.92)
   box(g,glass,0,1.35,-.61,1.78,.65,.12).rotation.x=.36
@@ -98,10 +125,12 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
    box(g,red,.66*i,.8,2.17,.48,.2,.08)
    box(g,dark,.46*i,1.28,.65,.66,.55,.18)
   }
-  trim(g,k,color)
+  if(k===CRUISER)interceptor(g,parts,false)
+  else trim(g,k,color)
   box(g,dark,0,.68,-2.176,.73,.23,.04)
   box(g,0xbdced6,0,.46,2.17,1.9,.105,.05)
   box(g,0xffd137,0,.76,2.18,.52,.2,.04)
+  }
   const driver=group(g,-.45,1.25,0)
   ball(driver,0xe29d6b,0,.17,0,.188,.23,.2)
   box(driver,dark,0,.37,0,.35,.12,.36)
@@ -128,11 +157,17 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
   }
  }
  for(const a of [[3.5,32,0,1],[43,-226,0,4],[214,-226,0,1],[336,-232,0,3],[3.5,-12,0,2],[46,18,PI,3],[82,-97,-PI/2,4],[153,38,0,1],[224,62,0,4],[272,62,0,2],[347,-64,PI,3],[304,119,0,2]])addCar(...a)
+ for(const spot of stands)addCar(...spot)
+ for(const [i,route] of [[352,-98,196,196],[398,-148,100,296],[402,-48,146,96]].entries()){
+  for(let j=0;j<4;j++)move(addCar(0,0,0,j===0?CRUISER:1+(j+i)%4,route,32+j*141))
+ }
  const temp=new Vector3()
  function inside(o,x,z,r){
+  if(o.rebuild)return false
   const q=o.g.position
   if(abs(x-q.x)>4||abs(z-q.z)>4)return false
   temp.set(x-q.x,0,z-q.z).applyAxisAngle(up,-o.g.rotation.y)
+  if(o.k===BIKE)return abs(temp.x)<.43+r&&abs(temp.z)<1.2+r
   return abs(temp.x)<1.02+r&&abs(temp.z)<2.18+r
  }
  const up=new Vector3(0,1,0)
@@ -144,10 +179,10 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
   }
   return 14
  }
- function locate(name,player){
+ function locate(name,player=dog.parent===car?car.position:dog.position){
   if(models[current].name===name)return car.position
   let best,score=Infinity
-  for(const o of others)if(models[o.k].name===name){
+  for(const o of others)if(!o.rebuild&&models[o.k].name===name){
    const d=player.distanceTo(o.g.position)+(o.route?500:0)
    if(d<score){best=o.g.position;score=d}
   }
@@ -156,6 +191,7 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
  function nearest(){
   let best=null,dist=min(3.65,car.position.distanceTo(dog.position))
   for(const o of others){
+   if(o.rebuild)continue
    const d=o.g.position.distanceTo(dog.position)
    if(d<dist){dist=d;best=o}
   }
@@ -179,12 +215,31 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
   car.rotation.set(0,o.g.rotation.y,0)
   style(o.k,o.color)
   S.remove(o.g);o.g.traverse(m=>m.geometry?.dispose());others.splice(others.indexOf(o),1)
+  if(o.k===CRUISER){report();report()}
   if(o.route){
    report()
    witness.position.copy(dog.position)
    witness.rotation.y=atan2(witness.position.x-p.x,witness.position.z-p.z)
    flee=2
   }
+ }
+ function destroy(){
+  explode(car.position,car.rotation.y,current===BIKE)
+  restoreTraffic()
+  damage=0
+  style(0,models[0].color)
+  car.position.set(1,0,spawn());car.rotation.set(0,0,0)
+ }
+ function shoot(x,z){
+  const target=others.find(o=>!o.rebuild&&inside(o,x,z,.17))
+  if(!target)return false
+  target.damage=(target.damage||0)+35
+  if(target.damage>=100){
+   explode(target.g.position,target.g.rotation.y,target.k===BIKE)
+   target.rebuild=15;target.g.visible=false
+   report()
+  }
+  return true
  }
  function tick(dt,player,drive){
   witness.visible=flee>0
@@ -195,6 +250,12 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
   }
   for(const o of others){
    const p=o.g.position
+   if(o.rebuild){
+    o.rebuild-=dt
+    if(o.rebuild>0)continue
+    if(p.distanceToSquared(player)<25**2||p.distanceToSquared(car.position)<25){o.rebuild=2;continue}
+    o.rebuild=0;o.damage=0
+   }
    o.g.visible=p.distanceToSquared(player)<85**2
    if(!o.route)continue
    const near=p.distanceToSquared(player)<17
@@ -211,10 +272,12 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
   }
  }
  function draw(m,p){
-  for(const o of others)if(o.g.position.distanceToSquared(p)<70**2){
-   m.fillStyle=o.route?'#344459':'#106846'
+  for(const o of others)if(!o.rebuild&&o.g.position.distanceToSquared(p)<70**2){
+   m.fillStyle=o.k===BIKE?'#ff6100':o.k===CRUISER?'#205bff':o.route?'#344459':'#106846'
    m.fillRect(o.g.position.x-1.6,o.g.position.z-1.6,3.2,3.2)
   }
  }
- return {switchCar,get color(){return body.color.getHex()},get damaged(){return damage},crash,repair(){damage=0},sell,get offer(){return stolen?value():0},locate,spawn,hit,nearest,take,tick,paint,draw,get model(){return models[current]}}
+ return {destroy,shoot,seat,animate,get bike(){return current===BIKE},get closed(){return current===CRUISER||current===1||current===3},get cruiser(){return current===CRUISER},
+  get siren(){return siren},toggleSiren(){if(current===CRUISER)siren=!siren},
+  switchCar,get color(){return body.color.getHex()},get damaged(){return damage},crash,repair(){damage=0},sell,get offer(){return stolen?value():0},locate,spawn,hit,nearest,take,tick,paint,draw,get model(){return models[current]}}
 }

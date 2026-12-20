@@ -96,7 +96,7 @@ function studio({$,R,car,dog,vehicles}){
   $('model').textContent=name
   $('condition').textContent=(100-vehicles.damaged)+'%'
   $('health').firstElementChild.style.width=$('condition').textContent
-  $('stats').innerHTML=[['Power',power/20],['Steering',steer/1.12],['Grip',grip/15]]
+  $('stats').innerHTML=[['Power',power/22],['Steering',steer/1.26],['Grip',grip/15]]
    .map(([label,f])=>'<span style="--val:'+Math.round(f*100)+'%">'+label+'</span>').join('')
   refresh()
  }
@@ -109,6 +109,7 @@ export function dashboard(options){
   menu.dataset.view=tab
   for(const button of tabs)button.setAttribute('aria-pressed',String(tab===button.dataset.tab))
   if(tab==='map')fit()
+  if(tab==='streets')options.sceneEvents.menu()
   if(tab==='garage')inspect()
  }
  for(const button of tabs)button.onclick=()=>show(button.dataset.tab)

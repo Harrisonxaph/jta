@@ -21,7 +21,7 @@ export function ocean(scene){
     float chop=sin(p.x*1.9-p.y*4.+swell+tide*2.)+
                sin(p.y*6.4+p.x*.72+tide*1.4)+sin(p.y*8.9-p.x*.4-tide*2.7);
     float beach=length(max(abs(p-vec2(42.75,0.))-vec2(67.25,115.),vec2(0.)));
-    float harbor=length(max(abs(p-vec2(250.,0.))-vec2(106.,156.),vec2(0.)));
+    float harbor=length(max(abs(p-vec2(350.,0.))-vec2(206.,156.),vec2(0.)));
     float strip=length(max(abs(p-vec2(174.,-256.))-vec2(182.,50.),vec2(0.)));
     float shore=min(min(beach,harbor),strip);
     float shallows=1.-smoothstep(.2,32.,shore+swell*1.3);
@@ -38,7 +38,7 @@ export function ocean(scene){
     diffuseColor.rgb=surface;
    `)
  }
- const mesh=new T.Mesh(new T.PlaneGeometry(1120,1190),material)
+ const mesh=new T.Mesh(new T.PlaneGeometry(1500,1190),material)
  mesh.rotation.x=-Math.PI/2
  mesh.position.set(140,-.42,-75)
  mesh.receiveShadow=true

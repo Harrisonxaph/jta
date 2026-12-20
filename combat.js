@@ -1,6 +1,6 @@
 import {Vector3,MeshBasicMaterial} from 'three'
 
-export function combat({S,C,dog,body,legs,car,report=()=>{},note=()=>{},people,blocked,group,box,ball,$}){
+export function combat({S,C,dog,body,legs,car,shootVehicle=()=>false,report=()=>{},note=()=>{},people,blocked,group,box,ball,$}){
  const gun=group(body,.36,.78,-.18)
  box(gun,0x263346,0,0,0,.17,.19,.59,.04)
  box(gun,0xff8821,0,.06,-.12,.18,.12,.43,.03)
@@ -38,11 +38,11 @@ export function combat({S,C,dog,body,legs,car,report=()=>{},note=()=>{},people,b
  function target(melee){
   let best=null,score=Infinity
   for(const w of people.crowd){
-   if(w.down)continue
+   if(w.down||w.defeated)continue
    const p=w.root.position,x=p.x-origin.x,z=p.z-origin.z,d=Math.hypot(x,z)
    if(d>(melee?1.85:25)||d<.001)continue
    if(!project(p,1.15)&&!melee)continue
-   const cost=melee?d:d*.045+Math.abs(point.x)+.25*Math.abs(point.y)
+   const cost=(melee?d:d*.045+Math.abs(point.x)+.25*Math.abs(point.y))-(w.rival?1:0)
    if(cost>=score||trace(x/d,z/d,d)<d)continue
    best=w;score=cost
   }
@@ -75,8 +75,12 @@ export function combat({S,C,dog,body,legs,car,report=()=>{},note=()=>{},people,b
     impact.textContent=shoot?'POW!':'WHAM!'
     hitTime=.42
    }else{
+    if(shoot)heading=Math.atan2(C.position.x-origin.x,C.position.z-origin.z)
     const dx=-Math.sin(heading),dz=-Math.cos(heading),d=trace(dx,dz,25)
     end.set(origin.x+dx*d,.87,origin.z+dz*d)
+    if(shoot&&d<25&&shootVehicle(end.x,end.z)){
+     impact.textContent='CLANG!';hitTime=.35;report()
+    }
    }
   }
   impact.hidden=hitTime<=0||!project(end,2.1+(.42-hitTime)*1.6)

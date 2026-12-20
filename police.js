@@ -7,7 +7,7 @@ const graphs=new WeakMap()
 function streetGraph(blocked){
  if(graphs.has(blocked))return graphs.get(blocked)
  const index=new Map(),vertices=[]
- for(let x=-44;x<=354;x+=2)for(let z=-304;z<=154;z+=2){
+ for(let x=-44;x<=554;x+=2)for(let z=-304;z<=154;z+=2){
   if(blocked(x,z,1.56))continue
   index.set(x*512+z,vertices.length)
   vertices.push({x,z,links:[]})
@@ -67,6 +67,9 @@ function cruiser({car,box,sign,red,white,dark}){
   sign(unit,'POLICE',i*1.05,.8,0,1.64,.38,'#102243','white',i*Math.PI/2)
  }
  sign(unit,'POLICE',0,1.35,1.145,1.37,.35,'white','#122138')
+ return bake(unit)
+}
+function bake(unit){
  const opaque=[],detail=[]
  unit.updateMatrixWorld(true)
  unit.traverse(o=>{
@@ -90,11 +93,117 @@ function cruiser({car,box,sign,red,white,dark}){
  return unit
 }
 
+// Position a half-road barricade in front of a moving car. All painted pieces
+// share one batch; only the two warning lights and sign are separate meshes.
+function roadblock({S,car,box,sign,blocked,spike}){
+ const gate=car.clone(false),dark=0x15273b,amber=0xff9c16,ivory=0xfff3cf
+ gate.name='spike strip';gate.position.set(0,0,0);gate.rotation.set(0,0,0)
+ box(gate,dark,0,.066,0,4.4,.115,.63)
+ for(let i=-8;i<=8;i++){
+  const tooth=box(gate,0xaec1d3,i*.226,.154,0,.183,.183,.37)
+  if(tooth)tooth.rotation.z=Math.PI/4
+ }
+ for(const side of [-1,1]){
+  const x=side*1.95
+  box(gate,dark,x,.14,0,.48,.23,1.12)
+  box(gate,dark,x,.76,0,.19,1.44,.18)
+  box(gate,amber,x,1.4,0,.42,.17,.36)
+  for(let i=0;i<2;i++){
+   const slash=box(gate,amber,side*(1.28+i*.49),.81,.123,.25,.71,.028)
+   if(slash)slash.rotation.z=side*.49
+  }
+  box(gate,ivory,x,.38,0,.22,.14,.21)
+  for(let j=0;j<3;j++){
+   const marker=box(gate,amber,side*.48,.048,2.6+j*1.8,1.12,.035,.17)
+   if(marker)marker.rotation.y=-side*.48
+  }
+ }
+ box(gate,dark,0,.81,0,4.38,.75,.2)
+ sign(gate,'SPIKES',0,.81,.13,1.96,.6,'#172538','#ffda38')
+ bake(gate)
+ const red=new MeshBasicMaterial(),blue=new MeshBasicMaterial()
+ box(gate,red,-1.95,1.67,0,.34,.37,.31)
+ box(gate,blue,1.95,1.67,0,.34,.37,.31)
+ S.add(gate);gate.visible=false
+ let age=0,wait=.5,dx=0,dz=0,lastAlong=0,lastAcross=0
+ function clear(delay=.5){gate.visible=false;wait=delay}
+ function blocks(x,z){
+  if(!gate.visible)return false
+  x-=gate.position.x;z-=gate.position.z
+  return Math.abs(x*dx+z*dz)<3.05&&Math.abs(-x*dz+z*dx)<3.42
+ }
+ function deploy(p,vx,vz,speed,level){
+  const v=Math.hypot(vx,vz)
+  if(v<6||speed<8)return
+  dx=vx/v;dz=vz/v
+  // Snap small steering corrections to the street's axis.
+  if(Math.abs(dx)<.15){dx=0;dz=Math.sign(dz)}
+  if(Math.abs(dz)<.15){dz=0;dx=Math.sign(dx)}
+  const ahead=Math.max(42,speed*(level===5?1.82:2.12))
+  const free=(along,across,r)=>!blocked(p.x+dx*along-dz*across,p.z+dz*along+dx*across,r)
+  for(let d=3;d<ahead;d+=2)if(!free(d,0,1.16))return
+  const nearby=[]
+  for(const o of S.children){
+   if(!o.visible||!(o.name==='cruiser'||o.name==='traffic'||o.name==='parked'))continue
+   const x=o.position.x-p.x,z=o.position.z-p.z
+   if(Math.abs(x*dx+z*dz-ahead)<5.5)nearby.push(z*dx-x*dz)
+  }
+  // Leave a full car-width bypass with space to enter and leave the lane.
+  for(const shift of [0,.72,1.44])for(const side of [-1,1]){
+   const offset=-shift*side,lane=offset+side*3.95
+   if(!free(ahead,offset,1.2)||!free(ahead,offset-1.94,.57)||!free(ahead,offset+1.94,.57))continue
+   if(![-6,-3,0,3,6].every(d=>free(ahead+d,lane,1.58)))continue
+   if(nearby.some(a=>Math.abs(a-offset)<3.4||Math.abs(a-lane)<2.4))continue
+   gate.position.set(p.x+dx*ahead-dz*offset,0,p.z+dz*ahead+dx*offset)
+   gate.rotation.y=Math.atan2(-dx,-dz)
+   lastAlong=-ahead;lastAcross=-offset
+   gate.visible=true;age=0
+   return
+  }
+ }
+ function update(dt,p,drive,speed,level,vx,vz){
+  // Boats, helicopters and pedestrians never trigger a spike strip.
+  if(level<4||!drive||speed>36||p.y<-.1){clear();return}
+  if(!gate.visible&&(wait-=dt)<=0){
+   wait=.34
+   if(!(p.y>.5))deploy(p,vx,vz,speed,level)
+  }
+  if(!gate.visible)return
+  age+=dt
+  const blink=Math.floor(age*7)%2
+  red.color.set(blink?0xff2520:0x5d0c10);blue.color.set(blink?0x10204e:0x009aff)
+  const x=p.x-gate.position.x,z=p.z-gate.position.z
+  const along=x*dx+z*dz,across=-x*dz+z*dx
+  const distance=Math.hypot(x,z),cooldown=level===5?2.7:5
+  // Sweep across the strip so a low frame rate can't skip a hit. A driver
+  // may dodge through the open lane or clear the spikes during a jump.
+  if(lastAlong<0&&along>=0){
+   const at=lastAcross+(across-lastAcross)*(-lastAlong)/(along-lastAlong)
+   clear(cooldown)
+   if(age>.95&&Math.abs(at)<3.05&&!(p.y>.36))spike?.()
+   return
+  }
+  lastAlong=along;lastAcross=across
+  if(age>11||distance>85||Math.abs(across)>23){clear(cooldown);return}
+  return Math.ceil(distance)
+ }
+ function draw(m){
+  if(!gate.visible)return
+  m.save();m.translate(gate.position.x,gate.position.z);m.rotate(-gate.rotation.y)
+  m.fillStyle='#182538';m.fillRect(-7,-3.2,14,6.4)
+  m.fillStyle='#ffda38';m.fillRect(-6,-2,12,4)
+  m.fillStyle='#f53323'
+  for(let i=-1;i<=1;i++)m.fillRect(i*4-1,-2,2,4)
+  m.restore()
+ }
+ return {update,draw,clear,blocks}
+}
+
 export function police(options){
  const {S,box,blocked,$}=options
  const model=cruiser(options)
  const chase=roads(blocked),cutoff=roads(blocked)
- const squad=[0,1,2].map(i=>{
+ const squad=[0,1,2,3,4].map(i=>{
   const car=i?model.clone():model
   const lamps=[new MeshBasicMaterial(),new MeshBasicMaterial()]
   car.visible=false;car.name='cruiser';S.add(car)
@@ -103,15 +212,17 @@ export function police(options){
  // Add lights after cloning so each car has its own alternating pattern.
  for(const {car,lamps} of squad)for(const [i,lamp] of lamps.entries())
   box(car,lamp,i?.37:-.37,1.95,.22,.71,.18,.33,.06)
+ const barrier=roadblock(options)
  let wanted=0,refresh=0,arrest=0,clock=0,notice=0
  let lastX,lastZ,vx=0,vz=0
  function report(){
   const i=Math.ceil(wanted)
-  if(i<squad.length&&!squad[i].car.visible)squad[i].delay=i*1.45
-  wanted=Math.min(3,i+1)
+  if(i<squad.length&&!squad[i].car.visible)squad[i].delay=[0,1.45,2.9,3.55,4.2][i]
+  wanted=Math.min(squad.length,i+1)
  }
  function stop(message=''){
   for(const unit of squad){unit.car.visible=false;unit.node=null;unit.delay=0}
+  barrier.clear()
   wanted=arrest=refresh=vx=vz=0;lastX=lastZ=undefined
   $('heat').textContent=message
   notice=message?2:0
@@ -126,11 +237,12 @@ export function police(options){
   for(const n of streets){
    if(n.steps>radius*1.3)break
    const dx=n.x-p.x,dz=n.z-p.z,d=Math.hypot(dx,dz)
-   if(d<radius||d>radius+14)continue
+   if(d<radius||d>radius+14||barrier.blocks(n.x,n.z))continue
    let score=d-radius+n.steps*.12
    if(v>2){
     const along=(dx*vx+dz*vz)/(v*d)
-    score+=18*(i===1?-along:i===2?Math.abs(along):along)
+    const side=(dx*vz-dz*vx)/(v*d)
+    score+=18*(i===0?along:i===2?Math.abs(along):i===4?side:-along)
    }
    for(const other of squad)if(other.car.visible){
     const gap=Math.hypot(n.x-other.pos.x,n.z-other.pos.z)
@@ -139,7 +251,7 @@ export function police(options){
    if(score<best){spawn=n;best=score}
   }
   if(!spawn)return
-  unit.node=i===1?intercept.find(n=>n.i===spawn.i):spawn
+  unit.node=i===1||i===3?intercept.find(n=>n.i===spawn.i):spawn
   if(!unit.node)return
   unit.pos.set(spawn.x,0,spawn.z)
   const next=unit.node.next||p
@@ -158,15 +270,15 @@ export function police(options){
    car.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*Math.min(1,dt*11)
    const step=Math.min(d,travel),x=pos.x+dx*step/d,z=pos.z+dz*step/d
    // Queue behind a partner on narrow roads instead of stacking cars.
-   if(squad.some(o=>o!==unit&&o.car.visible&&(x-o.pos.x)**2+(z-o.pos.z)**2<20))break
+   if(barrier.blocks(x,z)||squad.some(o=>o!==unit&&o.car.visible&&(x-o.pos.x)**2+(z-o.pos.z)**2<20))break
    pos.x=x;pos.z=z;travel-=step
   }
   const blink=(Math.floor(clock*6)+i)%2
   lamps[0].color.set(blink?0xff152f:0x54000b)
   lamps[1].color.set(blink?0x09245e:0x198bff)
  }
- function seen(pos,p,d){
-  if(d>34)return false
+ function seen(pos,p,d,level){
+  if(d>34+Math.max(0,level-3)*5)return false
   for(let i=1;i<d-1;i+=.8)
    if(blocked(pos.x+(p.x-pos.x)*i/d,pos.z+(p.z-pos.z)*i/d,.01))return false
   return true
@@ -190,7 +302,7 @@ export function police(options){
   for(let i=0;i<level;i++)squad[i].delay-=dt
   if((refresh-=dt)<=0){
    const streets=chase(p)
-   refresh=.32
+   refresh=level>=4?.24:.32
    let intercept
    if(level>=2||squad[1].car.visible){
     let x=p.x,z=p.z
@@ -211,7 +323,7 @@ export function police(options){
    if(!unit.car.visible)continue
    pursue(unit,i,dt,p,drive,level)
    const d=Math.hypot(unit.pos.x-p.x,unit.pos.z-p.z)
-   if(!seen(unit.pos,p,d)){
+   if(!seen(unit.pos,p,d,level)){
     if(i>=level)unit.car.visible=false
     continue
    }
@@ -223,12 +335,14 @@ export function police(options){
   if(!wanted){stop('ESCAPED');return false}
   arrest=caught&&Math.abs(speed)<4?arrest+dt:0
   if(arrest>=2.25){stop('BUSTED!');return true}
+  const range=barrier.update(dt,p,drive,Math.abs(speed),Math.ceil(wanted),vx,vz)
   const status=arrest>.15?'MOVE '+(2.25-arrest).toFixed(1)+'s':
-   closest===Infinity?'SEARCH '+Math.ceil(wanted*3)+'s':Math.round(closest)+' m'
+   range?'SPIKES '+range+'m':closest===Infinity?'SEARCH '+Math.ceil(wanted*3)+'s':Math.round(closest)+' m'
   $('heat').textContent='★'.repeat(Math.ceil(wanted))+' '+status
   return false
  }
  function draw(m){
+  barrier.draw(m)
   for(const [i,{car,pos}] of squad.entries())if(car.visible){
    m.beginPath();m.arc(pos.x,pos.z,3.8,0,7)
    m.fillStyle=(Math.floor(clock*6)+i)%2?'#ff2635':'#0756ef';m.fill()

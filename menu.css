@@ -101,3 +101,21 @@
  #service p{display:none}
  #collection button{padding:6px}
 }
+#menu[data-view=streets] #streets{display:block;padding:16px}
+#places{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#places button{border-left:6px solid var(--stripe);text-align:left;padding:14px;touch-action:pan-y}
+#places small{display:block;color:#bcdfed;font:13px Arial;margin-top:4px}
+#event:not(:empty){position:absolute;left:50%;transform:translateX(-50%);top:calc(4% + 102px);background:#1a1836ed;color:#ffde5e;padding:6px 12px;border-radius:9px;font-size:19px;white-space:nowrap}
+@media(max-height:500px){
+ #menu #streets h2{display:none}
+ #menu #streets{padding:6px 12px}
+ #menu #streets p{margin:4px 0 8px}
+ #places button{padding:7px 10px}
+ #event:not(:empty){top:calc(4% + 78px);font-size:15px}
+}
+@media(max-width:650px){
+ #places{grid-template-columns:repeat(2,1fr)}
+ #menu nav{gap:6px;padding:0 6px}
+ #menu nav button,#menu nav #abort{font-size:15px}
+ #event:not(:empty){top:calc(4% + 175px);font-size:16px}
+}

@@ -10,7 +10,7 @@ export const docks=[
 ]
 export const circuit=[
  [-33,27],[-52,70],[-31,116],[16,149],[96,134],[150,178],[230,197],[305,173],
- [364,188],[388,133],[372,31],[396,-67],[372,-163],[385,-272],[354,-328],
+ [457,188],[571,182],[590,53],[580,-67],[578,-178],[424,-247],[354,-328],
  [256,-341],[168,-320],[72,-343],[-10,-329],[-42,-281],[-24,-220],[-62,-138],
  [-60,-53],[-62,2],[-46,24]
 ]
@@ -28,9 +28,9 @@ export function throughArch(i,p){
 // Clearance around the hull, moored sailboats, bridge decks and seawalls.
 export function openWater(x,z,sails=[]){
  const r=2.7
- if(x< -91||x>414||z< -359||z>211)return false
+ if(x< -91||x>614||z< -359||z>211)return false
  if(x>=-24.5-r&&x<=110+r&&abs(z)<=115+r)return false
- if(x>=144-r&&x<=356+r&&abs(z)<=156+r)return false
+ if(x>=144-r&&x<=556+r&&abs(z)<=156+r)return false
  if(x>=-8-r&&x<=356+r&&z>=-306-r&&z<=-206+r)return false
  if(z<=-106&&z>=-206&&(abs(x-causeway(z))<7+r||abs(x-350)<6+r))return false
  if(x>110&&x<144&&[-100,0,100].some(a=>abs(z-a)<6+r))return false

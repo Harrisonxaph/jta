@@ -89,7 +89,7 @@ export function coast({S,C,sun,sea,car,mats,glass,$,group,box,cyl,ball,patrol}){
   mats[glass].emissive.set(0xffb254).multiplyScalar(night**2*.46)
   sea(t,night)
   headlights.intensity=drive?night*170:0
-  heli.visible=beam.visible=foot.visible=patrol.level===3
+  heli.visible=beam.visible=foot.visible=patrol.level>=3
   if(heli.visible){
    heli.position.set(p.x+8*Math.sin(t*.86),12,p.z+8*Math.cos(t*.86))
    heli.rotation.y=t*.86;rotor.rotation.y=t*27

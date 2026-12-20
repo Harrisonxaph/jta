@@ -13,7 +13,7 @@ export const jobs=[
  {name:'Red-eye run',brief:'Race the causeway, sprint along the runway and make the last flight.',reward:1100,limit:105,points:[[0,-100],[17,-156],[0,-216],[0,-286],[175,-286],[345,-286],[350,-216],[223,-224]]},
  {name:'Airport fare',model:'Cab',brief:'Get a Cab. Stop at Ferry Pier for your passenger, then stop outside the terminal.',reward:800,points:[[3.5,32],[0,0],[0,-100],[17,-156],[0,-216],[223,-224]]},
  {name:'Skyline sprint',air:true,brief:'Fly the helicopter through the gold rings. The timer starts on takeoff.',reward:1600,limit:75,points:[[-39,0],[0,-78],[140,-100],[246,0],[325,100],[350,-152],[188,-285],[15,-156],[-39,0]]},
- {name:'Export order',export:true,brief:'Hijack moving traffic. Lose the police and stop at the dock buyer to trade for a Roadster. Damage lowers your payout.',reward:1150,points:[[200,124]]},
+ {name:'Export order',export:true,brief:'Hijack moving traffic. Lose the police and stop at the dock buyer to trade for a Roadster. Damage lowers your payout.',reward:1400,points:[[200,124]]},
  {name:'Tidal rush',boat:true,brief:'Board the speedboat at the green anchor. Race around both islands. The first gold arch starts the clock.',reward:1300,limit:110,points:circuit},
  ...scores
 ]
@@ -151,11 +151,11 @@ export function activities({dog,canSwap,S,group,box,blocked,blocks,vehicles,car,
  }
  let pos=car.position
  function atlas(){
-  const m=ctx;m.save();m.scale(840/510,976/593);m.translate(94,370)
+  const m=ctx;m.save();m.scale(1170/710,976/593);m.translate(94,370)
   land(m)
   draw(m)
   m.textAlign='center';m.font='bold 14px sans-serif'
-  for(const [name,x,z] of [['AIRPORT',221,-245],['HANGARS',76,-246],['OLD PORT',49,-77],['BARKSIDE',47,24],['MARKET',25,78],['PIER',174,-27],['STUDIOS',248,-75],['HEIGHTS',250,-124],['BAY BANK',275,25],['CUSTOMS',225,76],['DOCKS',279,125]]){
+  for(const [name,x,z] of [['AIRPORT',221,-245],['HANGARS',76,-246],['OLD PORT',49,-77],['BARKSIDE',47,24],['MARKET',25,78],['PIER',174,-27],['STUDIOS',248,-75],['HEIGHTS',250,-124],['BAY BANK',275,25],['CUSTOMS',225,76],['DOCKS',279,125],['DOWNTOWN',452,-22],['HEIGHTS',417,-125],['GARDENS',452,125]]){
    m.lineWidth=3;m.strokeStyle='#163a52';m.strokeText(name,x,z);m.fillStyle='white';m.fillText(name,x,z)
   }
   m.fillStyle='#ed392c';m.fillRect(car.position.x-4,car.position.z-4,8,8)
@@ -196,7 +196,7 @@ export function activities({dog,canSwap,S,group,box,blocked,blocks,vehicles,car,
  function refreshGarage(){
   const name=vehicles.model.name,owned=Object.keys(collection)
   const keep=$('keep'),swap=$('swap')
-  keep.textContent=patrol.wanted?'Lose the police':collection[name]===undefined?'Keep '+name+' $750':name===starter?'Saved · '+owned.length+'/5':'Set as starter'
+  keep.textContent=patrol.wanted?'Lose the police':collection[name]===undefined?'Keep '+name+' $750':name===starter?'Saved · '+owned.length+'/'+models.length:'Set as starter'
   keep.disabled=patrol.wanted||name===starter||collection[name]===undefined&&cash<750
   const next=owned[(owned.indexOf(name)+1)%owned.length]
   swap.textContent=vehicles.damaged?'Repair to swap':!canSwap()?'Stop to swap':next===name?'Find more cars':'Use '+next
@@ -230,13 +230,16 @@ export function activities({dog,canSwap,S,group,box,blocked,blocks,vehicles,car,
  $('jobs').onclick=toggle
  canvas.onclick=e=>{
   const b=canvas.getBoundingClientRect()
-  const x=(e.clientX-b.left)/b.width*510-94,z=(e.clientY-b.top)/b.height*593-370
+  const x=(e.clientX-b.left)/b.width*710-94,z=(e.clientY-b.top)/b.height*593-370
   let best=Infinity,point
   for(let i=-16;i<=16;i+=2)for(let j=-16;j<=16;j+=2){
    const d=i*i+j*j
    if(d<best&&!blocked(x+i,z+j,1.6)){best=d;point=[x+i,z+j]}
   }
-  if(point){active=null;setGoal(point);ttl=0;updatePath(pos);toggle()}
+  if(point)navigate(point)
+ }
+ function navigate(point){
+  cancel();setGoal(point);ttl=0;updatePath(pos);toggle()
  }
  for(const button of document.querySelectorAll('#paint button')){
   button.onclick=()=>{vehicles.paint(Number(button.value))
@@ -321,5 +324,5 @@ export function activities({dog,canSwap,S,group,box,blocked,blocks,vehicles,car,
   $('objective').textContent=ttl>0?message:text
   $('jobs').textContent='JOBS  ·  $'+cash
  }
- return {get paused(){return panel.open},get boost(){return turbo?1.27:1},update,draw,earn,cancel,toggle,toast}
+ return {get paused(){return panel.open},get boost(){return turbo?1.27:1},update,draw,earn,cancel,toggle,toast,navigate}
 }

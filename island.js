@@ -8,7 +8,7 @@ export function outside(x,z,r){
  if(z<-106+r&&x<106)return Math.abs(x-causeway(z))>6.26-r
  if(z<-156+r&&x>106)return Math.abs(x-350)>5.8-r
  if(x<=106-r)return x<(Math.abs(z)+r<3.38?-45:-8)+r||Math.abs(z)>106-r
- if(x>=144+r)return x>356-r||Math.abs(z)>156-r
+ if(x>=144+r)return x>556-r||Math.abs(z)>156-r
  return !bridges.some(center=>Math.abs(center-z)<5.9-r)
 }
 export function district(x,z){
@@ -17,6 +17,7 @@ export function district(x,z){
  if(z<-156&&x>=106)return 'Airport Express'
  if(x<106)return ''
  if(x<144)return z<-50?'North Span':z>50?'Freight Bridge':'Sunset Bridge'
+ if(x>=356)return x>540?'Skyline Quay':z< -54?'North Heights':z>54?'Sunset Gardens':'Downtown'
  if(z<-100)return 'Coconut Heights'
  if(z>100)return 'Container Port'
  if(x<200)return z<0?'Wonder Pier':'Yacht Club'
@@ -52,7 +53,7 @@ export function island({S,G,box,ball,cyl,rod,group,sign,batch,blocks,palm,white,
    box(G,white,x,.78,i*156,w,.26,.26)
   }
  }
- box(G,stone,356,.21,0,.86,.49,312)
+
  for(let z=-150;z<=150;z+=50){
   for(let x=157;x<350;x+=5)if(x%50>5&&x%50<45)box(G,white,x,.023,z,2.7,.01,.12)
   for(let x=150;x<=350;x+=50){

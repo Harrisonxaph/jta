@@ -21,4 +21,4 @@ for(const model of models){
   actual.forEach((value,i)=>assert(Math.abs(value-expected[i])<.001))
  }
 }
-console.log('All five cars passed acceleration, slalom, drift and reverse at 15–120 fps')
+console.log('All vehicle models passed acceleration, slalom, drift and reverse at 15–120 fps')

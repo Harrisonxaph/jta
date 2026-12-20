@@ -2,11 +2,30 @@
 
 ## Barkside Bay
 
-[Play in your browser](https://harrisonxaph.github.io/jta/) on a phone or computer with WebGL 2. No account is needed. Explore the waterfront as a Jack Russell and find all 12 golden bones.
+[Play in your browser](https://jta-inky.vercel.app/) on a phone or computer with WebGL 2. No account is needed. Explore the waterfront as a Jack Russell and find all 12 golden bones.
 
 ![Barkside Bay](Barkside.jpg)
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
+
+### Crime & Chaos
+
+Open **Jobs → Streets** and pick a shop, rival crew, motorcycle or police cruiser. This replaces your current route. From Ocean Drive, follow Pier Street east over Sunset Bridge, then keep going across Pacific Highway to reach 24 new blocks downtown.
+
+**New rides.** The orange Sting motorcycle on Ocean Drive can squeeze through narrow gaps. The Interceptor is parked farther north and also patrols downtown. Stealing one raises your wanted level. Tap Siren or press L to control its lights and siren. Turn on Sound in Jobs to hear it. Both rides can be kept in the Garage.
+
+**Shop robberies.** Go on foot to a green dollar marker and stand in the ring. Tap Rob or press E and stay there for 2.5 seconds. Escape the police for the payout. Resetting or getting caught loses that haul. Shops reopen after 100 seconds of play.
+
+| Shop | Payout | Alarm |
+| --- | ---: | --- |
+| Pier Snacks | $350 | ★ |
+| Vinyl Vault | $650 | ★★ |
+| Gold Rush | $1,350 | ★★★★ |
+| High Roller | $1,900 | ★★★★★ |
+
+**Territories.** Take on the Coral Kings, Velvet Claws or Sunset Jacks at their coloured courts. Rivals close in and hit back. Losing all three hearts sends you out of the court. Knock down every rival and stand in the ring on foot for two seconds to claim it. The takeover pays $800–$1,600. Each court you own earns another $75 every two minutes of play. Ownership is saved in this browser.
+
+**Five-star chases.** Watch for up to five cruisers and a police helicopter. At four and five stars, a flashing roadblock can appear ahead. Drive through the open lane to avoid spike damage. A high-speed crash can wreck a badly damaged vehicle. The dog escapes on foot and a replacement Roadster waits on Ocean Drive. When no pedestrian is targeted, aim the camera at parked cars or traffic and shoot three times to wreck them.
 
 ### Development
 
@@ -70,13 +89,13 @@ The orange H marks your helicopter. Walk to the outer end of Ferry Pier, board w
 
 ### Vehicle exports
 
-Start Export Order in Jobs. Approach an occupied vehicle on foot and press E or tap Hijack. Shake off the pursuit, then come to a stop inside the delivery marker at Bay Exports. You receive a Roadster and up to $1,150 depending on model and condition. The buyer only accepts vehicles taken from traffic.
+Start Export Order in Jobs. Approach an occupied vehicle on foot and press E or tap Hijack. Shake off the pursuit, then come to a stop inside the delivery marker at Bay Exports. You receive a Roadster and up to $1,400 depending on model and condition. The buyer only accepts vehicles taken from traffic.
 
 Hard collisions reduce acceleration and resale value. The bar under your speed shows remaining condition. Repair your current vehicle for $75 in the Garage.
 
 ### Verification
 
-Run `npm test` for the vehicle, pedestrian, combat, route, pursuit, job, jump and drift simulations. This includes all five cars and a complete 25-gate speedboat run at 15, 30, 60 and 120 fps.
+Run `npm test` for the vehicle, pedestrian, combat, route, pursuit, job, jump and drift simulations. This includes all seven vehicle models and a complete 25-gate speedboat run at 15, 30, 60 and 120 fps.
 
 The optional browser tests use Playwright with Chromium installed at `/usr/bin/chromium`. Run each with Node. The longer travel tests use positioning shortcuts.
 
@@ -89,3 +108,6 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | `dashboard-test.cjs` | Jobs, resprays, map, zoom and waypoint selection |
 | `collection-test.cjs` | Older saves, police lockout, keeping a painted car and switching models |
 | `scores-test.cjs` | Pier Pressure pickup, police alarm, handoff and payout |
+| `chaos-test.cjs` | Street directions, riding, siren, wrecks, shop alarms, turf payouts and reloads |
+
+Browser checks for missions and Crime & Chaos use shortcuts for travel, timers and encounter setup. The simulation tests separately check rival attacks, shop interruptions, spike avoidance, road access, sailing and vehicle handling.
