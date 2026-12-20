@@ -22,6 +22,7 @@ export function streets({S,people,patrol,vehicles,blocked,jobs,music,$}){
    for(let k=0;k<i+2;k++){
     const a=k*Math.PI*2/(i+2)
     const guard=people.recruit(c.x+7*Math.cos(a),c.z+6*Math.sin(a),c.color)
+    guard.weapon=k%2?2:1
     place.guards.push(guard)
    }
   }else place.ring.material.color.set(0x48ffc4)
@@ -93,6 +94,7 @@ export function streets({S,people,patrol,vehicles,blocked,jobs,music,$}){
   if(won.length&&(dividend+=dt)>=120){dividend=0;jobs.earn(won.length*75)}
   for(const s of tills){
    s.cool=Math.max(0,s.cool-dt)
+   if(s.cool&&onFoot&&distance(p,s)<3)message='Till reopens in '+Math.ceil(s.cool)+'s'
    s.ring.visible=!s.cool&&distance(p,s)<55
   }
   till=onFoot?tills.find(s=>!s.cool&&distance(p,s)<1.95):null
@@ -107,7 +109,7 @@ export function streets({S,people,patrol,vehicles,blocked,jobs,music,$}){
    }
    if(bag&&clock<=0){
     if(patrol.wanted)message='Escape with $'+bag.cash
-    else{jobs.earn(bag.cash);jobs.toast('Clean getaway · +$'+bag.cash);bag=null}
+    else{if(bag.name==='Pier Snacks')jobs.notify?.('shop');jobs.earn(bag.cash);jobs.toast('Clean getaway · +$'+bag.cash);bag=null}
    }
   }
   let contest=false

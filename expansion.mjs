@@ -42,6 +42,7 @@ const grid=route({x:0,z:0})
 for(const z of bridges)assert(grid.some(n=>n.x===130&&n.z===z))
 assert(outside(128,55,1))
 for(const [i,job] of jobs.entries()){
+ if(job.boss)continue // Tested in biscuit.mjs
  if(job.stages){
   const run=contract(i)
   let alarms=0

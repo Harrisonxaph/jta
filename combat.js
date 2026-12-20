@@ -1,11 +1,10 @@
+import {weapons,weaponModel} from './arsenal.js'
 import {Vector3,MeshBasicMaterial} from 'three'
 
-export function combat({S,C,dog,body,legs,car,shootVehicle=()=>false,report=()=>{},note=()=>{},people,blocked,group,box,ball,$}){
+export function combat({arms,S,C,dog,body,legs,car,shootVehicle=()=>false,report=()=>{},note=()=>{},people,blocked,group,box,ball,$}){
  const gun=group(body,.36,.78,-.18)
- box(gun,0x263346,0,0,0,.17,.19,.59,.04)
- box(gun,0xff8821,0,.06,-.12,.18,.12,.43,.03)
- box(gun,0x202838,0,-.12,.08,.14,.21,.17,.03)
- box(gun,0xffcd28,0,0,-.36,.14,.14,.12,.024)
+ const models=weapons.map((_,i)=>weaponModel(gun,i,{group,box}))
+ let fired=0
  const glow=new MeshBasicMaterial({color:0xffe252})
  const flash=ball(gun,glow,0,0,-.52,.14,.14,.23)
  const tracer=box(S,glow,0,0,0,.036,.036,1)
@@ -35,12 +34,13 @@ export function combat({S,C,dog,body,legs,car,shootVehicle=()=>false,report=()=>
   el.style.left=(point.x+1)*50+'%'
   el.style.top=(1-point.y)*50+'%'
  }
- function target(melee){
+ function target(melee,range=25,cone){
   let best=null,score=Infinity
   for(const w of people.crowd){
    if(w.down||w.defeated)continue
    const p=w.root.position,x=p.x-origin.x,z=p.z-origin.z,d=Math.hypot(x,z)
-   if(d>(melee?1.85:25)||d<.001)continue
+   if(d>(melee?1.85:range)||d<.001)continue
+   if(cone!==undefined&&(-x*Math.sin(cone)-z*Math.cos(cone))/d<.9)continue
    if(!project(p,1.15)&&!melee)continue
    const cost=(melee?d:d*.045+Math.abs(point.x)+.25*Math.abs(point.y))-(w.rival?1:0)
    if(cost>=score||trace(x/d,z/d,d)<d)continue
@@ -53,7 +53,7 @@ export function combat({S,C,dog,body,legs,car,shootVehicle=()=>false,report=()=>
   $('ui').classList.toggle('driving',drive)
   delay-=dt;pose-=dt;hitTime-=dt
   const action=queued||(keys.KeyF?'KeyF':keys.KeyG?'KeyG':'')
-  const ranged=drive?null:target(false)
+  const ranged=drive?null:target(false,weapons[arms?.slot??0].range)
   aim.hidden=!ranged
   if(ranged){
    project(ranged.root.position,1.15);place(aim)
@@ -62,30 +62,41 @@ export function combat({S,C,dog,body,legs,car,shootVehicle=()=>false,report=()=>
   if(!drive&&action&&delay<=0){
    queued=''
    shoot=action==='KeyG'
-   note(shoot?700:184,shoot?.15:.19,.13,'triangle',.17)
-   delay=shoot?.31:.41
-   pose=delay
+   if(shoot)fired=arms?.fire()??0
+   const weapon=weapons[fired]
+   note(shoot?weapon.hz:184,shoot?.15:.19,.13,'triangle',.17)
+   delay=shoot?weapon.delay:.41
+   pose=shoot?.31:delay
    const victim=shoot?ranged:target(true)
    heading=dog.rotation.y
    if(victim){
     end.copy(victim.root.position);end.y=1.14
     heading=Math.atan2(origin.x-end.x,origin.z-end.z)
-    people.knock(victim,heading+Math.PI,shoot?2.1:1.55)
+    people.knock(victim,heading+Math.PI,shoot?weapon.kick:1.55)
+    if(shoot&&fired===2)for(let i=0;i<2;i++){
+     const extra=target(false,weapon.range,heading)
+     if(!extra)break
+     people.knock(extra,heading+Math.PI,weapon.kick)
+    }
     report()
     impact.textContent=shoot?'POW!':'WHAM!'
     hitTime=.42
    }else{
     if(shoot)heading=Math.atan2(C.position.x-origin.x,C.position.z-origin.z)
-    const dx=-Math.sin(heading),dz=-Math.cos(heading),d=trace(dx,dz,25)
+    const dx=-Math.sin(heading),dz=-Math.cos(heading),d=trace(dx,dz,weapon.range)
     end.set(origin.x+dx*d,.87,origin.z+dz*d)
-    if(shoot&&d<25&&shootVehicle(end.x,end.z)){
+    if(shoot&&d<weapon.range&&shootVehicle(end.x,end.z)){
      impact.textContent='CLANG!';hitTime=.35;report()
     }
    }
   }
   impact.hidden=hitTime<=0||!project(end,2.1+(.42-hitTime)*1.6)
   if(!impact.hidden)place(impact)
-  gun.visible=shoot&&pose>0
+  gun.visible=!drive&&(pose>0?shoot:!!arms?.slot)
+  if(gun.visible){
+   models.forEach((g,i)=>g.visible=i===(pose>0?fired:arms.slot))
+   flash.position.z=-models[fired].userData.muzzle
+  }
   glove.visible=!shoot&&pose>0
   flash.visible=tracer.visible=gun.visible&&pose>.18
   body.rotation.x=0

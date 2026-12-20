@@ -23,3 +23,17 @@ assert(body.rotation.x>1.5)
 for(let i=0;i<150;i++)tick(1/60,car.position,true,12)
 assert.equal(body.rotation.x,0)
 console.log('Pedestrian knockdown and recovery passed')
+
+const officer=tick.crowd.find(w=>w.weapon===3)
+const player=officer.root.position.clone()
+player.z=officer.z-4
+for(let i=0;i<180;i++)tick(1/60,player,false,0,true)
+assert(tick.officerDistance<1.5)
+const drops=[]
+tick.onDrop=w=>drops.push(w.weapon)
+tick.knock(officer,0,1)
+tick.knock(officer,0,1)
+tick(1/60,player,false,0,true)
+assert.equal(tick.officerDistance,Infinity)
+assert.deepEqual(drops,[3])
+console.log('Patrol pursuit and single carbine drop passed')

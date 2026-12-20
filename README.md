@@ -8,6 +8,29 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### Don Biscuit at Ferry Pier
+
+Open **Jobs → Meet Don Biscuit** to route to the gold **B**. Approach the bulldog on foot and tap **Talk to Don** or press **E**. Lose your wanted stars and return to him on foot to collect your pay.
+
+| Job | Objective | Don’s payout |
+| --- | --- | ---: |
+| Snack tax | Rob Pier Snacks and escape with the cash | $650 extra |
+| Finders keepers | Collect a weapon dropped by a rival crew member | $950 |
+| Blue ribbon | Drive an Interceptor over Sunset Bridge and park downtown after losing the police | $2,100 |
+
+### Weapons
+
+Knock down a crew member or a police officer, then walk over the coloured drop. Look for masked lookouts along Ocean Drive or rivals at the courts. Uniformed officers can pursue you along their patrol route. Civilians carry no weapons.
+
+Tap the weapon icon next to Shoot or press **Q** to pause and choose a weapon. Press **1–4** to swap directly. The first pickup equips the weapon. Further pickups add ammo up to four packs. Running out switches you back to the sidearm. The game saves your ammo and equipped weapon in this browser.
+
+| Key | Weapon | Source | Ammo per pickup |
+| --- | --- | --- | ---: |
+| 1 | Sidearm | Starting weapon | Unlimited |
+| 2 | Street SMG | Rival crews | 36 |
+| 3 | Scattergun | Rival crews | 12 |
+| 4 | Patrol carbine | Police on foot | 24 |
+
 ### Crime & Chaos
 
 Open **Jobs → Streets** and pick a shop, rival crew, motorcycle or police cruiser. This replaces your current route. From Ocean Drive, follow Pier Street east over Sunset Bridge, then keep going across Pacific Highway to reach 24 new blocks downtown.
@@ -49,7 +72,7 @@ Three bridges connect the old town to a second island. Try Sunset Bridge at the 
 
 Walk up to traffic or a parked car and tap the prompt or press E. Hijacking an occupied car brings the police. Your old car stays where you left it. The Roadster, Comet, Ranger, Viper and Cab have different acceleration, steering and grip. Green dots mark parked cars.
 
-Thirteen repeatable jobs pay cash. Timed jobs show your personal best on the Jobs tab. The bank getaway requires losing the police, and Hot Wheels requires a Comet. Bones pay $50 each. Cash, completed jobs, best times, turbo and your car collection are saved in this browser when local storage is available.
+Sixteen repeatable jobs pay cash. Timed jobs show your personal best on the Jobs tab. The bank getaway requires losing the police, and Hot Wheels requires a Comet. Bones pay $50 each. Cash, completed jobs, best times, turbo and your car collection are saved in this browser when local storage is available.
 
 ### Getaways
 
@@ -102,6 +125,7 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | Script | Coverage |
 | --- | --- |
 | `phone.cjs` and `stick.cjs` | Portrait and landscape input, touch cancellation, steering with gas |
+| `biscuit-test.cjs` | Finding Don, accepting a job, three weapon drops, touch and keyboard swaps, payout and reload |
 | `combat-test.cjs` | Aiming, impact, police response and entering a car |
 | `bay-test.cjs` | Flight, car theft, export trade and island views |
 | `boat-test.cjs` | Boarding, braking, docking, race restarts and saved rewards |

@@ -283,7 +283,7 @@ export function police(options){
    if(blocked(pos.x+(p.x-pos.x)*i/d,pos.z+(p.z-pos.z)*i/d,.01))return false
   return true
  }
- function update(dt,p,drive,speed){
+ function update(dt,p,drive,speed,officerDistance=Infinity){
   clock+=dt
   if(!wanted){
    if(notice>0&&(notice-=dt)<=0)$('heat').textContent=''
@@ -318,7 +318,7 @@ export function police(options){
     if(!unit.car.visible&&unit.delay<=0)dispatch(unit,i,p,drive,streets,intercept)
    }
   }
-  let closest=Infinity,caught=false
+  let closest=!drive&&officerDistance<2?officerDistance:Infinity,caught=closest<1.5
   for(const [i,unit] of squad.entries()){
    if(!unit.car.visible)continue
    pursue(unit,i,dt,p,drive,level)

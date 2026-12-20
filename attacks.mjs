@@ -35,3 +35,26 @@ assert.equal(hits.length,1)
 attack('KeyG')
 assert.deepEqual(hits,[1.55,2.1])
 console.log('Punch range, blocked shots, car mode and ranged hit passed')
+
+const arms={slot:2,fire(){return this.slot}}
+const rivals=[-1,0,1,2].map(x=>{
+ const root=group(S)
+ root.position.set(x,0,-10)
+ return {root,down:false}
+})
+const arsenalControls=combat({S,C,dog,car,body,people:{crowd:rivals,knock:w=>w.down=true},legs,group,box:group,ball:group,$,blocked:()=>false,arms})
+function fire(slot){
+ arms.slot=slot
+ arsenalControls.clear()
+ arsenalControls.press('KeyG')
+ arsenalControls.update(.016,false,{})
+}
+fire(2)
+assert.equal(rivals.filter(w=>w.down).length,3)
+const last=rivals.find(w=>!w.down)
+last.root.position.z=-35
+fire(1)
+assert(!last.down)
+fire(3)
+assert(last.down)
+console.log('Scattergun spread and carbine reach passed')

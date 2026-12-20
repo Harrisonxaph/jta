@@ -1,3 +1,4 @@
+import {assignment,assignments,pier} from './biscuit.js'
 import {scores,nextStage,loot} from './scores.js'
 import {models} from './fleet.js'
 import {emblem} from './dashboard.js'
@@ -15,10 +16,11 @@ export const jobs=[
  {name:'Skyline sprint',air:true,brief:'Fly the helicopter through the gold rings. The timer starts on takeoff.',reward:1600,limit:75,points:[[-39,0],[0,-78],[140,-100],[246,0],[325,100],[350,-152],[188,-285],[15,-156],[-39,0]]},
  {name:'Export order',export:true,brief:'Hijack moving traffic. Lose the police and stop at the dock buyer to trade for a Roadster. Damage lowers your payout.',reward:1400,points:[[200,124]]},
  {name:'Tidal rush',boat:true,brief:'Board the speedboat at the green anchor. Race around both islands. The first gold arch starts the clock.',reward:1300,limit:110,points:circuit},
- ...scores
+ ...scores,...assignments
 ]
 export function contract(index){
  const job=jobs[index]
+ if(job.boss)return assignment(job)
  let step=0,left=job.limit
  return {
   job,get step(){return step},get left(){return left},get point(){return job.points[step]},
@@ -58,7 +60,7 @@ export function contract(index){
   }
  }
 }
-export function activities({dog,canSwap,S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land,aircraft,boat,note}){
+export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land,aircraft,boat,note}){
  const showLoot=loot({S,group,box,dog,car})
  const passenger=group(S)
  passenger.visible=false
@@ -149,6 +151,18 @@ export function activities({dog,canSwap,S,group,box,blocked,blocks,vehicles,car,
   }
   m.restore()
  }
+ function accept(job){
+  active=contract(jobs.indexOf(job));ttl=0
+  setGoal(job.boat?boat().port.walk:job.air?[aircraft().craft.position.x,aircraft().craft.position.z]:active.point)
+  updatePath(pos)
+ }
+ function handIn(){
+  if(!active?.returning||patrol.wanted||Math.hypot(pos.x-pier[0],pos.z-pier[1])>=3.25||dog.parent!==S)return
+  const job=active.job,index=jobs.indexOf(job)
+  if(!done.includes(index))done.push(index)
+  earn(job.reward);cancel('Don Biscuit · +$'+job.reward)
+  note(525,.36,.14,'sine',2)
+ }
  let pos=car.position
  function atlas(){
   const m=ctx;m.save();m.scale(1170/710,976/593);m.translate(94,370)
@@ -168,7 +182,9 @@ export function activities({dog,canSwap,S,group,box,blocked,blocks,vehicles,car,
   $('wallet').textContent='$'+cash
   $('completed').textContent=done.length+'/'+jobs.length
   $('list').replaceChildren()
-  for(const job of [...scores,...jobs.filter(j=>!j.stages)]){
+  $('bossCount').textContent=assignments.filter(job=>done.includes(jobs.indexOf(job))).length+'/3'
+  $('meetBoss').disabled=!!active?.job.boss
+  for(const job of [...scores,...jobs.filter(j=>!j.stages&&!j.boss)]){
    const i=jobs.indexOf(job)
    const b=document.createElement('button')
    b.classList.toggle('done',done.includes(i))
@@ -179,7 +195,7 @@ export function activities({dog,canSwap,S,group,box,blocked,blocks,vehicles,car,
     b.querySelector('small').append(time)
    }
    b.onclick=()=>{
-    active=contract(i);setGoal(active.job.boat?boat().port.walk:active.job.air?[aircraft().craft.position.x,aircraft().craft.position.z]:active.point);ttl=0;updatePath(pos);toggle()
+    accept(job);toggle()
    }
    $('list').append(b)
   }
@@ -271,11 +287,16 @@ export function activities({dog,canSwap,S,group,box,blocked,blocks,vehicles,car,
     earn(paid);cancel(name+'  +$'+paid+finish)
    }else if(result==='Time up')cancel(result)
    else{
-    if(active.job.stages&&before!==active.step){
+    if((active.job.stages||active.job.boss)&&before!==active.step){
      ttl=0
      note(620,.27,.15,'sine',1.6)
     }
-    if(active.job.stages&&result==='Get in a car'){
+    if(active.job.boss==='loot'&&!active.returning&&arms.crewDrop){
+     if(dest!==arms.crewDrop)setGoal(arms.crewDrop)
+    }else if(active.job.boss==='ride'&&!active.returning&&model!=='Interceptor'){
+     const q=vehicles.locate('Interceptor',p)
+     if(q&&Math.hypot(dest[0]-q.x,dest[1]-q.z)>2)setGoal([q.x,q.z])
+    }else if(active.job.stages&&result==='Get in a car'){
      const q=car.position
      if(dest[0]!==q.x||dest[1]!==q.z)setGoal([q.x,q.z])
     }else if((active.job.boat||active.job.stages?.[active.step][2]==='sea')&&!boat().active){
@@ -287,16 +308,16 @@ export function activities({dog,canSwap,S,group,box,blocked,blocks,vehicles,car,
      const target=vehicles.locate(active.job.model,p)
      if(target&&Math.hypot(target.x-dest[0],target.z-dest[1])>2)setGoal([target.x,target.z])
     }else if(active.point!==dest)setGoal(active.point)
-    text=(result||active.job.name)+(active.job.export?'':'  '+(active.step+1)+'/'+active.job.points.length)
+    text=(result||active.job.name)+(active.job.export||active.job.boss?'':'  '+(active.step+1)+'/'+active.job.points.length)
     if(active.left!==undefined&&(!active.job.boat||active.step>0))text+=' · '+Math.ceil(active.left)+'s'
    }
-  }else if(dest&&Math.hypot(p.x-dest[0],p.z-dest[1])<5)cancel('Arrived')
+  }else if(dest&&Math.hypot(p.x-dest[0],p.z-dest[1])<(dest===pier?3:5))cancel('Arrived')
   // Keep the pickup circle the same size as the on-foot trigger.
   const type=active?.job.stages?.[active.step][2]
   ring.scale.setScalar(type==='foot'||type==='walkout'?.5:1)
   showLoot(active,t,model)
   arch.visible=!!(active?.job.boat&&boat().active&&dest)
-  ring.visible=arrow.visible=!arch.visible
+  ring.visible=arrow.visible=!arch.visible&&dest!==pier
   preview.visible=arch.visible&&active.step+1<circuit.length
   if(arch.visible){
    arch.rotation.y=archHeading(active.step)
@@ -324,5 +345,7 @@ export function activities({dog,canSwap,S,group,box,blocked,blocks,vehicles,car,
   $('objective').textContent=ttl>0?message:text
   $('jobs').textContent='JOBS  ·  $'+cash
  }
- return {get paused(){return panel.open},get boost(){return turbo?1.27:1},update,draw,earn,cancel,toggle,toast,navigate}
+ return {accept,handIn,notify:event=>active?.notify?.(event),
+  get onJob(){return !!active},get returning(){return !!active?.returning},
+  finished:job=>done.includes(jobs.indexOf(job)),get paused(){return panel.open},get boost(){return turbo?1.27:1},update,draw,earn,cancel,toggle,toast,navigate}
 }

@@ -119,3 +119,67 @@
  #menu nav button,#menu nav #abort{font-size:15px}
  #event:not(:empty){top:calc(4% + 175px);font-size:16px}
 }
+#menu #meetBoss{display:flex;align-items:center;gap:12px;margin:12px 2.5% 0;width:95%;background:linear-gradient(105deg,#643947,#35283c 68%);border:1px solid #996049;text-align:left}
+#meetBoss b{background:#ffcf4a;color:#352737;width:33px;line-height:33px;text-align:center;border-radius:50%;font-size:23px}
+#meetBoss small{margin-left:9px;color:#ffe4ac;font:14px Arial}
+#meetBoss strong{margin-left:auto;color:#ffdc70}
+#weapon{position:absolute;pointer-events:auto;cursor:pointer;right:3%;bottom:calc(5% + 161px);background:#102338eb;color:#fff;border:1px solid #ffffffad;border-radius:10px;display:flex;font:18px B;align-items:center;gap:7px;padding:5px 12px}
+#weapon svg{width:36px}
+#weapon[hidden]{display:none}
+#pickup:not(:empty){position:absolute;bottom:22%;left:50%;transform:translateX(-50%);background:#0b2437e6;color:#77ffe0;font:20px B;border-radius:10px;padding:6px 12px;text-align:center}
+#boss,#armory{box-sizing:border-box;border:1px solid #5e7489;padding:0;max-width:94vw;max-height:92dvh;background:#102338;color:white;border-radius:19px;box-shadow:0 20px 75px #02102cb0;overflow:auto;touch-action:pan-y}
+#boss::backdrop,#armory::backdrop{background:#051025ad}
+#boss[open]{display:grid;grid-template-columns:36% 1fr;width:760px}
+#bossArt{background:radial-gradient(ellipse at 55% 39%,#ffdf76,#e77e43 45%,#7b3347 87%);position:relative;display:grid;align-items:center;overflow:hidden}
+#portrait{display:block;width:100%;margin-bottom:18%}
+#bossArt div{position:absolute;inset:auto 0 0;padding:34px 0 13px;text-align:center;background:linear-gradient(transparent,#351b35 70%);font:38px/1 B;text-shadow:0 3px #211931}
+#bossArt small{display:block;color:#ffdb73;letter-spacing:.14em;font-size:13px;margin-bottom:3px}
+#bossList,#armory{padding:20px}
+#armory{width:530px}
+#boss header,#armory header{display:flex;align-items:center;justify-content:space-between;font:30px B}
+#boss button,#armory button{cursor:pointer;background:#1c3951;color:white;font:18px B;border-radius:12px;padding:11px 14px;border:1px solid #83b3d038;touch-action:manipulation}
+#boss header button,#armory header button{background:#ffd03f;color:#152239;padding:7px 15px}
+#boss p,#armory p,#offers small,#slots small{font:14px/1.33 Arial;color:#cbdfeb}
+#boss p,#armory p{margin:9px 0 14px}
+#offers{display:grid;gap:8px}
+#offers button{text-align:left}
+#offers strong{display:flex;justify-content:space-between;font:21px B;margin-bottom:3px}
+#offers small,#slots small{display:block}
+#offers b{color:#78ffbb}
+#slots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#slots button{position:relative}
+#slots button[aria-pressed=true],#offers button:hover,#slots button:enabled:hover{border-color:#ffde55;background:#254a60}
+#slots button:disabled{background:#142a3e;cursor:default}
+#slots button:disabled svg{opacity:.54}
+#slots span{position:absolute;left:10px;top:8px;color:#accde1}
+#slots strong{font:20px B}
+#slots svg{display:block;height:45px;margin:0 auto}
+#slots b{font:16px B}
+@media(any-pointer:coarse),(max-width:780px){
+ #weapon{right:calc(4% + 66px);bottom:calc(6% + 66px);width:58px;height:58px;flex-direction:column;justify-content:center;padding:0;gap:0;font:12px B;border-radius:16px;border-width:2px}
+ #weapon svg{width:33px}
+ #pickup:not(:empty){bottom:24%;font-size:15px;max-width:35%}
+}
+@media(max-height:490px){
+ #bossList,#armory{padding:10px 14px}
+ #boss header,#armory header{font-size:24px}
+ #boss p,#armory p{margin:5px 0 8px}
+ #boss button,#armory button{padding:6px 10px}
+ #offers strong{font-size:18px;margin-bottom:0}
+ #offers small,#slots small,#boss p,#armory p{font-size:13px}
+ #slots svg{height:29px}
+ #slots strong,#slots b{font-size:16px}
+ #slots{gap:6px}
+ #portrait{position:absolute;height:86%;object-fit:contain}
+}
+@media(max-width:600px) and (orientation:portrait){
+ #boss[open]{grid-template-columns:1fr}
+ #bossArt{height:clamp(120px,24vh,210px)}
+ #portrait{position:absolute;top:0;left:0;height:116%;width:50%;object-fit:contain;object-position:center top;margin:0}
+ #bossArt div{left:46%;bottom:38%;padding:0;background:transparent;font-size:clamp(23px,8vw,34px)}
+ #bossArt small{font-size:11px}
+ #bossList,#armory{padding:14px}
+ #slots button{padding:9px 5px}
+ #meetBoss small{display:block;margin-left:0;font-size:12px}
+ #pickup:not(:empty){bottom:36%;max-width:70%;width:max-content}
+}

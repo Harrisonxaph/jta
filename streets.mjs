@@ -50,7 +50,7 @@ for(const w of people.crowd)if(w.rival&&w.root.position.distanceTo(p)<12)people.
 step(2.5);assert.equal(money,800)
 p.x=0;step(5);p.x=375;step(2)
 assert.equal(hud.textContent,'Coral Kings · Yours')
-assert(people.crowd.filter(w=>w.rival&&w.x<400).every(w=>w.defeated))
+assert(people.crowd.filter(w=>w.rival&&!w.lookout&&w.x<400).every(w=>w.defeated))
 for(let i=0;i<3;i++)assert(vehicles.shoot(3.5,6))
 assert.equal(explosions,1)
 assert(!vehicles.hit(3.5,6,.5))

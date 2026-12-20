@@ -2,7 +2,7 @@
 @font-face{font-family:B;src:url(data:font/woff2;base64,FONT)}
 body{margin:0;overflow:hidden;background:#74d7ff;color:white;font:24px B;user-select:none}
 #ui{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 3px 4px #12283d66)}
-header{position:absolute;top:3%;left:3%;font-size:clamp(34px,4vw,70px);letter-spacing:-.03em;transform:rotate(-4deg);text-shadow:2px 3px #10263e;-webkit-text-stroke:5px #10263e;paint-order:stroke}
+#ui header{position:absolute;top:3%;left:3%;font-size:clamp(34px,4vw,70px);letter-spacing:-.03em;transform:rotate(-4deg);text-shadow:2px 3px #10263e;-webkit-text-stroke:5px #10263e;paint-order:stroke}
 b{color:#ffdc41;font-weight:400}
 aside,footer,#hint,#speed{position:absolute;background:#102338eb;border-radius:14px;padding:9px 18px}
 aside{right:3%;top:4%;display:flex;align-items:center;gap:12px}
@@ -19,7 +19,7 @@ body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;-webkit
 #ui{filter:none;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #pad{display:block}
 #hint{display:none}
-header{font-size:28px}#street{top:calc(3% + 35px);font-size:17px}
+#ui header{font-size:28px}#street{top:calc(3% + 35px);font-size:17px}
 aside,#speed{padding:4px 10px;font-size:19px;border-radius:10px}
 #speed{top:calc(4% + 42px);bottom:auto}
 #map{bottom:auto;top:calc(3% + 66px);width:min(21vw,18vh);border-width:3px}
@@ -88,6 +88,7 @@ MENU_CSS
   <button id="abort">Cancel</button>
  </nav>
  <section id="contracts">
+  <button id="meetBoss"><b>B</b><span>Meet Don Biscuit <small>Ferry Pier · Set route</small></span><strong id="bossCount"></strong></button>
   <div id="list"></div>
  </section>
  <section id="streets">
@@ -125,7 +126,18 @@ MENU_CSS
   </div>
  </section>
 </dialog>
-<div id=ui><button id="jobs">JOBS</button><div id="objective"></div><div id="event"></div><header>BARKSIDE <b>BAY</b></header>
+<dialog id="boss" aria-label="Don Biscuit">
+ <div id="bossArt"><canvas id="portrait" width="420" height="490"></canvas><div><small>THE BOSS OF BARKSIDE</small>Don Biscuit</div></div>
+ <div id="bossList"><header>Choose a job<button id="leaveBoss" autofocus>Leave</button></header>
+  <p id="bossLine"></p><div id="offers"></div>
+ </div>
+</dialog>
+<dialog id="armory" aria-label="Weapons">
+ <header>Weapons<button id="closeArms" autofocus>Resume</button></header>
+ <p>Pick a weapon or press 1–4. Walk over glowing drops to refill.</p>
+ <div id="slots"></div>
+</dialog>
+<div id=ui><button id="weapon" aria-label="Switch weapons"></button><div id="pickup" role="status"></div><button id="jobs">JOBS</button><div id="objective"></div><div id="event"></div><header>BARKSIDE <b>BAY</b></header>
 <div hidden id="aim"></div><div hidden id="impact"></div><div id="heat"></div><div id="street"></div><div id="pad">
 <div id="stick"><i></i></div>
 <button class="tool" data-key="KeyC">CAM</button><button class="tool reset" data-key="KeyR">RESET</button>
