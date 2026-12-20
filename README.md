@@ -30,7 +30,17 @@ Three bridges connect the old town to a second island. Try Sunset Bridge at the 
 
 Walk up to traffic or a parked car and tap the prompt or press E. Hijacking an occupied car brings the police. Your old car stays where you left it. The Roadster, Comet, Ranger, Viper and Cab have different acceleration, steering and grip. Green dots mark parked cars.
 
-Ten repeatable jobs pay cash. Timed jobs show your personal best on the Jobs tab. The bank getaway requires losing the police, and Hot Wheels requires a Comet. Bones pay $50 each. Cash, completed jobs, best times, turbo and your car collection are saved in this browser when local storage is available.
+Thirteen repeatable jobs pay cash. Timed jobs show your personal best on the Jobs tab. The bank getaway requires losing the police, and Hot Wheels requires a Comet. Bones pay $50 each. Cash, completed jobs, best times, turbo and your car collection are saved in this browser when local storage is available.
+
+### Getaways
+
+Choose one of the first three jobs. Walk into the gold ring to collect the case. The dog carries it until you get into a car.
+
+- **Pier Pressure** pays $1,850. Start at Ferry Pier, cross Sunset Bridge by car and stop at Wonder Pier after losing the police.
+- **Double Cross** pays $2,600. Collect the payroll at the port, hijack a vehicle from traffic and take the east highway to the airport. Finish on foot.
+- **Midnight Ferry** pays $3,200. Take the airport case to Salty at the green anchor. Pass the buoy offshore and return to Ferry Pier on foot.
+
+Each wanted star can bring another cruiser. Watch the minimap for backup. When patrols lose sight of you, stay out of view until the search timer runs out. Move away before the arrest countdown hits zero.
 
 ### Garage
 
@@ -78,3 +88,4 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | `boat-test.cjs` | Boarding, braking, docking, race restarts and saved rewards |
 | `dashboard-test.cjs` | Jobs, resprays, map, zoom and waypoint selection |
 | `collection-test.cjs` | Older saves, police lockout, keeping a painted car and switching models |
+| `scores-test.cjs` | Pier Pressure pickup, police alarm, handoff and payout |

@@ -1,3 +1,4 @@
+import {scores,nextStage,loot} from './scores.js'
 import {models} from './fleet.js'
 import {emblem} from './dashboard.js'
 import {MeshBasicMaterial,Mesh,RingGeometry,DoubleSide,TorusGeometry} from 'three'
@@ -13,7 +14,8 @@ export const jobs=[
  {name:'Airport fare',model:'Cab',brief:'Get a Cab. Stop at Ferry Pier for your passenger, then stop outside the terminal.',reward:800,points:[[3.5,32],[0,0],[0,-100],[17,-156],[0,-216],[223,-224]]},
  {name:'Skyline sprint',air:true,brief:'Fly the helicopter through the gold rings. The timer starts on takeoff.',reward:1600,limit:75,points:[[-39,0],[0,-78],[140,-100],[246,0],[325,100],[350,-152],[188,-285],[15,-156],[-39,0]]},
  {name:'Export order',export:true,brief:'Hijack moving traffic. Lose the police and stop at the dock buyer to trade for a Roadster. Damage lowers your payout.',reward:1150,points:[[200,124]]},
- {name:'Tidal rush',boat:true,brief:'Board the speedboat at the green anchor. Race around both islands. The first gold arch starts the clock.',reward:1300,limit:110,points:circuit}
+ {name:'Tidal rush',boat:true,brief:'Board the speedboat at the green anchor. Race around both islands. The first gold arch starts the clock.',reward:1300,limit:110,points:circuit},
+ ...scores
 ]
 export function contract(index){
  const job=jobs[index]
@@ -21,6 +23,14 @@ export function contract(index){
  return {
   job,get step(){return step},get left(){return left},get point(){return job.points[step]},
   advance(dt,p,model,wanted,report,speed=0,offer=0){
+   if(job.stages){
+    const stage=job.stages[step]
+    const hint=nextStage(stage,p,model,wanted,speed,offer)
+    if(hint)return hint
+    for(let i=0;i<stage[4];i++)report()
+    step++
+    return step===job.points.length?'Paid':job.stages[step][3]
+   }
    if(job.export){
     if(!offer||!model||model==='Helicopter'||model==='Speedboat')return 'Hijack a car'
     if(wanted)return 'Lose the police'
@@ -48,7 +58,8 @@ export function contract(index){
   }
  }
 }
-export function activities({canSwap,S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land,aircraft,boat,note}){
+export function activities({dog,canSwap,S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land,aircraft,boat,note}){
+ const showLoot=loot({S,group,box,dog,car})
  const passenger=group(S)
  passenger.visible=false
  box(passenger,0xff8844,0,1,0,.49,.62,.34)
@@ -157,7 +168,8 @@ export function activities({canSwap,S,group,box,blocked,blocks,vehicles,car,patr
   $('wallet').textContent='$'+cash
   $('completed').textContent=done.length+'/'+jobs.length
   $('list').replaceChildren()
-  jobs.forEach((job,i)=>{
+  for(const job of [...scores,...jobs.filter(j=>!j.stages)]){
+   const i=jobs.indexOf(job)
    const b=document.createElement('button')
    b.classList.toggle('done',done.includes(i))
    b.innerHTML=emblem(job)+'<strong>'+job.name+'<b>'+(job.export?'Up to ':'')+'$'+job.reward+'</b></strong><small>'+job.brief+'</small>'
@@ -170,7 +182,7 @@ export function activities({canSwap,S,group,box,blocked,blocks,vehicles,car,patr
     active=contract(i);setGoal(active.job.boat?boat().port.walk:active.job.air?[aircraft().craft.position.x,aircraft().craft.position.z]:active.point);ttl=0;updatePath(pos);toggle()
    }
    $('list').append(b)
-  })
+  }
   refreshGarage()
   $('repair').disabled=vehicles.damaged===0||cash<75
   $('repair').textContent=vehicles.damaged?'Repair $75':'No damage'
@@ -237,8 +249,8 @@ export function activities({canSwap,S,group,box,blocked,blocks,vehicles,car,patr
   pos=p;ttl-=dt
   arrow.rotation.y=t*2;arrow.position.y=3.9+Math.sin(t*4)*.36
   let text=''
+  const model=aircraft().active?'Helicopter':boat().active?'Speedboat':drive?vehicles.model.name:null
   if(active){
-   const model=aircraft().active?'Helicopter':boat().active?'Speedboat':drive?vehicles.model.name:null
    const before=active.step
    const result=active.advance(dt,p,model,patrol.wanted,patrol.report,speed,vehicles.offer)
    if(active.job.boat&&before!==active.step)note(result==='Paid'?880:540,.22,.13,'sine',1.45)
@@ -256,7 +268,14 @@ export function activities({canSwap,S,group,box,blocked,blocks,vehicles,car,patr
     earn(paid);cancel(name+'  +$'+paid+finish)
    }else if(result==='Time up')cancel(result)
    else{
-    if(active.job.boat&&!boat().active){
+    if(active.job.stages&&before!==active.step){
+     ttl=0
+     note(620,.27,.15,'sine',1.6)
+    }
+    if(active.job.stages&&result==='Get in a car'){
+     const q=car.position
+     if(dest[0]!==q.x||dest[1]!==q.z)setGoal([q.x,q.z])
+    }else if((active.job.boat||active.job.stages?.[active.step][2]==='sea')&&!boat().active){
      if(dest!==boat().port.walk)setGoal(boat().port.walk)
     }else if(active.job.air&&!aircraft().active){
      const q=aircraft().craft.position
@@ -269,6 +288,10 @@ export function activities({canSwap,S,group,box,blocked,blocks,vehicles,car,patr
     if(active.left!==undefined&&(!active.job.boat||active.step>0))text+=' · '+Math.ceil(active.left)+'s'
    }
   }else if(dest&&Math.hypot(p.x-dest[0],p.z-dest[1])<5)cancel('Arrived')
+  // Keep the pickup circle the same size as the on-foot trigger.
+  const type=active?.job.stages?.[active.step][2]
+  ring.scale.setScalar(type==='foot'||type==='walkout'?.5:1)
+  showLoot(active,t,model)
   arch.visible=!!(active?.job.boat&&boat().active&&dest)
   ring.visible=arrow.visible=!arch.visible
   preview.visible=arch.visible&&active.step+1<circuit.length

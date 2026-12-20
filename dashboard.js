@@ -12,7 +12,7 @@ const art={
  'Export order':['#ff978e','M2 7h20v12H2ZM6 10v6m4-6v6m4-6v6m4-6v6M9 4h6']
 }
 export function emblem(job){
- const [tone,path]=art[job.name]||['#68e0ee','M2 11h20l-4 6H6ZM7 11l3-6h4l3 6M2 20q2-2 5 0t5 0t5 0t5 0']
+ const [tone,path]=job.stages?['#ffac5d','M3 7h18v13H3ZM9 7V4h6v3M3 12h18M10 11v3h4v-3']:art[job.name]||['#68e0ee','M2 11h20l-4 6H6ZM7 11l3-6h4l3 6M2 20q2-2 5 0t5 0t5 0t5 0']
  return '<svg aria-hidden="true" viewBox="0 0 24 24" style="--tone:'+tone+'"><path d="'+path+'"/></svg>'
 }
 

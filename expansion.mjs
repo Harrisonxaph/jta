@@ -42,6 +42,27 @@ const grid=route({x:0,z:0})
 for(const z of bridges)assert(grid.some(n=>n.x===130&&n.z===z))
 assert(outside(128,55,1))
 for(const [i,job] of jobs.entries()){
+ if(job.stages){
+  const run=contract(i)
+  let alarms=0
+  for(const [x,z,type] of job.stages){
+   if(type!=='sea')assert(grid.some(n=>Math.hypot(n.x-x,n.z-z)<5))
+   const attempt=(model,wanted=false,v=0,offer=0)=>run.advance(.1,{x,z},model,wanted,()=>alarms++,v,offer)
+   const step=run.step
+   const foot=type==='foot'||type==='walkout'
+   const model=foot?null:type==='sea'?'Speedboat':'Cab'
+   attempt(foot?'Cab':null)
+   if(type==='stolen')assert.equal(attempt('Cab'),'Hijack moving traffic')
+   if(type==='quiet'||type==='walkout')assert.equal(attempt(model,true),'Lose the police')
+   if(type==='quiet')assert.equal(attempt(model,false,8),'Stop to deliver')
+   assert.equal(run.step,step)
+   const result=attempt(model,false,0,480)
+   assert.equal(run.step,step+1)
+   if(run.step===job.stages.length)assert.equal(result,'Paid')
+  }
+  assert.equal(alarms,job.stages.reduce((n,a)=>n+(a[4]||0),0))
+  continue
+ }
  if(job.boat)continue // Open-water gates and dock approaches are covered in boat.mjs.
  const run=contract(i)
  let result,alarm=0

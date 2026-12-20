@@ -262,7 +262,7 @@ updatePeople.onCollision=patrol.report
 const music=soundtrack($)
 const lighting=coast({S,C,sun,sea,car,mats,glass,$,group,box,cyl,ball,patrol})
 const attacks=combat({note:music.note,report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked:(x,z,r)=>blocked(x,z,r)||vehicles.hit(x,z,r),group,box,ball,$})
-const jobs=activities({canSwap:()=>!air.active&&!boat.active&&(!drive||abs(v)<1&&!tricks.flying),aircraft:()=>air,boat:()=>boat,note:music.note,S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land})
+const jobs=activities({dog,canSwap:()=>!air.active&&!boat.active&&(!drive||abs(v)<1&&!tricks.flying),aircraft:()=>air,boat:()=>boat,note:music.note,S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land})
 const smoke=Array.from({length:6},()=>ball(car,new T.MeshBasicMaterial({color:0x555565,transparent:true,opacity:.35,depthWrite:false}),0,0,0,.1))
 const tricks=stunts({S,G,box,group,batch,car,jobs,music,$})
 const air=flight({S,dog,car,vehicles,group,box,cyl,ball,rod,sign,blocked,jobs,white,dark,gold})
@@ -372,6 +372,7 @@ let dt=max(0,min(.08,(now-prev)/1000));prev=now;time+=dt
 let f=+(keys.KeyW||keys.ArrowUp||0)-(keys.KeyS||keys.ArrowDown||0),s=+(keys.KeyA||keys.ArrowLeft||0)-(keys.KeyD||keys.ArrowRight||0),a=boating?boat.craft:drive?car:dog,p=a.position,h=a.rotation.y,oldH=h,dx=0,dz=0
 s=s||stickX
 if(!riding)f=f||stickY
+$('ui').classList.toggle('driving',riding)
 $('pad').classList.toggle('driving',riding)
 $('pad').classList.toggle('boating',boating)
 const brakeLabel=boating?'BRAKE':'DRIFT'
