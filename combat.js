@@ -4,7 +4,7 @@ import {Vector3,MeshBasicMaterial} from 'three'
 export function combat({arms,S,C,dog,body,legs,car,shootVehicle=()=>false,report=()=>{},note=()=>{},people,blocked,group,box,ball,$}){
  const gun=group(body,.36,.78,-.18)
  const models=weapons.map((_,i)=>weaponModel(gun,i,{group,box}))
- let fired=0
+ let fired=0,locked=null,current=null
  const glow=new MeshBasicMaterial({color:0xffe252})
  const flash=ball(gun,glow,0,0,-.52,.14,.14,.23)
  const tracer=box(S,glow,0,0,0,.036,.036,1)
@@ -43,10 +43,17 @@ export function combat({arms,S,C,dog,body,legs,car,shootVehicle=()=>false,report
    if(cone!==undefined&&(-x*Math.sin(cone)-z*Math.cos(cone))/d<.9)continue
    if(!project(p,1.15)&&!melee)continue
    const cost=(melee?d:d*.045+Math.abs(point.x)+.25*Math.abs(point.y))-(w.rival?1:0)
-   if(cost>=score||trace(x/d,z/d,d)<d)continue
+   if((cost>=score&&(w!==locked||melee||cone!==undefined))||trace(x/d,z/d,d)<d)continue
    best=w;score=cost
+   if(w===locked&&!melee&&cone===undefined)return w
   }
   return best
+ }
+ const lockButton=$('lock')
+ function showLock(){
+  aim.classList.toggle('locked',!!locked)
+  const label=locked?'FREE':'LOCK'
+  if(lockButton&&lockButton.textContent!==label)lockButton.textContent=label
  }
  function update(dt,drive,keys){
   if(drive)clear()
@@ -54,6 +61,9 @@ export function combat({arms,S,C,dog,body,legs,car,shootVehicle=()=>false,report
   delay-=dt;pose-=dt;hitTime-=dt
   const action=queued||(keys.KeyF?'KeyF':keys.KeyG?'KeyG':'')
   const ranged=drive?null:target(false,weapons[arms?.slot??0].range)
+  current=ranged
+  if(locked!==ranged)locked=null
+  showLock()
   aim.hidden=!ranged
   if(ranged){
    project(ranged.root.position,1.15);place(aim)
@@ -118,5 +128,9 @@ export function combat({arms,S,C,dog,body,legs,car,shootVehicle=()=>false,report
    }
   }
  }
- return {update,press,clear}
+ return {update,press,clear,lock(){
+  locked=locked?null:current
+  showLock()
+  note(locked?740:300,.1,.08)
+ }}
 }

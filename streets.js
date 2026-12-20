@@ -1,5 +1,6 @@
 import {Mesh,MeshBasicMaterial,RingGeometry} from 'three'
 import {crews,shops} from './downtown.js'
+import {stations} from './response.js'
 
 export function streets({S,people,patrol,vehicles,blocked,jobs,music,$}){
  const distance=(p,a)=>Math.hypot(p.x-a.x,p.z-a.z)
@@ -69,6 +70,8 @@ export function streets({S,people,patrol,vehicles,blocked,jobs,music,$}){
    if(range>1.2){
     const stride=dt*3.25/range,x=q.x+dx*stride,z=q.z+dz*stride
     if(!blocked(x,z,.32)&&!vehicles.hit(x,z,.28))q.set(x,.12,z)
+   }else if(people.hurt){
+    people.hurt(34)
    }else if(immune<=0){
     immune=1.15;hearts--
     music.note(152,.18,.22,'triangle',.3)
@@ -86,7 +89,7 @@ export function streets({S,people,patrol,vehicles,blocked,jobs,music,$}){
     }
    }
   }
-  return name+' · '+live.length+' left · '+'♥'.repeat(hearts)
+  return name+' · '+live.length+' left'+(people.hurt?'':' · '+'♥'.repeat(hearts))
  }
  function tick(dt,p,onFoot){
   let message=''
@@ -148,6 +151,8 @@ export function streets({S,people,patrol,vehicles,blocked,jobs,music,$}){
   }
   for(const a of turf)link(a.name,a.owned?'Claimed · $75 every 2 min':a.guards.length+' rivals · $'+a.cash,[a.x,a.z],a.ring.material.color.getStyle())
   for(const s of tills)link(s.name,s.cool?'Reopens in '+Math.ceil(s.cool)+'s':'$'+s.cash+' · '+'★'.repeat(s.stars),[s.x,s.z],'#48faba')
+  link('Bay Hospital','Health packs nearby',stations.hospital,'#ef3955')
+  link('Police Station','Armor nearby',stations.police,'#2077dd')
   for(const [name,detail] of [['Sting','Motorcycle · Lean into turns'],['Interceptor','Police cruiser · L for siren']]){
    const q=vehicles.locate(name)
    if(q)link(name,detail,[q.x,q.z],'#ffbf42')

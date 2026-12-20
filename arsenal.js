@@ -138,5 +138,5 @@ export function arsenal({S,group,box,batch,$,clearInput,note,blocked,onLoot}){
   return i
  }
  refresh()
- return {fire,drop,update,draw,select,toggle,get crewDrop(){return drops.findLast(d=>d.i!==3)?.point},get slot(){return bag.slot},get paused(){return menu.open},get collected(){return serial}}
+ return {refill(){const i=bag.slot||1,n=bag.collect(i);refresh();return n},purchase(i,pay){if(bag.ammo[i]>=weapons[i].pack*4||!pay())return false;bag.collect(i);refresh();return true},fire,drop,update,draw,select,toggle,get crewDrop(){return drops.findLast(d=>d.i!==3)?.point},get slot(){return bag.slot},get paused(){return menu.open},get collected(){return serial}}
 }

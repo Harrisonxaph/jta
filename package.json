@@ -7,7 +7,7 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node collision.mjs && node attacks.mjs && node pursuit.mjs && node expansion.mjs && node boat.mjs && node handling.mjs && node streets.mjs && node biscuit.mjs"
+    "test": "node collision.mjs && node attacks.mjs && node pursuit.mjs && node expansion.mjs && node boat.mjs && node handling.mjs && node streets.mjs && node biscuit.mjs && node motor.mjs"
   },
   "name": "jta",
   "type": "module"

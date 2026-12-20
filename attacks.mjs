@@ -58,3 +58,19 @@ assert(!last.down)
 fire(3)
 assert(last.down)
 console.log('Scattergun spread and carbine reach passed')
+
+const pair=rivals.slice(0,2)
+for(const [i,w] of rivals.entries()){
+ w.down=i>1
+ w.root.position.set(i*2,0,-6)
+}
+arsenalControls.clear()
+arsenalControls.update(.02,false,{})
+arsenalControls.lock()
+pair[0].root.position.x=3
+pair[1].root.position.x=0
+fire(3)
+assert(pair[0].down&&!pair[1].down)
+fire(3)
+assert(pair[1].down)
+console.log('Target lock holds through reticle changes and releases after knockdown')

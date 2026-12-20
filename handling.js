@@ -6,13 +6,16 @@ export function handle(dt,model,power,throttle,steer,handbrake,v,turn,slide,head
  const count=max(1,ceil(dt*120-1e-8)),step=dt/count
  let dx=0,dz=0,yaw=0
  const brake=throttle*v<0
+ const limit=(model.maxSpeed||31)+(power>1.45?10:0)
  // Give the thumb fine control near neutral, with full lock at the rim.
  const target=steer*(.64+.36*abs(steer))
  for(let i=0;i<count;i++){
+  const previous=v
   const force=throttle*v<0?22:throttle<0?8:model.power*power
   v+=force*throttle*step
   v*=exp(-step*((handbrake?1.32:throttle?.11:.75)+abs(v)*.011))
-  v=max(-10,min(31,v))
+  // Let a boosted car coast back to its ordinary top speed.
+  v=max(-10,min(max(limit,previous-7*step),v))
   // Return to centre faster than turn-in, including a change of direction.
   const rate=turn*target<0||abs(target)<abs(turn)?15:9
   turn+=(target-turn)*(1-exp(-rate*step))

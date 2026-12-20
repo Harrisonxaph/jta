@@ -6,11 +6,13 @@ const seaLevel=-.42
 export const docks=[
  {name:'Ferry Pier',walk:[-29,1.8],berth:[-29,8],heading:PI},
  {name:'Container Port',walk:[150,153.6],berth:[150,162],heading:PI},
- {name:'Airport',walk:[-5.8,-219],berth:[-14,-219],heading:PI/2}
+ {name:'Airport',walk:[-5.8,-219],berth:[-14,-219],heading:PI/2},
+ {name:'Eastport',walk:[800,153.6],berth:[800,162],heading:PI}
 ]
 export const circuit=[
  [-33,27],[-52,70],[-31,116],[16,149],[96,134],[150,178],[230,197],[305,173],
- [457,188],[571,182],[590,53],[580,-67],[578,-178],[424,-247],[354,-328],
+ [457,188],[604,174],[733,192],[856,182],[888,114],[891,8],[882,-103],
+ [864,-181],[760,-202],[633,-178],[527,-217],[424,-247],[354,-328],
  [256,-341],[168,-320],[72,-343],[-10,-329],[-42,-281],[-24,-220],[-62,-138],
  [-60,-53],[-62,2],[-46,24]
 ]
@@ -28,9 +30,9 @@ export function throughArch(i,p){
 // Clearance around the hull, moored sailboats, bridge decks and seawalls.
 export function openWater(x,z,sails=[]){
  const r=2.7
- if(x< -91||x>614||z< -359||z>211)return false
+ if(x< -91||x>914||z< -359||z>211)return false
  if(x>=-24.5-r&&x<=110+r&&abs(z)<=115+r)return false
- if(x>=144-r&&x<=556+r&&abs(z)<=156+r)return false
+ if(x>=144-r&&x<=856+r&&abs(z)<=156+r)return false
  if(x>=-8-r&&x<=356+r&&z>=-306-r&&z<=-206+r)return false
  if(z<=-106&&z>=-206&&(abs(x-causeway(z))<7+r||abs(x-350)<6+r))return false
  if(x>110&&x<144&&[-100,0,100].some(a=>abs(z-a)<6+r))return false

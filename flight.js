@@ -66,7 +66,7 @@ export function flight({S,dog,car,vehicles,group,box,cyl,ball,rod,sign,blocked,j
   const blend=1-Math.exp(-dt*5)
   vx+=((-sin(cam)*f-cos(cam)*s)*speed-vx)*blend
   vz+=((-cos(cam)*f+sin(cam)*s)*speed-vz)*blend
-  p.x=max(-60,min(575,p.x+vx*dt));p.z=max(-326,min(174,p.z+vz*dt))
+  p.x=max(-60,min(875,p.x+vx*dt));p.z=max(-326,min(174,p.z+vz*dt))
   if(hypot(vx,vz)>1){
    const delta=Math.atan2(-vx,-vz)-craft.rotation.y
    craft.rotation.y+=Math.atan2(sin(delta),cos(delta))*blend

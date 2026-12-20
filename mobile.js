@@ -1,0 +1,112 @@
+import {story} from './syndicate.js'
+import {venues} from './interiors.js'
+import {weapons} from './arsenal.js'
+import {weatherOptions,outfits,accessories} from './atmosphere.js'
+import {streetRace} from './motor.js'
+export function mobile({$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
+ let data={}
+ try{data=JSON.parse(localStorage.getItem('bay-phone'))||{}}catch{}
+ const owned=data.owned ??= {},storage=data.storage ??= {}
+ const panel=$('mobile'),list=$('apps')
+ let view='Home',elapsed=0
+ const save=()=>{try{localStorage.setItem('bay-phone',JSON.stringify(data))}catch{}}
+ function apply(){
+  $('pad').classList.toggle('arrows',!!data.buttons)
+  quality(data.quality||'Balanced')
+ }
+ function close(){panel.close();clearInput()}
+ function item(icon,title,desc,fn,badge=''){
+  const b=document.createElement('button')
+  b.innerHTML='<i>'+icon+'</i><span>'+title+'<small>'+desc+'</small></span><b>'+badge+'</b>'
+  b.onclick=fn
+  list.append(b)
+ }
+ function label(s){const h=document.createElement('p');h.textContent=s;list.append(h)}
+ function route(point){close();jobs.navigate(point)}
+ function start(job){close();jobs.accept(job)}
+ function buy(key,price,action){
+  if(!owned[key]){
+   if(!jobs.spend(price)){$('phoneMsg').textContent='Need $'+(price-jobs.cash)+' more';return}
+   owned[key]=true
+  }
+  action?.();save();show(view)
+ }
+ function cycle(icon,title,key,values,obj=data){
+  item(icon,title,obj[key]??values[0],()=>{
+   obj[key]=values[(values.indexOf(obj[key]??values[0])+1)%values.length];save();apply();show(view)
+  },'↻')
+ }
+ function show(tab){
+  const scroll=view===tab?list.scrollTop:0
+  view=tab
+  $('phoneMsg').textContent='$'+jobs.cash+' · REP '+jobs.rep
+  $('screen').textContent=tab==='Home'?'Bay Phone':tab
+  $('back').hidden=tab==='Home'
+  list.replaceChildren();list.className=tab==='Home'?'home':''
+  if(tab==='Home'){
+   const next=story.find(j=>!jobs.finished(j))
+   label(next?'New lead · '+next.who+' — '+next.name:'Story complete · King of the Bay')
+   for(const [glyph,title,desc] of [['☎','Contacts','Story'],['➤','Map','Waypoints'],['★','Jobs','Contracts'],['⌂','Property','Empire'],['⚑','Garage','Mods & races'],['✦','Store','Gear & style'],['☀','Settings','Play & weather'],['♫','Radio',$('audio').textContent],['◷','Time',$('sky').textContent]]){
+    item(glyph,title,desc,()=>{
+     if(title==='Time'||title==='Radio'){$(title==='Time'?'sky':'audio').click();show('Home')}
+     else if(['Jobs','Map'].includes(title)){close();$(title.toLowerCase()).click()}
+     else show(title)
+    })
+   }
+   label(['Rookie','Runner','Operator','Boss','Kingpin'][Math.min(4,Math.floor(jobs.rep/4))]+' · '+jobs.rep+' jobs cleared'+(jobs.rep>=4?' · Bounty active':''))
+  }else if(tab==='Contacts'){
+   label('Tap to accept · Replaces your current job')
+   story.forEach(j=>item(j.icon,j.who+' · '+j.name,j.area+' — '+j.brief,()=>start(j),(jobs.finished(j)?'✓ ':'')+'$'+j.reward))
+   item('B','Meet Don Biscuit','Original pier contracts',()=>route([-6.5,6]))
+  }else if(tab==='Property'){
+   label('Set a route to visit · Income every 2 minutes of play')
+   for(const v of venues){
+    const [price,rent]=({bar:[2400,230],shop:[1200,110],casino:[6400,690],villa:[4200,0],hideout:[850,0]})[v.kind]||[1300,100]
+    item('➤',v.name,owned[v.name]?'Owned · Visit':v.kind+' · Visit',()=>route([v.x,v.z]),'GPS')
+    if(!owned[v.name])item('＋','Buy '+v.name,rent?'Earn $'+rent+' per payout':'Safehouse with private garage',()=>buy(v.name,price,()=>{data.rent=(data.rent||0)+rent}),'$'+price)
+    else if(!rent){
+     item('⌂','Return home','Travel to '+v.name+' on foot while clear of police',()=>{if(recall(v))close();else $('phoneMsg').textContent='Free roam on foot only'})
+     item('⚑','Assign '+vehicles.model.name,'Use a car saved in Garage',()=>{
+      if(!jobs.collection.includes(vehicles.model.name)){$('phoneMsg').textContent='Keep this car first';return}
+      storage[v.name]=vehicles.model.name;save();show(view)
+     })
+     if(storage[v.name])item('↪','Recall '+storage[v.name],'Replace your current car while stationary',()=>{
+      if(jobs.deliver(storage[v.name]))close();else $('phoneMsg').textContent='Stop, repair & lose police'
+     })
+    }
+   }
+  }else if(tab==='Garage'){
+   item('⚑',streetRace.name,streetRace.brief,()=>start(streetRace),'$'+streetRace.reward)
+   item('⚙','Open garage','Paint, repair, engine turbo and collection',()=>{close();jobs.toggle();document.querySelector('[data-tab="garage"]').click()})
+   label(vehicles.model.name+' · '+(vehicles.bike?'Mods unavailable on bikes':'Tap to unlock or cycle'))
+   if(!vehicles.bike)for(const [key,title,cost] of [['rims','Wheels',150],['spoiler','Spoiler',250],['glow','Underglow',300]]){
+    const id=vehicles.model.name+key
+    item('✦',title,vehicles.mods[key],()=>buy(id,cost,()=>vehicles.mod(key)),owned[id]?'↻':'$'+cost)
+   }
+   label('Hold Shift or N₂O while accelerating. Release to recharge. Press C for camera angles.')
+  }else if(tab==='Store'){
+   label('Rusty’s supply · Ammo packs')
+   weapons.slice(1).forEach((w,i)=>item('＋',w.name,w.pack+' rounds',()=>{
+    if(!arms.purchase(i+1,()=>jobs.spend(125))){$('phoneMsg').textContent='Ammo full or low funds';return}
+    show(view);$('phoneMsg').textContent='Pack added · $'+jobs.cash
+   },'$125'))
+   for(const [key,options,cost] of [['outfit',outfits,300],['accessory',accessories,175]]){
+    label(key==='outfit'?'Outfits':'Accessories')
+    options.forEach((name,i)=>item('✦',name,style[key]===name?'Wearing':'Equip',()=>buy(name,i?cost:0,()=>style[key]=name),!i||owned[name]?'✓':'$'+cost))
+   }
+  }else{
+   cycle('☂','Weather','weather',weatherOptions,lighting)
+   cycle('◈','Graphics','quality',['Balanced','Low','High'])
+   cycle('◎','Look sensitivity','sensitivity',['Normal','Fast','Slow'])
+   item('↔','Steering',data.buttons?'Arrow buttons':'Analogue stick',()=>{data.buttons=!data.buttons;save();apply();show(view)},'↻')
+   label('P · Phone   M · Map & jobs   C · Camera   Q · Weapon wheel   T · Lock target   R · Reset')
+  }
+  list.scrollTop=scroll
+ }
+ $('back').onclick=()=>show('Home')
+ $('hangup').onclick=close
+ $('phone').onclick=()=>{clearInput();show('Home');panel.showModal()}
+ apply()
+ return {get paused(){return panel.open},get sensitivity(){return {Fast:1.5,Slow:.56}[data.sensitivity]||1},
+  tick(dt){if(data.rent&&(elapsed+=dt)>=120){elapsed-=120;jobs.earn(data.rent)}}}
+}

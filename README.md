@@ -1,12 +1,35 @@
 # jta
 
-## Barkside Bay
+## Grand Theft Terrier · Barkside Bay
 
 [Play in your browser](https://jta-inky.vercel.app/) on a phone or computer with WebGL 2. No account is needed. Explore the waterfront as a Jack Russell and find all 12 golden bones.
 
 ![Barkside Bay](Barkside.jpg)
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
+
+### The Eastport Stories
+
+Tap the turquoise phone or press **P**. Open **Contacts** and take Big Rott’s job to begin. The six calls form a story, but you can play them in any order. Accepting a job or setting a waypoint replaces the current route.
+
+| Contact | Neighbourhood | Job | Reward |
+| --- | --- | --- | ---: |
+| Big Rott | Eastport | Dock dues | $1,850 |
+| The Persian | Casino Strip | House edge | $2,200 |
+| Slick | Neon Club | False plates | $2,400 |
+| Rusty | Palm Market | Special delivery | $2,750 |
+| Sergeant Bones | Police HQ | Inside dog | $3,050 |
+| Don Biscuit | Ferry Pier | Last biscuit | $4,800 |
+
+Drive east past Downtown to reach the Casino Strip. Follow the north road to Riviera Heights or take the bends through Timber Pass above Windmill Farms. The industrial port and fourth marina are on the south shore. Use **Phone → Property** to navigate to the club, casino, market, dock hideout or villa. Stand at an entrance on foot with no wanted stars and use **E** to enter or leave. Interiors are for exploration. Casino machines and furnishings are decorative.
+
+Buy businesses for income every two minutes outdoors. The two homes have separate garage slots. Keep a car in Garage first, assign it to a home in Property, then recall it while stationary and clear of the police. You can travel home on foot in free roam. Property, wardrobe, modifications and phone settings save in your browser.
+
+**Reputation** increases with each different job completed. At four points, bounty hunters start tracking you on foot. Police dismount, send dogs at two stars and field tactical officers at three. Collect red health, blue armour and gold ammo pickups. Arrest takes you to police HQ. Losing all health sends you to Bay Hospital.
+
+**Controls** · Tap Lock or press **T** to hold the current target while in view and range. In Settings, switch between analogue steering and arrow buttons, adjust camera sensitivity, or change graphics quality and weather. Tap Time for sunset or night. Tap Radio to cycle through sound effects, the driving station Radio 88, East FM and mute. East FM also plays while walking.
+
+**Driving** · Look for the Apex and Rumble along Ocean Drive. Motor Mile has those cars plus the Mammoth truck and Spectre supercar. Hold Shift or N₂O while accelerating for nitrous. Press **C** or tap Cam to cycle chase, distant, bonnet and cinematic views. Use **Phone → Garage** to customise rims, spoilers and underglow or race Roxy and Nova in Midnight Circuit. Rivals steer around traffic and use ghost contact. Beat the leader back to the line in 45 seconds for $1,800.
 
 ### Don Biscuit at Ferry Pier
 
@@ -22,7 +45,7 @@ Open **Jobs → Meet Don Biscuit** to route to the gold **B**. Approach the bull
 
 Knock down a crew member or a police officer, then walk over the coloured drop. Look for masked lookouts along Ocean Drive or rivals at the courts. Uniformed officers can pursue you along their patrol route. Civilians carry no weapons.
 
-Tap the weapon icon next to Shoot or press **Q** to pause and choose a weapon. Press **1–4** to swap directly. The first pickup equips the weapon. Further pickups add ammo up to four packs. Running out switches you back to the sidearm. The game saves your ammo and equipped weapon in this browser.
+Tap the weapon icon next to Shoot or press **Q** to slow time and choose a weapon. Press **1–4** to swap directly. The first pickup equips the weapon. Further pickups add ammo up to four packs. Running out switches you back to the sidearm. The game saves your ammo and equipped weapon in this browser.
 
 | Key | Weapon | Source | Ammo per pickup |
 | --- | --- | --- | ---: |
@@ -64,7 +87,7 @@ Drive from the ferry pier to Fountain Park, explore Rose Lane and Shell Lane, or
 
 Tap Punch (F) to hit the nearest pedestrian within reach. Tap Shoot (G) to fire at the pedestrian marked by the ring. Drag the camera to aim. The ring turns yellow at close range. Hold either control to repeat. Pedestrians tumble and recover, and bystanders scatter.
 
-Hitting pedestrians on foot or with the convertible brings a police cruiser. The flashing minimap dot tracks its position. More stars increase its pursuit speed. Get some distance or duck behind buildings until the stars clear. Stay too close at low speed and the police send you back to Ocean Drive. You keep your bones.
+Hitting pedestrians on foot or with the convertible brings a police cruiser. The flashing minimap dot tracks its position. More stars increase its pursuit speed. Get some distance or duck behind buildings until the stars clear. Stay too close at low speed and the police send you to police HQ. You keep your bones.
 
 ### Across the bay
 
@@ -72,7 +95,7 @@ Three bridges connect the old town to a second island. Try Sunset Bridge at the 
 
 Walk up to traffic or a parked car and tap the prompt or press E. Hijacking an occupied car brings the police. Your old car stays where you left it. The Roadster, Comet, Ranger, Viper and Cab have different acceleration, steering and grip. Green dots mark parked cars.
 
-Sixteen repeatable jobs pay cash. Timed jobs show your personal best on the Jobs tab. The bank getaway requires losing the police, and Hot Wheels requires a Comet. Bones pay $50 each. Cash, completed jobs, best times, turbo and your car collection are saved in this browser when local storage is available.
+Twenty-three repeatable jobs pay cash. Timed jobs show your personal best on the Jobs tab. The bank getaway requires losing the police, and Hot Wheels requires a Comet. Bones pay $50 each. Cash, completed jobs, best times, turbo and your car collection are saved in this browser when local storage is available.
 
 ### Getaways
 
@@ -94,9 +117,9 @@ When stopped with an undamaged car and no wanted stars, tap Use to switch to the
 
 ![Salty approaching a race arch off Ocean Drive](Salty.jpg)
 
-Walk onto Ferry Pier and turn left at the speedboat sign before the helicopter. Tap Board speedboat or press E. Use Gas, Rev and Brake with the left stick, or steer with WASD and brake with Space. Come to a stop by an anchor and tap Dock or press E to go ashore. The green anchor shows where you left Salty. There are also landings at Container Port and the airport.
+Walk onto Ferry Pier and turn left at the speedboat sign before the helicopter. Tap Board speedboat or press E. Use Gas, Rev and Brake with the left stick, or steer with WASD and brake with Space. Come to a stop by an anchor and tap Dock or press E to go ashore. The green anchor shows where you left Salty. There are also landings at Container Port, the airport and Eastport.
 
-Choose Tidal Rush in Jobs and steer through the first gold arch to start the 110-second clock. The pale blue arch previews the next turn. Complete all 25 gates to earn $1,300. To see the Bay Belle paddle steamer, look north from Sunset Bridge.
+Choose Tidal Rush in Jobs and steer through the first gold arch to start the 145-second clock. The pale blue arch previews the next turn. Complete all 31 gates to earn $1,300. To see the Bay Belle paddle steamer, look north from Sunset Bridge.
 
 ### After dark
 
@@ -118,7 +141,7 @@ Hard collisions reduce acceleration and resale value. The bar under your speed s
 
 ### Verification
 
-Run `npm test` for the vehicle, pedestrian, combat, route, pursuit, job, jump and drift simulations. This includes all seven vehicle models and a complete 25-gate speedboat run at 15, 30, 60 and 120 fps.
+Run `npm test` for the vehicle, pedestrian, combat, route, pursuit, job, jump and drift simulations. This includes all eleven vehicle models and a complete 31-gate speedboat run at 15, 30, 60 and 120 fps.
 
 The optional browser tests use Playwright with Chromium installed at `/usr/bin/chromium`. Run each with Node. The longer travel tests use positioning shortcuts.
 
@@ -126,6 +149,7 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | --- | --- |
 | `phone.cjs` and `stick.cjs` | Portrait and landscape input, touch cancellation, steering with gas |
 | `biscuit-test.cjs` | Finding Don, accepting a job, three weapon drops, touch and keyboard swaps, payout and reload |
+| `eastport-test.cjs` | Phone settings, purchases, contacts, entering and leaving the casino, driving controls |
 | `combat-test.cjs` | Aiming, impact, police response and entering a car |
 | `bay-test.cjs` | Flight, car theft, export trade and island views |
 | `boat-test.cjs` | Boarding, braking, docking, race restarts and saved rewards |

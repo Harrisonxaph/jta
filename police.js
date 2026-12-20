@@ -7,7 +7,7 @@ const graphs=new WeakMap()
 function streetGraph(blocked){
  if(graphs.has(blocked))return graphs.get(blocked)
  const index=new Map(),vertices=[]
- for(let x=-44;x<=554;x+=2)for(let z=-304;z<=154;z+=2){
+ for(let x=-44;x<=854;x+=2)for(let z=-304;z<=154;z+=2){
   if(blocked(x,z,1.56))continue
   index.set(x*512+z,vertices.length)
   vertices.push({x,z,links:[]})
@@ -200,18 +200,25 @@ function roadblock({S,car,box,sign,blocked,spike}){
 }
 
 export function police(options){
- const {S,box,blocked,$}=options
+ const {S,box,blocked,$,people}=options
  const model=cruiser(options)
  const chase=roads(blocked),cutoff=roads(blocked)
  const squad=[0,1,2,3,4].map(i=>{
   const car=i?model.clone():model
   const lamps=[new MeshBasicMaterial(),new MeshBasicMaterial()]
   car.visible=false;car.name='cruiser';S.add(car)
-  return {car,lamps,pos:car.position,age:0,delay:0,node:null}
+  return {car,lamps,pos:car.position,age:0,delay:0,node:null,crew:[],doors:[]}
  })
  // Add lights after cloning so each car has its own alternating pattern.
  for(const {car,lamps} of squad)for(const [i,lamp] of lamps.entries())
   box(car,lamp,i?.37:-.37,1.95,.22,.71,.18,.33,.06)
+ if(people)for(const unit of squad)for(const side of [-1,1]){
+  const door=unit.car.clone(false)
+  door.position.set(side*1.045,.78,-.83);door.rotation.set(0,0,0)
+  box(door,options.white,0,0,.56,.081,.51,1.12)
+  box(door,0x264661,0,.49,.56,.07,.5,1.12)
+  door.visible=false;unit.car.add(door);unit.doors.push(door)
+ }
  const barrier=roadblock(options)
  let wanted=0,refresh=0,arrest=0,clock=0,notice=0
  let lastX,lastZ,vx=0,vz=0
@@ -220,8 +227,30 @@ export function police(options){
   if(i<squad.length&&!squad[i].car.visible)squad[i].delay=[0,1.45,2.9,3.55,4.2][i]
   wanted=Math.min(squad.length,i+1)
  }
+ function recall(unit){
+  for(const w of unit.crew)people.retire(w)
+  unit.crew.length=0
+  for(const door of unit.doors)door.visible=false
+ }
+ function dismount(unit,level,index){
+  const {pos,car}=unit,h=car.rotation.y
+  const roles=[level>=3?'tactical':'officer']
+  if(level>=2&&(index===0||level>=4))roles.push(index===0?'K9':'tactical')
+  for(const [i,role] of roles.entries()){
+   const side=i?1:-1
+   for(const [across,along] of [[side*1.67,.32],[side*1.52,1.58],[side*.79,2.65],[-side*1.67,.32]]){
+    const x=pos.x+Math.cos(h)*across+Math.sin(h)*along
+    const z=pos.z-Math.sin(h)*across+Math.cos(h)*along
+    if(blocked(x,z,.33)||unit.crew.some(w=>Math.hypot(w.root.position.x-x,w.root.position.z-z)<.85))continue
+    unit.crew.push(people.deploy(role,x,z))
+    unit.doors[across<0?0:1].visible=true
+    break
+   }
+  }
+  unit.opened=clock
+ }
  function stop(message=''){
-  for(const unit of squad){unit.car.visible=false;unit.node=null;unit.delay=0}
+  for(const unit of squad){recall(unit);unit.car.visible=false;unit.node=null;unit.delay=0}
   barrier.clear()
   wanted=arrest=refresh=vx=vz=0;lastX=lastZ=undefined
   $('heat').textContent=message
@@ -263,7 +292,7 @@ export function police(options){
   const clearance=drive?4.1:2.55
   unit.age+=dt
   let travel=dt*((drive?13:5.25)+level*(drive?2.8:.95))
-  while(travel>0&&unit.node&&Math.hypot(pos.x-p.x,pos.z-p.z)>clearance){
+  while(!unit.crew.length&&travel>0&&unit.node&&Math.hypot(pos.x-p.x,pos.z-p.z)>clearance){
    const node=unit.node,dx=node.x-pos.x,dz=node.z-pos.z,d=Math.hypot(dx,dz)
    if(d<.001){if(!node.next)break;unit.node=node.next;continue}
    const angle=Math.atan2(-dx,-dz)-car.rotation.y
@@ -323,12 +352,40 @@ export function police(options){
    if(!unit.car.visible)continue
    pursue(unit,i,dt,p,drive,level)
    const d=Math.hypot(unit.pos.x-p.x,unit.pos.z-p.z)
-   if(!seen(unit.pos,p,d,level)){
+   const visual=seen(unit.pos,p,d,level)
+   if(people&&visual&&!unit.crew.length&&d<10&&(!drive||Math.abs(speed)<4)&&!(p.y>.5||p.y<-.1))dismount(unit,level,i)
+   if(unit.crew.length){
+    const age=clock-unit.opened
+    for(const [j,door] of unit.doors.entries()){
+     door.rotation.y=(j?1:-1)*Math.min(1.1,age*6,(1-age)*5)
+     if(age>=1)door.visible=false
+    }
+    let alive=false
+    for(const w of unit.crew){
+     if(w.defeated)continue
+     alive=true
+     if(age<.25||w.down||p.y>.65||p.y<-.1)continue
+     const range=people.chase(w,p,dt,blocked,drive?1.95:.85)
+     if(!seen(w.root.position,p,range,level))continue
+     closest=Math.min(closest,range)
+     if(range<(drive?2.7:1.5)){
+      caught=true
+      if(!drive&&w.role==='K9')people.hurt?.(12)
+      if(!drive&&w.role==='tactical')people.hurt?.(16)
+     }
+    }
+    if(!alive||d>32||drive&&Math.abs(speed)>6&&d>14){
+     recall(unit)
+     if(!alive){unit.car.visible=false;unit.delay=4}
+    }
+    continue
+   }
+   if(!visual){
     if(i>=level)unit.car.visible=false
     continue
    }
    closest=Math.min(closest,d)
-   if(unit.age>1&&d<(drive?5.7:4.15))caught=true
+   if(!people&&unit.age>1&&d<(drive?5.7:4.15))caught=true
   }
   if(closest===Infinity)wanted=Math.max(0,wanted-dt/3)
   else if(closest>12)wanted=Math.max(0,wanted-dt/14)
@@ -343,7 +400,12 @@ export function police(options){
  }
  function draw(m){
   barrier.draw(m)
-  for(const [i,{car,pos}] of squad.entries())if(car.visible){
+  for(const [i,{car,pos,crew}] of squad.entries())if(car.visible){
+   for(const w of crew)if(!w.defeated&&!w.down){
+    m.fillStyle=w.role==='K9'?'#ffb31c':w.role==='tactical'?'#192648':'#296bef'
+    m.beginPath();m.arc(w.root.position.x,w.root.position.z,2,0,7);m.fill()
+    m.strokeStyle='white';m.stroke()
+   }
    m.beginPath();m.arc(pos.x,pos.z,3.8,0,7)
    m.fillStyle=(Math.floor(clock*6)+i)%2?'#ff2635':'#0756ef';m.fill()
    m.strokeStyle='white';m.stroke()

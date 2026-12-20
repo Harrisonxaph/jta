@@ -1,3 +1,5 @@
+import {story} from './syndicate.js'
+import {streetRace} from './motor.js'
 import {assignment,assignments,pier} from './biscuit.js'
 import {scores,nextStage,loot} from './scores.js'
 import {models} from './fleet.js'
@@ -15,8 +17,8 @@ export const jobs=[
  {name:'Airport fare',model:'Cab',brief:'Get a Cab. Stop at Ferry Pier for your passenger, then stop outside the terminal.',reward:800,points:[[3.5,32],[0,0],[0,-100],[17,-156],[0,-216],[223,-224]]},
  {name:'Skyline sprint',air:true,brief:'Fly the helicopter through the gold rings. The timer starts on takeoff.',reward:1600,limit:75,points:[[-39,0],[0,-78],[140,-100],[246,0],[325,100],[350,-152],[188,-285],[15,-156],[-39,0]]},
  {name:'Export order',export:true,brief:'Hijack moving traffic. Lose the police and stop at the dock buyer to trade for a Roadster. Damage lowers your payout.',reward:1400,points:[[200,124]]},
- {name:'Tidal rush',boat:true,brief:'Board the speedboat at the green anchor. Race around both islands. The first gold arch starts the clock.',reward:1300,limit:110,points:circuit},
- ...scores,...assignments
+ {name:'Tidal rush',boat:true,brief:'Board the speedboat at the green anchor. Race around both islands. The first gold arch starts the clock.',reward:1300,limit:145,points:circuit},
+ ...scores,...assignments,streetRace,...story
 ]
 export function contract(index){
  const job=jobs[index]
@@ -40,7 +42,7 @@ export function contract(index){
     if(Math.abs(speed)>1)return 'Stop to trade'
    }
    if(job.air&&model!=='Helicopter'&&step===0)return 'Board helicopter'
-   if(left!==undefined&&(!job.boat||step>0)&&(left-=dt)<=0)return 'Time up'
+   if(left!==undefined&&(!(job.boat||job.race)||step>0)&&(left-=dt)<=0)return 'Time up'
    if(job.boat&&model!=='Speedboat')return 'Board speedboat'
    if(job.air&&model!=='Helicopter')return 'Board helicopter'
    if(!job.air&&model==='Helicopter'||!job.boat&&model==='Speedboat')return 'Get in a car'
@@ -110,6 +112,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
  }
  setGoal(null)
  function cancel(reason){
+  vehicles.race(null)
   if(active||dest)toast(reason)
   active=null;preview.visible=false;setGoal(null)
  }
@@ -126,6 +129,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
   path.push(dest)
  }
  function draw(m,radar=false){
+  vehicles.drawRace(m)
   if(!dest)return
   m.save()
   const wide=radar&&(aircraft().active||boat().active)
@@ -152,6 +156,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
   m.restore()
  }
  function accept(job){
+  vehicles.race(null)
   active=contract(jobs.indexOf(job));ttl=0
   setGoal(job.boat?boat().port.walk:job.air?[aircraft().craft.position.x,aircraft().craft.position.z]:active.point)
   updatePath(pos)
@@ -165,11 +170,11 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
  }
  let pos=car.position
  function atlas(){
-  const m=ctx;m.save();m.scale(1170/710,976/593);m.translate(94,370)
+  const m=ctx;m.save();m.scale(1685/1024,976/593);m.translate(94,370)
   land(m)
   draw(m)
   m.textAlign='center';m.font='bold 14px sans-serif'
-  for(const [name,x,z] of [['AIRPORT',221,-245],['HANGARS',76,-246],['OLD PORT',49,-77],['BARKSIDE',47,24],['MARKET',25,78],['PIER',174,-27],['STUDIOS',248,-75],['HEIGHTS',250,-124],['BAY BANK',275,25],['CUSTOMS',225,76],['DOCKS',279,125],['DOWNTOWN',452,-22],['HEIGHTS',417,-125],['GARDENS',452,125]]){
+  for(const [name,x,z] of [['CASINO STRIP',625,25],['RIVIERA',625,-125],['WINDMILL FARMS',775,25],['TIMBER PASS',775,-100],['EASTPORT',725,125],['AIRPORT',221,-245],['HANGARS',76,-246],['OLD PORT',49,-77],['BARKSIDE',47,24],['MARKET',25,78],['PIER',174,-27],['STUDIOS',248,-75],['HEIGHTS',250,-124],['BAY BANK',275,25],['CUSTOMS',225,76],['DOCKS',279,125],['DOWNTOWN',452,-22],['HEIGHTS',417,-125],['GARDENS',452,125]]){
    m.lineWidth=3;m.strokeStyle='#163a52';m.strokeText(name,x,z);m.fillStyle='white';m.fillText(name,x,z)
   }
   m.fillStyle='#ed392c';m.fillRect(car.position.x-4,car.position.z-4,8,8)
@@ -246,7 +251,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
  $('jobs').onclick=toggle
  canvas.onclick=e=>{
   const b=canvas.getBoundingClientRect()
-  const x=(e.clientX-b.left)/b.width*710-94,z=(e.clientY-b.top)/b.height*593-370
+  const x=(e.clientX-b.left)/b.width*1024-94,z=(e.clientY-b.top)/b.height*593-370
   let best=Infinity,point
   for(let i=-16;i<=16;i+=2)for(let j=-16;j<=16;j+=2){
    const d=i*i+j*j
@@ -255,7 +260,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
   if(point)navigate(point)
  }
  function navigate(point){
-  cancel();setGoal(point);ttl=0;updatePath(pos);toggle()
+  cancel();setGoal(point);ttl=0;updatePath(pos);if(panel.open)toggle()
  }
  for(const button of document.querySelectorAll('#paint button')){
   button.onclick=()=>{vehicles.paint(Number(button.value))
@@ -272,6 +277,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
   if(active){
    const before=active.step
    const result=active.advance(dt,p,model,patrol.wanted,patrol.report,speed,vehicles.offer)
+   const place=vehicles.race(active.job.race?active.job.limit-active.left:null,active.step)
    if(active.job.boat&&before!==active.step)note(result==='Paid'?880:540,.22,.13,'sine',1.45)
    if(result==='Paid'){
     const {name,reward}=active.job,index=jobs.indexOf(active.job)
@@ -285,7 +291,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
      finish=' · '+(record?'Best ':'')+seconds.toFixed(2)+'s'
     }
     earn(paid);cancel(name+'  +$'+paid+finish)
-   }else if(result==='Time up')cancel(result)
+   }else if(result==='Time up')cancel(active.job.race?'Rival won · Retry in Jobs':result)
    else{
     if((active.job.stages||active.job.boss)&&before!==active.step){
      ttl=0
@@ -309,7 +315,8 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
      if(target&&Math.hypot(target.x-dest[0],target.z-dest[1])>2)setGoal([target.x,target.z])
     }else if(active.point!==dest)setGoal(active.point)
     text=(result||active.job.name)+(active.job.export||active.job.boss?'':'  '+(active.step+1)+'/'+active.job.points.length)
-    if(active.left!==undefined&&(!active.job.boat||active.step>0))text+=' · '+Math.ceil(active.left)+'s'
+    if(active.job.race)text=active.step?place+' · '+text:'Drive to start'
+    if(active.left!==undefined&&(!(active.job.boat||active.job.race)||active.step>0))text+=' · '+Math.ceil(active.left)+'s'
    }
   }else if(dest&&Math.hypot(p.x-dest[0],p.z-dest[1])<(dest===pier?3:5))cancel('Arrived')
   // Keep the pickup circle the same size as the on-foot trigger.
@@ -345,7 +352,14 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
   $('objective').textContent=ttl>0?message:text
   $('jobs').textContent='JOBS  ·  $'+cash
  }
- return {accept,handIn,notify:event=>active?.notify?.(event),
+ function spend(n){
+  if(cash<n)return false
+  cash-=n;save();return true
+ }
+ return {spend,get cash(){return cash},get rep(){return done.length},get collection(){return Object.keys(collection)},
+  deliver(name){if(!canSwap()||patrol.wanted||vehicles.damaged||!Object.hasOwn(collection,name))return false
+   vehicles.switchCar(name,collection[name]);starter=name;save();return true},
+  accept,handIn,notify:event=>active?.notify?.(event),
   get onJob(){return !!active},get returning(){return !!active?.returning},
   finished:job=>done.includes(jobs.indexOf(job)),get paused(){return panel.open},get boost(){return turbo?1.27:1},update,draw,earn,cancel,toggle,toast,navigate}
 }

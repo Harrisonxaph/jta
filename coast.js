@@ -1,21 +1,45 @@
 import * as T from 'three'
-export function coast({S,C,sun,sea,car,mats,glass,$,group,box,cyl,ball,patrol}){
+import {atmosphere,waterfront} from './atmosphere.js'
+export function coast({S,C,sun,sea,car,mats,glass,$,group,box,cyl,ball,patrol,style,batch}){
  const hemi=S.children.find(o=>o.isHemisphereLight)
  const sky=new T.Mesh(new T.SphereGeometry(340,32,18),new T.ShaderMaterial({
-  side:T.BackSide,depthWrite:false,uniforms:{night:{value:0},dusk:{value:0}},
+  side:T.BackSide,depthWrite:false,uniforms:{night:{value:0},dusk:{value:0},clouds:{value:0},flash:{value:0},clock:{value:0},mist:{value:S.fog.color}},
   vertexShader:'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec3 dir;uniform float night,dusk;
+  fragmentShader:`varying vec3 dir;uniform float night,dusk,clouds,flash,clock;
+   uniform vec3 mist;
+   float randomCloud(vec2 p){
+    vec3 s=fract(vec3(p.xyx)*.1031);
+    s+=dot(s,s.yzx+33.33);
+    return fract((s.x+s.y)*s.z);
+   }
+   float cloud(vec2 p){
+    vec2 q=floor(p),f=fract(p);
+    f=f*f*(3.-2.*f);
+    return mix(mix(randomCloud(q),randomCloud(q+vec2(1.,0.)),f.x),
+               mix(randomCloud(q+vec2(0.,1.)),randomCloud(q+1.),f.x),f.y);
+   }
    void main(){
     vec3 n=normalize(dir);
     float h=smoothstep(-.06,.54,n.y);
     vec3 top=mix(vec3(.032,.39,.91),vec3(.006,.009,.071),night);
     vec3 edge=mix(vec3(.82,.93,.95),vec3(.109,.055,.194),night);
-    edge=mix(edge,vec3(1.,.28,.071),dusk);
+    top=mix(top,vec3(.17,.085,.37),dusk);
+    edge=mix(edge,vec3(1.,.41,.085),dusk);
     vec3 col=mix(edge,top,pow(h,.61));
-    float light=max(0.,dot(n,normalize(vec3(-.84,.22,-.5))));
-    col+=vec3(1.,.84,.61)*(pow(light,38.)*.5+smoothstep(.9988,.999,light)*2.)*(1.-night);
+    col+=dusk*vec3(.34,.023,.068)*exp(-abs(n.y-.18)*8.);
+    float light=max(0.,dot(n,normalize(vec3(-.84,.30-.198*dusk,-.5))));
+    col+=vec3(1.,.78,.4)*(pow(light,33.)*.71+smoothstep(.9984-.001*dusk,.9986-.001*dusk,light)*2.)*(1.-night);
     float moon=dot(n,normalize(vec3(.28,.31,-.92)));
     col+=vec3(.75,.85,1.)*night*(smoothstep(.999,.9992,moon)+pow(max(0.,moon),74.)*.21);
+    vec2 p=n.xz/max(.08,n.y+.075)*vec2(.95,1.78)+vec2(clock*.032,0.);
+    float bank=.64*cloud(p)+.25*cloud(p*2.27)+.11*cloud(p*5.19);
+    float cover=smoothstep(.58-clouds*.43,.77-clouds*.39,bank)*smoothstep(.015,.18,n.y);
+    vec3 lining=mix(vec3(1.),vec3(.084,.076,.151),night);
+    lining=mix(lining,vec3(1.,.39,.205),dusk);
+    col=mix(col,lining,cover*.51);
+    col=mix(col,mist*(.24+.57*bank),clouds);
+    col=mix(mist,col,smoothstep(-.026,.078+clouds*.22,n.y));
+    col+=flash*vec3(.31,.38,.57);
     gl_FragColor=vec4(col,1.);
     #include <colorspace_fragment>
    }`
@@ -73,22 +97,38 @@ export function coast({S,C,sun,sea,car,mats,glass,$,group,box,cyl,ball,patrol}){
  let mode=0
  $('sky').onclick=()=>{mode=(mode+1)%4;$('sky').textContent=phases[mode]}
  const dayFog=new T.Color(0xffeed9),nightFog=new T.Color(0x302349),orange=new T.Color(0xff986a)
+ const grey=new T.Color(0x96adbd),blue=new T.Color(0x526287),lilac=new T.Color(0xc0a0dc)
+ const weather=atmosphere({S,C,lighting:update})
+ const beach=waterfront({S,C,group,box,cyl,ball,batch})
+ update.fog=1
  function update(t,p,drive){
   const night=mode===3?.5-.5*Math.cos(t*.029):[0,.43,1][mode]
-  const dusk=Math.sin(night*Math.PI)
+  update.night=night
+  const {rain,storm,haze,flash}=weather(t)
+  const dusk=Math.sin(night*Math.PI)*(1-haze*.72)
+  const lights=Math.max(night,haze*.8)
+  style.update(t,p,drive)
+  beach(t,storm)
   sky.position.copy(C.position);stars.position.copy(C.position)
   sky.material.uniforms.night.value=night;sky.material.uniforms.dusk.value=dusk
-  stars.material.opacity=night**3
+  sky.material.uniforms.clouds.value=haze;sky.material.uniforms.flash.value=flash
+  sky.material.uniforms.clock.value=t
+  stars.material.opacity=night**3*(1-haze)
+  stars.visible=stars.material.opacity>.015
   S.fog.color.copy(dayFog).lerp(nightFog,night).lerp(orange,dusk*.69)
-  sun.intensity=2.25-night*1.94
+  S.fog.color.lerp(grey,haze).lerp(blue,storm*.58).lerp(nightFog,night*haze*.83)
+  sun.intensity=(2.25-night*1.94)*(1-.8*haze)+flash*1.4
   sun.color.set(0xffebcc).lerp(orange,dusk)
-  hemi.intensity=1.74-night*.61
+  sun.color.lerp(grey,haze)
+  hemi.intensity=1.74-night*.46-haze*.13+flash*.91
   hemi.color.set(0xfffaff).lerp(nightFog,night*.67)
   hemi.groundColor.set(0xffdaca).lerp(nightFog,night*.9)
-  lamps.visible=night>.01;pool.opacity=night*.4;halo.opacity=night*.91
-  mats[glass].emissive.set(0xffb254).multiplyScalar(night**2*.46)
-  sea(t,night)
-  headlights.intensity=drive?night*170:0
+  hemi.color.lerp(lilac,.41*dusk).lerp(grey,haze*.48)
+  hemi.groundColor.lerp(orange,dusk*.48).lerp(blue,haze*.58)
+  lamps.visible=lights>.01;pool.opacity=lights*.4;halo.opacity=lights*.91
+  mats[glass].emissive.set(0xffb254).multiplyScalar(lights**2*.46)
+  sea(t,night,rain,storm,dusk)
+  headlights.intensity=drive?lights*170:0
   heli.visible=beam.visible=foot.visible=patrol.level>=3
   if(heli.visible){
    heli.position.set(p.x+8*Math.sin(t*.86),12,p.z+8*Math.cos(t*.86))

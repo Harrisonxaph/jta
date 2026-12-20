@@ -52,7 +52,7 @@ const assert=require('node:assert/strict')
  await p.evaluate(()=>checkpoints())
  await p.waitForFunction(()=>document.querySelector('#objective').textContent.includes('+$1300'))
  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('bay-save')).cash),1300)
- for(const [i,name] of [[1,'Container Port'],[2,'Airport'],[0,'Ferry Pier']]){
+ for(const [i,name] of [[1,'Container Port'],[2,'Airport'],[3,'Eastport'],[0,'Ferry Pier']]){
   await p.evaluate(i=>port(i),i)
   await wait('Dock')
   await snap('port'+i)
@@ -82,6 +82,6 @@ const assert=require('node:assert/strict')
  assert.deepEqual(saved.done,[9])
  assert(saved.best["Tidal rush"]>0)
  assert.deepEqual(errors,[])
- console.log('Boat controls, three docks, reset, repeat race and saved rewards passed')
+ console.log('Boat controls, four docks, reset, repeat race and saved rewards passed')
  }finally{await b.close()}
 })()

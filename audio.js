@@ -23,8 +23,8 @@ export function soundtrack($){
    motor=voice('triangle');alarm=voice('sine')
   }
   ctx.resume()
-  mode=(mode+1)%3
-  $('audio').textContent=['Muted','Sound','Radio 88'][mode]
+  mode=(mode+1)%4;beat=next=0
+  $('audio').textContent=['Muted','Sound','Radio 88','East FM'][mode]
   note(660,.13,.12)
  }
  function silence(){if(ctx)master.gain.setTargetAtTime(0,ctx.currentTime,.015)}
@@ -39,6 +39,21 @@ export function soundtrack($){
   motor.gain.gain.setTargetAtTime(drive?.084:0,t,.05)
   alarm.osc.frequency.setTargetAtTime(690+191*Math.sin(t*5),t,.037)
   alarm.gain.gain.setTargetAtTime(wanted?.033:0,t,.09)
+  // East FM plays on foot too. The melody answers the bass every second bar.
+  if(mode===3&&t>next){
+   const bar=(beat>>4)%8,n=beat%16
+   const hz=i=>110*2**(i/12),base=[0,0,-5,-5,-2,-2,-7,-5][bar]
+   next=t+.134
+   if(n%4===0||n===11)note(162,.23,.18,'sine',.26)
+   if(n%4===2)note(6500,.06,.018,'square',.45)
+   if(n===4||n===12)note(360,.13,.05,'triangle',.38)
+   if([0,3,6,8,11,14].includes(n))note(hz(base+(n===6?7:0)),.33,.122,'triangle')
+   if(n===0||n===10)for(const i of [12,bar<2?15:16,19,26])note(hz(base+i),.86,.024,'sine')
+   const lead=[[0,24],[3,27],[5,31],[8,34],[11,31],[14,29]].find(a=>a[0]===n)
+   if(lead&&bar%2===0)note(hz(lead[1]+(bar===6?-5:0)),.35,.049,'triangle',1.004)
+   if(bar%2&&[2,6,12].includes(n))note(hz(base+(n===6?26:31)),.52,.038)
+   beat++
+  }
   if(mode===2&&drive&&t>next){
    next=t+.157
    const root=[110,87.31,130.81,98][(beat>>4)%4]

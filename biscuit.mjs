@@ -4,7 +4,7 @@ import {assignments,pier} from './biscuit.js'
 import {inventory,weapons} from './arsenal.js'
 import {shops} from './downtown.js'
 
-assert.deepEqual(jobs.slice(13),assignments)
+assert.deepEqual(jobs.slice(13,16),assignments)
 assert.deepEqual(assignments[0].points[0],[shops[0].x,shops[0].z])
 for(const i of [13,14,15]){
  const job=contract(i)

@@ -20,7 +20,7 @@ for(const model of [null,'Helicopter','Roadster']){
 assert.equal(first.advance(180,{x:0,z:0},'Speedboat'),'')
 assert.equal(first.left,first.job.limit)
 assert.equal(first.advance(.1,{x:-30,z:28},'Speedboat'),'')
-assert.equal(first.advance(111,{x:-51,z:70},'Speedboat'),'Time up')
+assert.equal(first.advance(first.job.limit+1,{x:-51,z:70},'Speedboat'),'Time up')
 assert.equal(contract(0).advance(.1,{x:0,z:0},'Speedboat'),'Get in a car')
 assert.equal(contract(8).advance(.1,{x:200,z:124},'Speedboat',false,null,0,500),'Hijack a car')
 for(const fps of [15,30,60,120]){
@@ -28,7 +28,7 @@ for(const fps of [15,30,60,120]){
  p.set(-29,-.42,8);craft.rotation.y=Math.PI
  motor.stop()
  let result=''
- for(let i=0;i<fps*130;i++){
+ for(let i=0;i<fps*(run.job.limit+10);i++){
   const [x,z]=run.point
   const diff=Math.atan2(p.x-x,p.z-z)-craft.rotation.y
   const error=Math.atan2(Math.sin(diff),Math.cos(diff))

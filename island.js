@@ -1,5 +1,6 @@
 import {causeway} from './airport.js'
 import {MeshBasicMaterial,MeshPhongMaterial,InstancedMesh,BoxGeometry,Object3D,Color} from 'three'
+import {districts,eastDistrict} from './districts.js'
 import {harbor} from './harbor.js'
 
 export const bridges=[-100,0,100]
@@ -8,7 +9,7 @@ export function outside(x,z,r){
  if(z<-106+r&&x<106)return Math.abs(x-causeway(z))>6.26-r
  if(z<-156+r&&x>106)return Math.abs(x-350)>5.8-r
  if(x<=106-r)return x<(Math.abs(z)+r<3.38?-45:-8)+r||Math.abs(z)>106-r
- if(x>=144+r)return x>556-r||Math.abs(z)>156-r
+ if(x>=144+r)return x>856-r||Math.abs(z)>156-r
  return !bridges.some(center=>Math.abs(center-z)<5.9-r)
 }
 export function district(x,z){
@@ -17,6 +18,7 @@ export function district(x,z){
  if(z<-156&&x>=106)return 'Airport Express'
  if(x<106)return ''
  if(x<144)return z<-50?'North Span':z>50?'Freight Bridge':'Sunset Bridge'
+ if(x>=556)return eastDistrict(x,z)
  if(x>=356)return x>540?'Skyline Quay':z< -54?'North Heights':z>54?'Sunset Gardens':'Downtown'
  if(z<-100)return 'Coconut Heights'
  if(z>100)return 'Container Port'
@@ -148,6 +150,7 @@ export function island({S,G,box,ball,cyl,rod,group,sign,batch,blocks,palm,white,
  box(G,dark,200,6,118,12.4,1.66,.25)
  for(const i of [-1,1])sign(G,'BAY EXPORTS',200,6,118+i*.135,10,1.49,'#ffde48','#192638',i<0?P:0)
  batch(G)
+ const east=districts({S,G,box,cyl,rod,group,sign,batch,blocks,palm,white,stone,dark,gold,glass,red})
  const steamer=harbor({S,group,box,cyl,sign,batch,white,dark,gold,glass})
  const wheel=group(S,175,17,-25)
  const count=16
@@ -167,7 +170,7 @@ export function island({S,G,box,ball,cyl,rod,group,sign,batch,blocks,palm,white,
  for(let i=0;i<count;i++)seats.setColorAt(i,new Color(colors[i%6]))
  for(const row of [seats,windows])row.castShadow=row.receiveShadow=true
  return t=>{
-  steamer(t)
+  steamer(t);east(t)
   wheel.rotation.x=t*.18
   for(let i=0;i<count;i++){
    const angle=i*P/8-wheel.rotation.x

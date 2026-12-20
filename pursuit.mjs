@@ -125,3 +125,93 @@ for(let i=0;i<55;i++){
 }
 alley.stop()
 console.log('No deployment on a street too narrow to pass')
+
+// Exercise real people and squad interaction in a compact neighbourhood.
+import {pedestrians} from './people.js'
+import {response,stations} from './response.js'
+import {wrecks} from './wrecks.js'
+const scene=new Group(),ride=new Group(),hero=new Vector3(0,0,0)
+ride.position.set(40,0,40)
+const group=(parent,x=0,y=0,z=0)=>{
+ const child=new Group()
+ child.position.set(x,y,z);parent.add(child);return child
+}
+const opts={S:scene,car:ride,box:group,cyl:group,group,sign(){},batch(){},P:Math.PI,
+ colors:[0,1,2,3,4,5],blocked:(x,z,r)=>Math.abs(x)+r>105||Math.abs(z)+r>105,$:()=>hud}
+const people=pedestrians(opts)
+const pd=police({...opts,people})
+let rep=0,bullets=0
+const rescue=response({...opts,people,vehicles:{hit:()=>false},music:{note(){}},jobs:{toast(){}},
+ rep:()=>rep,arms:{refill(){bullets+=12;return 12}}})
+const deployed=role=>people.crowd.filter(w=>w.role===role&&!w.retired)
+function beat(){
+ people(.05,hero,false,0,pd.wanted)
+ rescue.tick(.05,hero,false,0,0)
+ return pd.update(.05,hero,false,0)
+}
+pd.report()
+for(let i=0;i<150&&!deployed('officer').length;i++)assert(!beat())
+const [cop]=deployed('officer')
+assert(cop)
+const parked=scene.children.find(o=>o.name==='cruiser'&&o.visible)
+const parkingSpot=parked.position.clone(),startGap=cop.root.position.distanceTo(hero)
+assert(startGap>6&&startGap<13)
+for(let i=0;i<20;i++)assert(!beat())
+assert(cop.root.position.distanceTo(hero)<startGap-2)
+assert(parked.position.equals(parkingSpot))
+let arrested=false
+for(let i=0;i<160&&!arrested;i++)arrested=beat()
+assert(arrested&&cop.retired&&!cop.root.visible)
+for(let i=0;i<3;i++)pd.report()
+for(let i=0;i<120&&!deployed('tactical').length;i++)assert(!beat())
+const [swat]=deployed('tactical')
+assert(swat&&deployed('K9').length)
+people.knock(swat,0,2)
+assert(!swat.shield&&!swat.down)
+people.knock(swat,0,2)
+assert(swat.down)
+pd.stop()
+assert(!deployed('K9').length&&!deployed('tactical').length)
+console.log('Cruiser exits, on-foot arrest, K9 deployment, tactical armor and stand-down passed')
+
+for(const [name,[x,z]] of Object.entries(stations))assert(!opts.blocked(x,z,.4),name)
+const collect=name=>{
+ hero.copy(scene.getObjectByName(name+' pickup').position);hero.y=0;beat()
+}
+collect('Armor');assert.equal(rescue.armor,50)
+assert(rescue.hurt(75));assert.equal(rescue.health,75);assert.equal(rescue.armor,0)
+assert(!rescue.hurt(75))
+collect('Health');assert.equal(rescue.health,100)
+collect('Ammo');beat();assert.equal(bullets,12)
+hero.set(0,0,0)
+for(let i=0;i<460;i++)beat()
+assert(!deployed('hunter').length)
+rep=4
+for(let i=0;i<550;i++)beat()
+assert.equal(deployed('hunter').length,2)
+assert(rescue.health<100)
+for(let i=0;i<120;i++)beat()
+assert(rescue.dead)
+rescue.reset()
+assert.equal(rescue.health,100);assert(!rescue.dead&&!deployed('hunter').length)
+console.log('Pickups, hit cooldown, armor absorption, reputation threshold, hunters and recovery passed')
+
+const prop=scene.getObjectByName('hydrant'),home=prop.position.clone()
+hero.copy(home)
+rescue.tick(.05,hero,true,16,0);rescue.tick(.2,hero,true,16,.2)
+assert(prop.position.y>home.y)
+rescue.tick(4,hero,true,16,4)
+assert(!prop.visible)
+hero.set(0,0,0);rescue.tick(32,hero,false,0,36)
+assert(prop.position.equals(home))
+const fxScene=new Group(),fx=wrecks({...opts,S:fxScene,note(){}})
+let blasts=0
+fx.onBlast=()=>blasts++
+for(let i=0;i<5;i++)fx.explode(hero,0,i%2===0)
+assert.equal(blasts,5)
+fx.tick(.2)
+assert.equal(fxScene.children.length,3)
+assert(fxScene.children.every(o=>o.visible&&o.children.filter(c=>c.isInstancedMesh).length===3))
+fx.tick(7)
+assert(fxScene.children.every(o=>!o.visible))
+console.log('Street furniture impacts, recovery, pooled explosion debris and cleanup passed')

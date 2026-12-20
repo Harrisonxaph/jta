@@ -17,7 +17,6 @@ export function downtown({G,box,cyl,sign,glass,blocks,white,dark,batch,palm}){
  const asphalt=0x42495a
  box(G,asphalt,456,-.24,0,200,.48,312)
  for(const side of [-1,1])box(G,white,456,.35,side*156,200,.7,.45)
- box(G,white,556,.35,0,.45,.7,312)
  for(let x=350;x<=550;x+=50)for(let z=-150;z<=150;z+=50){
   if(x<550)for(let k=9;k<45;k+=6)box(G,z===0?0xffcb37:white,x+k,.022,z,3,.015,.15)
   if(x>350&&z<150)for(let k=9;k<45;k+=6)box(G,white,x,.022,z+k,.15,.015,3)

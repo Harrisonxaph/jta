@@ -2,6 +2,7 @@ import {Group,Vector3} from 'three'
 import assert from 'node:assert/strict'
 import {streets} from './streets.js'
 import {crews,shops,downtown} from './downtown.js'
+import {districts,passZ} from './districts.js'
 import {outside} from './island.js'
 import {roads} from './police.js'
 import {stands} from './specials.js'
@@ -15,6 +16,7 @@ const object=(parent,x=0,y=0,z=0)=>{
 const empty=()=>new Group(),blocks=[],posts=[]
 const props={S,car,dog,box:empty,sign:empty,batch(){},group:object,cyl:empty,ball:empty,red:0xff0000,colors:[1,2,3,4,5,6],P:Math.PI}
 downtown({...props,G:new Group(),blocks,palm:(x,z)=>posts.push([x,z])})
+districts({...props,G:new Group(),blocks,palm:(x,z)=>posts.push([x,z]),rod:empty})(.3)
 const blocked=(x,z,r)=>outside(x,z,r)||blocks.some(([a,b,w,d])=>Math.abs(x-a)<w+r&&Math.abs(z-b)<d+r)||posts.some(([a,b])=>Math.hypot(a-x,b-z)<r+.22)
 const network=roads(blocked)({x:0,z:14})
 for(const p of [...shops,...crews,...stands.map(([x,z])=>({x,z}))]){
@@ -23,7 +25,21 @@ for(const p of [...shops,...crews,...stands.map(([x,z])=>({x,z}))]){
 }
 for(let x=350;x<=550;x+=50)for(let z=-150;z<=150;z++)assert(!blocked(x,z,1.5))
 for(let z=-150;z<=150;z+=50)for(let x=350;x<=550;x++)assert(!blocked(x,z,1.5))
-console.log('All new streets, shops, vehicle stands and courts are connected')
+for(let x=550;x<=850;x+=50){
+ for(let z=(x===750||x===800)?-50:-150;z<=150;z++)assert(!blocked(x,z,2),'avenue '+x+','+z)
+}
+for(let z=-150;z<=150;z+=50){
+ for(let x=550;x<=850;x++){
+  const road=z===-100&&x>=700?passZ(x):z
+  assert(!blocked(x,road,2),'road '+x+','+road)
+ }
+}
+for(const [x,z] of [[625,-9],[575,-9],[675,-9],[625,-109],[775,-9],[675,91],[800,153.6],[850,-100],[775,-100]]){
+ assert(!blocked(x,z,1.5))
+ assert(network.some(n=>Math.hypot(n.x-x,n.z-z)<3.5),'route to '+x+','+z)
+}
+assert(blocked(775,-125,1)&&blocked(625,-22,1)&&blocked(857,0,.5))
+console.log('Streets, shops, courts, eastern venues, Timber Pass and Eastport are connected')
 let stars=0,money=0,explosions=0
 const patrol={report:()=>stars++,get wanted(){return stars>0}}
 const jobs={toast(){},earn:n=>money+=n}
