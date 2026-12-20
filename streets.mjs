@@ -1,3 +1,5 @@
+import {beyond,regions,sprint} from './beyond.js'
+import {contract,jobs as contracts} from './jobs.js'
 import {Group,Vector3} from 'three'
 import assert from 'node:assert/strict'
 import {streets} from './streets.js'
@@ -17,8 +19,23 @@ const empty=()=>new Group(),blocks=[],posts=[]
 const props={S,car,dog,box:empty,sign:empty,batch(){},group:object,cyl:empty,ball:empty,red:0xff0000,colors:[1,2,3,4,5,6],P:Math.PI}
 downtown({...props,G:new Group(),blocks,palm:(x,z)=>posts.push([x,z])})
 districts({...props,G:new Group(),blocks,palm:(x,z)=>posts.push([x,z]),rod:empty})(.3)
+let batches=0
+const stream=beyond({...props,blocks,G:new Group(),rod:empty,batch(){batches++},palm:(x,z)=>posts.push([x,z])})
+stream(0)
+assert.equal(batches,1)
+for(let i=0;i<10;i++)stream(1150)
+assert.equal(batches,9)
 const blocked=(x,z,r)=>outside(x,z,r)||blocks.some(([a,b,w,d])=>Math.abs(x-a)<w+r&&Math.abs(z-b)<d+r)||posts.some(([a,b])=>Math.hypot(a-x,b-z)<r+.22)
 const network=roads(blocked)({x:0,z:14})
+for(const [,x,z] of regions)assert(network.some(n=>n.x===x&&n.z===z))
+for(let x=850;x<=1350;x++)assert(!blocked(x,0,2))
+for(let x=950;x<=1350;x+=50)for(let z=-150;z<=150;z++)assert(!blocked(x,z,2))
+for(let z=-150;z<=150;z+=50)for(let x=950;x<=1350;x++)assert(!blocked(x,z,2))
+const trial=contract(contracts.indexOf(sprint))
+trial.advance(100,{x:850,z:0},'Comet')
+assert.equal(trial.left,sprint.limit)
+trial.advance(.1,{x:1250,z:0},'Comet')
+assert.equal(trial.advance(sprint.limit+1,{x:1300,z:0},'Comet'),'Time up')
 for(const p of [...shops,...crews,...stands.map(([x,z])=>({x,z}))]){
  assert(!blocked(p.x,p.z,.38))
  assert(network.some(n=>Math.hypot(n.x-p.x,n.z-p.z)<4))
@@ -38,7 +55,7 @@ for(const [x,z] of [[625,-9],[575,-9],[675,-9],[625,-109],[775,-9],[675,91],[800
  assert(!blocked(x,z,1.5))
  assert(network.some(n=>Math.hypot(n.x-x,n.z-z)<3.5),'route to '+x+','+z)
 }
-assert(blocked(775,-125,1)&&blocked(625,-22,1)&&blocked(857,0,.5))
+assert(blocked(775,-125,1)&&blocked(625,-22,1)&&blocked(857,10,.5)&&!blocked(857,0,1.6))
 console.log('Streets, shops, courts, eastern venues, Timber Pass and Eastport are connected')
 let stars=0,money=0,explosions=0
 const patrol={report:()=>stars++,get wanted(){return stars>0}}

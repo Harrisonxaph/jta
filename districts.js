@@ -44,7 +44,7 @@ export function districts({S,G,box,cyl,rod,group,sign,batch,blocks,palm,white,st
  }
  box(G,asphalt,706,-.29,0,300,.58,312)
  box(G,stone,706,.26,-156,300,.65,.35)
- box(G,stone,856,.26,0,.35,.65,312)
+ for(const side of [-1,1])box(G,stone,856,.26,81*side,.35,.65,150)
  // Open seawall at the water taxi slip on Pier 8.
  box(G,stone,676.5,.26,156,241,.65,.35)
  box(G,stone,829.5,.26,156,53,.65,.35)

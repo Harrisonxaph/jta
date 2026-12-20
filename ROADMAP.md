@@ -17,13 +17,19 @@
 - [x] Nightclub and dealership income, home furnishings
 - [x] Two casino plans with animated briefings, endings and saved decisions
 
+## 2.3 · Beyond the Bay
+
+- [x] Paradise Island, Barkshire Mountains, Metro City, Dusty Plains, Smuggler’s Cove and Motorsport Park
+- [x] Eastport Bridge, helicopter range, Paradise Island dock and expanded Tidal Rush
+- [x] Load scenery on approach, expand map and GPS coverage, check street clearance and race gates
+- [x] Redline GP time trial, regional traffic, pedestrians and parked cars
+
 ## Upcoming releases
 
 These are design targets. No release dates or unattended builds are scheduled.
 
 | Release | Playable goal | Backlog and acceptance check |
 | --- | --- | --- |
-| 2.3 · Beyond the Bay | Travel to a new region by road, boat or air | Paradise Island, Barkshire Mountains, Metro City, Dusty Plains, Smuggler’s Cove and Motorsport Park. Stream distant regions and check routes, collision, race gates and map coverage. |
 | 2.4 · Vehicle overhaul | Shop for, modify and race 30+ vehicles | Dealerships, auctions, planes, jet skis, monster trucks, dirt bikes, quads, suspension, tyre smoke, burnouts, doors, detachable parts and dashboard views. Compare handling across frame rates. |
 | 2.5 · Combat and response | Play both sides of a pursuit | Cover, improved sights, ragdolls, searchlights, breakable glass and fences, surrender, prison breaks, police shifts, ambulance calls and firefighting. Test failure and recovery in every role. |
 | 3.0 · Graphics | Photograph the bay from any district | Start profiling during 2.2. Test fur, gait, lighting, reflections, ambient occlusion, clouds, fog, interiors and cinematic introductions with adaptive quality and photo mode. Keep the low-power path usable. |

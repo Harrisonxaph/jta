@@ -6,6 +6,7 @@ import {streetLife} from './life.js'
 import {empire} from './empire.js'
 import {mobile} from './mobile.js'
 import {dogStyle} from './atmosphere.js'
+import {beyond,regionalMap} from './beyond.js'
 import {districtMap} from './districts.js'
 import {response,stations} from './response.js'
 import {interiors} from './interiors.js'
@@ -208,7 +209,7 @@ let a=i*2.4,r=sin(a)<0?407+rand()*50:266+rand()*50
 // Leave a navigable channel between the offshore cliffs and the two islands.
 let x=153+r*cos(a),z=r*sin(a)
 if(x< -80)x=min(-133,x)
-else if(x>350)x=max(980,x)
+else if(x>350)x=max(1480,x)
 else if(z>155)z=max(253,z)
 else if(z< -300)z=min(-401,z)
 cyl(G,0x538793,x,0,z,42,15+rand()*48,4,8)
@@ -255,6 +256,7 @@ batch(b,true);b.rotation.z=.38}
 const fly=airport({G,S,box,cyl,ball,rod,group,batch,blocks,sign,white,red,dark,glass,gold,stone,palm,P})
 const spin=island({S,G,box,ball,cyl,rod,group,sign,batch,blocks,palm,white,stone,dark,gold,glass,red,P,colors,rand})
 downtown({G,box,cyl,sign,glass,blocks,white,dark,batch,palm})
+const streamEast=beyond({G,box,cyl,rod,palm,sign,batch,blocks,white,dark,gold})
 const updatePeople=pedestrians({batch,S,group,box,cyl,white,dark,colors,P,car})
 let keys={},drive=false,v=0,slide=0,turn=0,cam=.52,orbit=.52,drag=false,help=false,time=0,steps=0,score=0,zoom=0
 let $=id=>document.getElementById(id)
@@ -419,6 +421,7 @@ function drawScene(){
  S.fog.density=(.009-.0028*min(1,max(0,(C.position.y-12)/46)))*lighting.fog
  // Exponential fog hides objects beyond 240 m at road level. Cull by the closest
  // point on the block so long bridges and roads never vanish early.
+ streamEast(C.position.x)
  for(const mesh of chunks)mesh.visible=mesh.geometry.boundingBox.distanceToPoint(C.position)<2.16/S.fog.density
  R.render(S,C)
 }
@@ -623,8 +626,8 @@ lighting(time,p,drive);drawScene();if($('loading')){$('loading').remove();$('ope
 requestAnimationFrame(frame)
 
 function land(m){
-m.fillStyle='#34bed4';m.fillRect(-300,-600,1500,1100);m.fillStyle="#fff5df";m.fillRect(-8,-306,364,100);m.fillRect(344,-206,12,50);for(let z=-206;z<-106;z++)m.fillRect(causeway(z)-6,z,12,1.7);m.fillStyle="#aec7cb";m.fillRect(0,-299,350,26);m.fillStyle='#f6d990';m.fillRect(-24,-114,136,228);m.fillStyle='#fff5df';m.fillRect(-6,-106,112,212);m.fillRect(144,-156,412,312);for(const z of [-100,0,100])m.fillRect(106,z-6,38,12)
-districtMap(m);m.fillStyle='#f07723'
+m.fillStyle='#34bed4';m.fillRect(-300,-600,1900,1100);m.fillStyle="#fff5df";m.fillRect(-8,-306,364,100);m.fillRect(344,-206,12,50);for(let z=-206;z<-106;z++)m.fillRect(causeway(z)-6,z,12,1.7);m.fillStyle="#aec7cb";m.fillRect(0,-299,350,26);m.fillStyle='#f6d990';m.fillRect(-24,-114,136,228);m.fillStyle='#fff5df';m.fillRect(-6,-106,112,212);m.fillRect(144,-156,412,312);for(const z of [-100,0,100])m.fillRect(106,z-6,38,12)
+districtMap(m);regionalMap(m);m.fillStyle='#f07723'
 for(const [x,z,side] of jumps)m.fillRect(x-(side?5:2),z-(side?2:5),side?10:4,side?4:10)
 m.fillStyle='#859fa6';m.fillRect(-45,-3,40,6);for(let [x,z,w,d] of blocks){m.fillStyle=w===6.5?"#6fb970":"#859fa6";m.fillRect(x-w,z-d,w*2,d*2)}
 rail.draw(m);city.draw(m);air.draw(m);boat.draw(m);sceneEvents.draw(m);rooms.draw(m);rescue.draw(m);arms.draw(m);if(m!==ctx)don.draw(m)

@@ -1,3 +1,4 @@
+import {region} from './beyond.js'
 import {causeway} from './airport.js'
 import {MeshBasicMaterial,MeshPhongMaterial,InstancedMesh,BoxGeometry,Object3D,Color} from 'three'
 import {districts,eastDistrict} from './districts.js'
@@ -5,6 +6,7 @@ import {harbor} from './harbor.js'
 
 export const bridges=[-100,0,100]
 export function outside(x,z,r){
+ if(x>856-r)return x<944+r?Math.abs(z)>5.7-r:x>1356-r||Math.abs(z)>156-r
  if(z<=-206-r)return x< -8+r||x>356-r||z< -306+r
  if(z<-106+r&&x<106)return Math.abs(x-causeway(z))>6.26-r
  if(z<-156+r&&x>106)return Math.abs(x-350)>5.8-r
@@ -13,6 +15,7 @@ export function outside(x,z,r){
  return !bridges.some(center=>Math.abs(center-z)<5.9-r)
 }
 export function district(x,z){
+ if(x>856)return x<944?'Eastport Bridge':region(x,z)[0]
  if(z<=-206)return z<-271?'Runway 09':x<142?'Hangar Row':'Barkside International'
  if(z<-106&&x<106)return 'Gull Causeway'
  if(z<-156&&x>=106)return 'Airport Express'

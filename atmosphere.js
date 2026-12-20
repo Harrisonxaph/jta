@@ -241,7 +241,7 @@ function reflections(S){
    if(x<hi)for(let z=north;z<=south;z+=50)strip(x+25,z,40.2,9.8)
   }
  }
- grid(0,100,-100,100);grid(150,700,-150,150);grid(750,850,-50,150)
+ grid(0,100,-100,100);grid(150,700,-150,150);grid(750,850,-50,150);grid(950,1350,-150,150);strip(900,0,90,9.8)
  for(let z=-50;z<=150;z+=50)strip(725,z,40.2,9.8)
  for(const z of [-100,0,100])strip(125,z,40.2,9.8)
  strip(350,-180,9.8,50);strip(172,-286,347,24)

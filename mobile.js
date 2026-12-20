@@ -3,6 +3,7 @@ import {story} from './syndicate.js'
 import {venues} from './interiors.js'
 import {weapons} from './arsenal.js'
 import {weatherOptions,outfits,accessories} from './atmosphere.js'
+import {regions,sprint} from './beyond.js'
 import {streetRace} from './motor.js'
 export function mobile({pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
  let data={}
@@ -64,6 +65,8 @@ export function mobile({pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,li
    label('Barkside Live · '+vehicles.period+' · '+vehicles.trafficCount+' vehicles in traffic')
    if(city.location)item('!',city.type,'Last reported position',()=>route(city.location),'GPS')
    else label('No active street incidents. Look for an orange ! while exploring in free roam.')
+   label('Beyond the Bay · Eastport Bridge')
+   for(const [name,x,z] of regions)item('➤',name,'Set destination',()=>route([x,z]),'GPS')
    label('Bay Metro · Choose a station for directions. Use the illuminated entrance in free roam, without stars. Press E or tap Board, then request your stop.')
    for(const stop of railStops)item('M',stop.name,'Pier Street line',()=>route([stop.x,stop.z-.75]),'GPS')
   }else if(tab==='Contacts'){
@@ -92,6 +95,7 @@ export function mobile({pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,li
     }
    }
   }else if(tab==='Garage'){
+   item('⚑',sprint.name,sprint.brief,()=>start(sprint),'$'+sprint.reward)
    item('⚑',streetRace.name,streetRace.brief,()=>start(streetRace),'$'+streetRace.reward)
    item('⚙','Open garage','Paint, repair, engine turbo and collection',()=>{close();jobs.toggle();document.querySelector('[data-tab="garage"]').click()})
    label(vehicles.model.name+' · '+(vehicles.bike?'Mods unavailable on bikes':'Tap to unlock or cycle'))

@@ -7,7 +7,8 @@ const graphs=new WeakMap()
 function streetGraph(blocked){
  if(graphs.has(blocked))return graphs.get(blocked)
  const index=new Map(),vertices=[]
- for(let x=-44;x<=854;x+=2)for(let z=-304;z<=154;z+=2){
+ for(let x=-44;x<=1354;x+=2)for(let z=-304;z<=154;z+=2){
+  if(x>944&&Math.abs(x-Math.round(x/50)*50)>4&&Math.abs(z-Math.round(z/50)*50)>4)continue
   if(blocked(x,z,1.56))continue
   index.set(x*512+z,vertices.length)
   vertices.push({x,z,links:[]})

@@ -242,6 +242,10 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
  for(const [i,route] of [[352,-98,196,196],[398,-148,100,296],[402,-48,146,96]].entries()){
   for(let j=0;j<4;j++)move(addCar(0,0,0,j===0?CRUISER:1+(j+i)%4,route,32+j*141))
  }
+ for(const route of [[952,-148,96,146],[1102,-148,96,146],[952,52,246,46],[1152,-98,196,46]]){
+  for(let i=0;i<3;i++)move(addCar(0,0,0,i+1,route,24+i*127))
+ }
+ for(const spot of [[1003.7,140,0,2],[1146.3,117,0,4],[1196.3,-82,0,1],[1296.3,-119,0,3],[996.3,-76,0,4],[1246.3,121,0,2]])addCar(...spot)
  // Extra commuter routes are parked outside the simulation off-peak.
  for(const [i,r] of [[-2,-52,104,104],[152,-48,146,96],[352,-98,196,196],[552,-48,146,146],[602,2,196,96]].entries()){
   for(const [j,k] of [11,12,13,1,1].entries()){

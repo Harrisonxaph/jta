@@ -8,6 +8,12 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 2.3 · Beyond the Bay
+
+Drive east along Pier Street through Eastport and cross the red bridge. Open **Phone → City** for directions to Barkshire Mountains, Metro City, Dusty Plains, Paradise Island, Smuggler’s Cove or Motorsport Park. You can also dock at Paradise Island by speedboat or land the helicopter on an open road.
+
+Choose **Phone → Garage → Redline GP** for a $2,200 time trial. Cross the chequered line heading east to start the 48-second timer. Follow the gates around the grandstands and return to the start. The race is also available in Jobs.
+
 ### 2.2 · Criminal Empire
 
 Open **Phone → Empire** and recruit Bruno for free. He tackles nearby rivals. Scroll to Lucky Star and pick a plan. You can play both endings on one save.
@@ -121,7 +127,7 @@ Three bridges connect the old town to a second island. Try Sunset Bridge at the 
 
 Walk up to traffic or a parked car and tap the prompt or press E. Hijacking an occupied car brings the police. Your old car stays where you left it. The Roadster, Comet, Ranger, Viper and Cab have different acceleration, steering and grip. Green dots mark parked cars.
 
-Twenty-five repeatable jobs pay cash. Timed jobs show your personal best on the Jobs tab. The bank getaway requires losing the police, and Hot Wheels requires a Comet. Bones pay $50 each. Cash, completed jobs, best times, turbo and your car collection are saved in this browser when local storage is available.
+Twenty-six repeatable jobs pay cash. Timed jobs show your personal best on the Jobs tab. The bank getaway requires losing the police, and Hot Wheels requires a Comet. Bones pay $50 each. Cash, completed jobs, best times, turbo and your car collection are saved in this browser when local storage is available.
 
 ### Getaways
 
@@ -143,9 +149,9 @@ When stopped with an undamaged car and no wanted stars, tap Use to switch to the
 
 ![Salty approaching a race arch off Ocean Drive](Salty.jpg)
 
-Walk onto Ferry Pier and turn left at the speedboat sign before the helicopter. Tap Board speedboat or press E. Use Gas, Rev and Brake with the left stick, or steer with WASD and brake with Space. Come to a stop by an anchor and tap Dock or press E to go ashore. The green anchor shows where you left Salty. There are also landings at Container Port, the airport and Eastport.
+Walk onto Ferry Pier and turn left at the speedboat sign before the helicopter. Tap Board speedboat or press E. Use Gas, Rev and Brake with the left stick, or steer with WASD and brake with Space. Come to a stop by an anchor and tap Dock or press E to go ashore. The green anchor shows where you left Salty. There are also landings at Container Port, the airport, Eastport and Paradise Island.
 
-Choose Tidal Rush in Jobs and steer through the first gold arch to start the 145-second clock. The pale blue arch previews the next turn. Complete all 31 gates to earn $1,300. To see the Bay Belle paddle steamer, look north from Sunset Bridge.
+Choose Tidal Rush in Jobs and steer through the first gold arch to start the 205-second clock. The pale blue arch previews the next turn. Complete all 38 gates to earn $1,300. To see the Bay Belle paddle steamer, look north from Sunset Bridge.
 
 ### After dark
 
@@ -182,6 +188,7 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | `bay-test.cjs` | Flight, car theft, export trade and island views |
 | `boat-test.cjs` | Boarding, braking, docking, race restarts and saved rewards |
 | `dashboard-test.cjs` | Jobs, resprays, map, zoom and waypoint selection |
+| `beyond-test.cjs` | Touch GPS, streamed districts and the Redline GP start |
 | `empire-test.cjs` | Touch controls, both heist endings, driver assist, purchases, income and reload |
 | `collection-test.cjs` | Older saves, police lockout, keeping a painted car and switching models |
 | `scores-test.cjs` | Pier Pressure pickup, police alarm, handoff and payout |

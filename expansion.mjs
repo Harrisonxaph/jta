@@ -81,7 +81,7 @@ for(const [i,job] of jobs.entries()){
  }
  assert.equal(result,'Paid')
  if(i===2)assert.equal(alarm,3)
- if(job.limit&&!job.race)assert.equal(contract(i).advance(job.limit+1,new Vector3(),job.air?'Helicopter':'Cab',false,noop),'Time up')
+ if(job.limit&&!job.race&&!job.trial)assert.equal(contract(i).advance(job.limit+1,new Vector3(),job.air?'Helicopter':'Cab',false,noop),'Time up')
 }
 console.log('Parked swaps, hijacking, reset, bridges, jobs and time limits passed')
 

@@ -93,6 +93,7 @@ export function pedestrians({batch,S,group,box,cyl,white,dark,colors,P,car}){
   if(x>700&&z< -50)continue
   walker(x,z+5.34,true,16,x+z)
  }
+ for(let x=975;x<1350;x+=50)for(const z of [-100,0,100])walker(x,z+5.34,true,15,x+z)
  for(const x of [38,87,189,233,260,315])walker(x,-223,true,18,x*.36)
  // Foot patrols and crew lookouts remain available after turf is claimed.
  for(const [x,z] of [[5.6,-19],[-5.75,42],[55.5,73],[155.6,27],[305.5,18],[405.5,72],[505.5,-71],[605.5,33],[755.5,84],[185,-222]]){
