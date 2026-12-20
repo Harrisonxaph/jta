@@ -51,3 +51,26 @@ assert(motor.speed<0&&p.x<-30)
 for(let i=0;i<90;i++)motor.update(1/60,0,0,true)
 assert.equal(motor.speed,0)
 console.log('Marine boundaries, modes, race timer, reversing and brakes passed')
+
+const jet=new Group(),jetMotor=helm(jet,sails,true)
+jet.position.set(-72,0,10)
+jet.rotation.y=Math.PI
+for(let i=0;i<180;i++)jetMotor.update(1/60,1,0,false)
+assert(jetMotor.speed>34)
+const {airfield}=await import('./runway.js')
+const S=new Group(),dog=new Group(),car=new Group()
+function group(parent,x=0,y=0,z=0){
+ const o=new Group();o.position.set(x,y,z);parent.add(o);return o
+}
+const air=airfield({S,dog,car,vehicles:{hit:()=>false},group,box:group,cyl:group,ball:group,rod:group,sign(){},jobs:{toast(){}},blocked:outside})
+for(const fps of [15,30,60,120]){
+ dog.position.set(32,0,-286)
+ assert(air.ready()&&air.plane)
+ air.board()
+ for(let i=0;i<fps*10;i++)air.update(1/fps,0,i>fps*8?-.4:0,0,i/fps)
+ assert(air.active&&air.craft.position.y===76&&air.craft.rotation.z<0)
+ air.land()
+ for(let i=0;i<fps*32&&air.active;i++)air.update(1/fps,0,0,0,i/fps)
+ assert(!air.active&&dog.parent===S&&!outside(dog.position.x,dog.position.z,.4))
+}
+console.log('Jet ski acceleration, runway launch, banking, descent and disembarkation passed')

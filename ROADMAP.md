@@ -24,13 +24,19 @@
 - [x] Load scenery on approach, expand map and GPS coverage, check street clearance and race gates
 - [x] Redline GP time trial, regional traffic, pedestrians and parked cars
 
+## 2.4 · Motor Madness
+
+- [x] 30 road models, dealership previews and timed auctions
+- [x] Skylark runway plane, Ripple jet ski, monster truck, trail bikes and quads
+- [x] Suspension tuning, tyre smoke, burnouts, animated door panels, detachable rear trim and digital gauges
+- [x] Frame-rate comparisons, auction expiry, touch layouts and saved upgrades
+
 ## Upcoming releases
 
 These are design targets. No release dates or unattended builds are scheduled.
 
 | Release | Playable goal | Backlog and acceptance check |
 | --- | --- | --- |
-| 2.4 · Vehicle overhaul | Shop for, modify and race 30+ vehicles | Dealerships, auctions, planes, jet skis, monster trucks, dirt bikes, quads, suspension, tyre smoke, burnouts, doors, detachable parts and dashboard views. Compare handling across frame rates. |
 | 2.5 · Combat and response | Play both sides of a pursuit | Cover, improved sights, ragdolls, searchlights, breakable glass and fences, surrender, prison breaks, police shifts, ambulance calls and firefighting. Test failure and recovery in every role. |
 | 3.0 · Graphics | Photograph the bay from any district | Start profiling during 2.2. Test fur, gait, lighting, reflections, ambient occlusion, clouds, fog, interiors and cinematic introductions with adaptive quality and photo mode. Keep the low-power path usable. |
 | Multiplayer prototype | Join a private session with a friend | Separate authoritative server, invite links, co-op jobs, racing, shared businesses, crews and character sync. Prototype reconnects and conflict handling before touching local saves. |

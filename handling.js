@@ -2,9 +2,10 @@ const {abs,sign,min,max,exp,ceil,sin,cos}=Math
 
 // Integrate the tyres and steering at most 1/120 s at a time. Return the
 // mean velocity over the frame for the world's separate collision checks.
-export function handle(dt,model,power,throttle,steer,handbrake,v,turn,slide,heading){
+export function handle(dt,model,power,throttle,steer,handbrake,v,turn,slide,heading,suspension=0){
  const count=max(1,ceil(dt*120-1e-8)),step=dt/count
  let dx=0,dz=0,yaw=0
+ const grip=model.grip*(suspension===1?1.15:suspension===2?.88:1)
  const brake=throttle*v<0
  const limit=(model.maxSpeed||31)+(power>1.45?10:0)
  // Give the thumb fine control near neutral, with full lock at the rim.
@@ -21,7 +22,7 @@ export function handle(dt,model,power,throttle,steer,handbrake,v,turn,slide,head
   turn+=(target-turn)*(1-exp(-rate*step))
   yaw=model.steer*turn*sign(v)*min(abs(v)*.46,2.36)/(1+abs(v)*.035)*(handbrake?1.52:1)
   heading+=yaw*step
-  slide=(slide+v*yaw*step)*exp(-step*(handbrake?2:model.grip))
+  slide=(slide+v*yaw*step)*exp(-step*(handbrake?2:grip))
   dx+=-sin(heading)*v+cos(heading)*slide
   dz+=-cos(heading)*v-sin(heading)*slide
  }

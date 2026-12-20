@@ -45,7 +45,7 @@ export function openWater(x,z,sails=[]){
 }
 
 // Short integration steps keep steering and shore contact consistent on slower phones.
-export function helm(craft,sails){
+export function helm(craft,sails,jet=false){
  const p=craft.position
  let speed=0,rudder=0,slip=0
  function stop(){speed=rudder=slip=0;craft.rotation.x=craft.rotation.z=0}
@@ -53,12 +53,12 @@ export function helm(craft,sails){
   const n=Math.ceil(dt*60)
   for(let i=0;i<n;i++){
    const h=dt/n
-   const power=throttle*speed<0?27:throttle>0?16:9
+   const power=throttle*speed<0?27:throttle>0?(jet?22:16):9
    speed=brake?speed*exp(-h*4.6):(speed+throttle*h*power)*exp(-h*((throttle?.13:.81)+abs(speed)*.01))
-   speed=max(-9,min(34,speed))
+   speed=max(-9,min(jet?38:34,speed))
    if(abs(speed)<.12&&(!throttle||brake))speed=0
    rudder+=(steer-rudder)*(1-exp(-h*9))
-   const yaw=rudder*(speed<-.4?-1:1)*(1.36+min(abs(speed)*.13,.97))/(1+abs(speed)*.026)
+   const yaw=rudder*(jet?1.32:1)*(speed<-.4?-1:1)*(1.36+min(abs(speed)*.13,.97))/(1+abs(speed)*.026)
    craft.rotation.y+=yaw*h
    slip=(slip+speed*yaw*h)*exp(-h*5.5)
    const a=craft.rotation.y
@@ -176,7 +176,19 @@ function wake(S){
 
 export function marina(options){
  const {S,dog,car,vehicles,box,group,cyl,batch,sign,white,dark,gold,sails,jobs,blocked}=options
- const craft=speedboat(options),motor=helm(craft,sails),trail=wake(S)
+ const salty=speedboat(options),ski=group(S),trail=wake(S)
+ box(ski,0x103152,0,.19,0,1.08,.44,2.77,.2)
+ box(ski,0x1de4ba,0,.44,-.15,1.14,.28,2.69,.13)
+ box(ski,dark,0,.62,.34,.57,.23,1.54,.1)
+ box(ski,white,0,.71,-.68,.78,.62,.82,.16).rotation.x=.32
+ box(ski,dark,0,1.01,-.54,1,.08,.08)
+ batch(ski,true);ski.visible=false
+ let craft=salty,motor=helm(craft,sails)
+ function swap(){
+  if(aboard)return
+  craft.visible=false;craft=craft===salty?ski:salty;craft.visible=true
+  motor=helm(craft,sails,craft===ski);park(port)
+ }
  let aboard=false,port=docks[0]
  const bases=group(S)
  for(const [i,dock] of docks.entries()){
@@ -204,8 +216,8 @@ export function marina(options){
  function ready(){return !aboard&&hypot(dog.position.x-port.walk[0],dog.position.z-port.walk[1])<4.2}
  function board(){
   aboard=true;craft.add(dog)
-  dog.position.set(-.49,1.01,.36);dog.rotation.y=0
-  jobs.toast('Salty · Brake near an anchor to dock')
+  dog.position.set(craft===ski?0:-.49,craft===ski?.74:1.01,.36);dog.rotation.y=0
+  jobs.toast('Brake near an anchor to dock')
  }
  function nearby(){return docks.find(({berth:[x,z]})=>hypot(x-craft.position.x,z-craft.position.z)<11)}
  function dock(){
@@ -241,6 +253,6 @@ export function marina(options){
   }
   m.restore()
  }
- return {craft,board,dock,ready,reset,update,draw,get active(){return aboard},get speed(){return motor.speed},
+ return {swap,get jet(){return craft===ski},get craft(){return craft},board,dock,ready,reset,update,draw,get active(){return aboard},get speed(){return motor.speed},
   get port(){return port},get label(){return nearby()?(abs(motor.speed)>5?'Brake to dock':'Dock') : ''}}
 }

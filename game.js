@@ -17,9 +17,10 @@ import {wrecks} from './wrecks.js'
 import {downtown} from './downtown.js'
 import {handle} from './handling.js'
 import {ocean} from './ocean.js'
+import {driveFX} from './drivefx.js'
 import {dashboard} from './dashboard.js'
 import {marina} from './boat.js'
-import {flight} from './flight.js'
+import {airfield} from './runway.js'
 import {airport,causeway} from './airport.js'
 import {jumps,stunts} from './stunts.js'
 import {soundtrack} from './audio.js'
@@ -281,8 +282,9 @@ updatePeople.onDrop=arms.drop
 const attacks=combat({arms,shootVehicle:vehicles.shoot,note:music.note,report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked:(x,z,r)=>blocked(x,z,r)||vehicles.hit(x,z,r),group,box,ball,$})
 const jobs=activities({arms,dog,canSwap:()=>!air.active&&!boat.active&&(!drive||abs(v)<1&&!tricks.flying),aircraft:()=>air,boat:()=>boat,note:music.note,S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land})
 const smoke=Array.from({length:6},()=>ball(car,new T.MeshBasicMaterial({color:0x555565,transparent:true,opacity:.35,depthWrite:false}),0,0,0,.1))
+const fx=driveFX({S,car,vehicles,group,box,ball,dark,$})
 const tricks=stunts({S,G,box,group,batch,car,jobs,music,$})
-const air=flight({S,dog,car,vehicles,group,box,cyl,ball,rod,sign,blocked,jobs,white,dark,gold})
+const air=airfield({S,dog,car,vehicles,group,box,cyl,ball,rod,sign,blocked,jobs,white,dark,gold})
 const boat=marina({S,dog,car,vehicles,group,box,cyl,rod,sign,blocked,jobs,white,dark,gold,batch,sails})
 const don=boss({S,group,box,ball,cyl,batch,sign,R,$,jobs,clearInput,patrol})
 const sceneEvents=streets({S,people:updatePeople,patrol,vehicles,blocked,jobs,music,$})
@@ -295,7 +297,7 @@ const lightsAt=signals({S,group,box,batch,white,dark})
 const wildlife=marine({S,group,box,ball,cyl,rod,batch,white,dark,gold})
 const city=streetLife({S,group,box,ball,cyl,batch,white,dark,people:updatePeople,blocked,jobs,vehicles,music})
 const pack=empire({S,group,box,cyl,ball,batch,dog,car,people:updatePeople,blocked,vehicles,jobs,$,clearInput,streets:sceneEvents})
-const phone=mobile({pack,city,$,clearInput,jobs,vehicles,arms,style,lighting,rooms,patrol,quality(level){
+const phone=mobile({boat,renderer:R,pack,city,$,clearInput,jobs,vehicles,arms,style,lighting,rooms,patrol,quality(level){
  resolution=level==='High'?2:level==='Low'?.78:0
  R.shadowMap.enabled=level!=='Low';onresize()
 },recall(v){
@@ -353,11 +355,11 @@ if(!drive&&sceneEvents.rob())return
 if(!drive&&boat.ready()){clearInput();orbit=0;boat.board();return}
 if(!drive&&air.ready()){clearInput();orbit=-1.52;air.board();return}
 if(!drive&&vehicles.nearest()){const target=vehicles.nearest();vehicles.take(target);jobs.toast((target.route?"Hijacked  ·  ":"Driving  ·  ")+vehicles.model.name);turn=v=slide=0}
-if(!drive&&distance()<3.65){releaseStick();drive=true;car.add(dog);vehicles.seat();dog.rotation.y=0;orbit=0}
+if(!drive&&distance()<3.65){fx.open(Math.sign(car.worldToLocal(dog.position.clone()).x)||1);releaseStick();drive=true;car.add(dog);vehicles.seat();dog.rotation.y=0;orbit=0}
 else if(drive&&abs(v)<2){
 for(let i of [1,-1]){
 let p=car.localToWorld(new V(i*2,0,0))
-if(!blocked(p.x,p.z,.37)&&!vehicles.hit(p.x,p.z,.37)){releaseStick();keys.Space=keys.KeyW=keys.KeyS=0;drive=false;S.add(dog);dog.position.set(p.x,0,p.z);dog.rotation.y=car.rotation.y;turn=v=slide=0;break}}}
+if(!blocked(p.x,p.z,.37)&&!vehicles.hit(p.x,p.z,.37)){fx.open(i);releaseStick();keys.Space=keys.KeyW=keys.KeyS=0;drive=false;S.add(dog);dog.position.set(p.x,0,p.z);dog.rotation.y=car.rotation.y;turn=v=slide=0;break}}}
 }}
 onkeyup=e=>keys[e.code]=0
 let stickX=0,stickY=0,stickId=null,lookId,lastX,centerX,centerY
@@ -466,10 +468,11 @@ if(rail.active){
 don.update(hero,time,C)
 arms.update(dt,hero,!riding&&!air.active,time)
 debris.tick(dt)
-vehicles.animate(time,drive?v*dt:0)
+vehicles.animate(time,drive?v*dt:0,dt)
 $('siren').hidden=!(drive&&vehicles.cruiser)
 $('siren').classList.toggle('active',vehicles.siren)
 let f=+(keys.KeyW||keys.ArrowUp||0)-(keys.KeyS||keys.ArrowDown||0),s=+(keys.KeyA||keys.ArrowLeft||0)-(keys.KeyD||keys.ArrowRight||0),a=boating?boat.craft:drive?car:dog,p=a.position,h=a.rotation.y,oldH=h,dx=0,dz=0
+let burnout=false
 const boost=vehicles.nitro(dt,drive&&!!(keys.ShiftLeft||keys.ShiftRight)&&f>0&&!keys.Space)
 $('nitro').textContent='N₂O '+Math.round(vehicles.charge)
 s=s||stickX
@@ -486,7 +489,9 @@ if(driftButton.textContent!==brakeLabel)driftButton.textContent=brakeLabel
 boat.update(dt,f,s,keys.Space,time)
 $('pad').classList.toggle('airborne',air.active)
 if(air.active){
+ $('cluster').hidden=true
  air.update(dt,f,s,cam,time)
+ if(air.plane)orbit=air.craft.rotation.y
  const position=air.craft.position
  vehicles.tick(dt,position,true,lighting.night);city.tick(dt,position,time,false,false)
  spin(time);fly(time);updatePeople(dt,position,false,0)
@@ -496,13 +501,13 @@ if(air.active){
  const pull=(zoom?1.6:1)*max(1,.73/C.aspect)
  const focus=position.clone();focus.y+=1.3
  const altitude=position.y/62
- const eye=focus.clone().add(new V(sin(cam)*18*pull,(7+altitude*18)*pull,cos(cam)*18*pull))
+ const eye=focus.clone().add(new V(sin(cam)*18*pull,(air.plane?6+altitude*3:7+altitude*18)*pull,cos(cam)*18*pull))
  C.position.lerp(eye,1-Math.exp(-dt*6));C.lookAt(focus)
  sun.position.copy(focus).add(new V(-32,46,19));sun.target.position.copy(focus)
  sceneEvents.tick(dt,position,false);jobs.update(dt,position,false,time,0);map(position)
- $('street').textContent='Bay Air · '+Math.round(position.y)+'m'
+ $('street').textContent=(air.plane?'Skylark · ':'Bay Air · ')+Math.round(position.y)+'m'
  $('promptBox').style.display='flex';$('promptBox').innerHTML='<kbd>E</kbd> '+air.label
- $('hint').innerHTML='W A S D　 Fly<br>Drag　 Look around<br>E　 Land on clear ground'
+ $('hint').innerHTML=air.plane?'A D　 Bank<br>W S　 Speed<br>E　 Return': 'W A S D　 Fly<br>Drag　 Look around<br>E　 Land on clear ground'
  $('speed').hidden=true
  lastPrompt=lastHint=lastStreet=null
  lighting(time,position,false);drawScene();requestAnimationFrame(frame);return
@@ -512,13 +517,15 @@ if(boating){
  h=boat.craft.rotation.y
  if(!drag&&abs(boat.speed)>1)orbit*=Math.exp(-dt*3)
 }else if(drive){
-const motion=handle(dt,vehicles.model,jobs.boost*boost*(1-vehicles.damaged*.0035),f,s,keys.Space,v,turn,slide,h)
+burnout=!vehicles.rider&&keys.Space&&f>0&&abs(v)<1.5&&!tricks.flying
+if(burnout){v=slide=0}
+const motion=handle(dt,vehicles.model,jobs.boost*boost*(1-vehicles.damaged*.0035),burnout?0:f,s,keys.Space,v,turn,slide,h,vehicles.suspension)
 const {brake,yaw}=motion
 v=motion.v;turn=motion.turn;slide=motion.slide
 a.rotation.y=h=motion.heading
 dx=motion.dx;dz=motion.dz
-car.rotation.order='YXZ';car.rotation.z=vehicles.bike?max(-.47,min(.47,yaw*v*.013)):-yaw*v*.002;car.rotation.x=brake?.045:-f*.014
-for(let w of wheels){w.rotation.x-=dt*v/.408;if(w.parent.position.z<0)w.parent.rotation.y=turn*.48}
+car.rotation.order='YXZ';car.rotation.z=vehicles.bike?max(-.47,min(.47,yaw*v*.013)):-yaw*v*(vehicles.suspension===1?.001:vehicles.suspension===2?.003:.002);car.rotation.x=brake?.045:-f*.014
+for(let w of wheels){w.rotation.x-=dt*(burnout&&w.parent.position.z>0?24:v)/(.408*w.parent.scale.y);if(w.parent.position.z<0)w.parent.rotation.y=turn*.48}
 for(let l of lights)l.material.color.set(brake||keys.Space?0xff9871:0xef1a0b)
 if(!drag&&abs(v)>1)orbit*=Math.exp(-dt*3)
 }else if(s||f){
@@ -551,6 +558,7 @@ for(let k=0;!boating&&k<4;k++){
  }
 if(!hit(p.x+dx*dt/4,p.z))p.x+=dx*dt/4;else if(drive&&abs(dx)>abs(dz)){impact();break}
 if(!hit(p.x,p.z+dz*dt/4))p.z+=dz*dt/4;else if(drive&&abs(dz)>=abs(dx)){impact();break}}
+fx.tick(dt,drive,v,slide,burnout,view)
 tricks.update(dt,drive,v,slide);spin(time);fly(time);updatePeople(dt,p,drive,v,!boating&&patrol.wanted)
 const speed=boating?boat.speed:v
 city.tick(dt,p,time,!riding,!jobs.onJob&&!patrol.wanted&&!boating)
@@ -578,7 +586,7 @@ if(drive&&vehicles.damaged>=100){
  requestAnimationFrame(frame);return
 }
 let walk=!riding&&(s||f)
-const onBike=drive&&vehicles.bike
+const onBike=drive&&vehicles.rider
 body.rotation.z=drive&&vehicles.closed?.39:0
 legs.forEach((l,i)=>{
  const front=i%2===0
@@ -599,7 +607,7 @@ if(!riding&&distance()<3.65)focus.lerp(new V(car.position.x,1,car.position.z),C.
 let d=(!riding&&rail.near(p)?6.2:boating?8.6+abs(speed)*.067:drive?(vehicles.bike?5.25:6.85)+abs(v)*.062:distance()<3.65?5.68:4.2)*((drive?view===1:zoom)?1.47:1)*max(1,1.23/C.aspect)
 let goal=focus.clone().add(new V(sin(cam)*d,d*(boating?.45:drive?.391:.285),cos(cam)*d))
 if(drive&&view===2){
- goal.copy(p).add(new V(-sin(h)*1.18,vehicles.bike?1.9:1.69,-cos(h)*1.18))
+ goal.copy(p).add(new V(-sin(h)*1.18,vehicles.rider?1.9:vehicles.model.name==='Bigfoot'?2.17:1.69,-cos(h)*1.18))
  focus.copy(p).add(new V(-sin(h)*14,1.25,-cos(h)*14))
  C.position.copy(goal)
 }else if(drive&&view===3)goal.copy(focus).add(new V(sin(h+.95)*d*1.46,d*.44,cos(h+.95)*d*1.46))
@@ -609,7 +617,7 @@ C.updateMatrixWorld();attacks.update(dt,riding,keys)
 sun.position.copy(focus).add(new V(-32,46,19));sun.target.position.copy(focus)
 sceneEvents.tick(dt,p,!riding);jobs.update(dt,p,drive,time,speed);map(p)
 let {x,z}=p
-const street=boating?'Salty · Speedboat':district(x,z)||(x<-8?'Ferry Pier':x<6?'Ocean Drive':abs(x-50)<5?'Palm Avenue':x>95?'East Quay':abs(z+100)<6?'Lighthouse Road':abs(z+50)<6?'Coral Street':abs(z)<6?'Pier Street':abs(z-50)<6?'Market Street':z>94?'South Beach':z<-55?'Old Port':x<50?(z<0?'Fountain Park':'Fish Market'):z>55?'Clock Square':z<0?'Rose Lane':'Shell Lane')
+const street=boating?(boat.jet?'Ripple · Jet ski':'Salty · Speedboat'):district(x,z)||(x<-8?'Ferry Pier':x<6?'Ocean Drive':abs(x-50)<5?'Palm Avenue':x>95?'East Quay':abs(z+100)<6?'Lighthouse Road':abs(z+50)<6?'Coral Street':abs(z)<6?'Pier Street':abs(z-50)<6?'Market Street':z>94?'South Beach':z<-55?'Old Port':x<50?(z<0?'Fountain Park':'Fish Market'):z>55?'Clock Square':z<0?'Rose Lane':'Shell Lane')
 if(street!==lastStreet){$('street').textContent=street;lastStreet=street}
 $("speed").style.bottom=help?"auto":"";$("speed").style.top=help?"18%":"";$("speed").hidden=!riding;const kmh=Math.round(abs(speed)*3.6)
 const damage=drive?vehicles.damaged:0
@@ -619,7 +627,7 @@ if(riding&&lastSpeed!==kmh+damage*1000){
 }
 const nearby=riding?null:vehicles.nearest()
 const venue=!riding&&rooms.near(p)
-let msg=!riding&&rail.near(p)?'<kbd>E</kbd> '+rail.label(p):venue?'<kbd>E</kbd> Enter '+venue.name:!riding&&don.near(p)?'<kbd>E</kbd> '+(jobs.returning?'Collect pay':'Talk to Don'):!riding&&sceneEvents.prompt?'<kbd>E</kbd> '+sceneEvents.prompt:boating?(boat.label?'<kbd>E</kbd> '+boat.label:''):!drive&&boat.ready()?'<kbd>E</kbd> Board speedboat':!drive&&air.ready()?'<kbd>E</kbd> Fly helicopter':drive?abs(v)<2&&!tricks.flying?'<kbd>E</kbd> '+(vehicles.bike?'Dismount':'Exit car'):'':nearby?'<kbd>E</kbd> '+(nearby.route?'Hijack':nearby.k===5?'Ride bike':nearby.k===6?'Steal cruiser':'Take car'):distance()<3.65?'<kbd>E</kbd> '+(vehicles.bike?'Ride bike':'Enter car'):''
+let msg=!riding&&rail.near(p)?'<kbd>E</kbd> '+rail.label(p):venue?'<kbd>E</kbd> Enter '+venue.name:!riding&&don.near(p)?'<kbd>E</kbd> '+(jobs.returning?'Collect pay':'Talk to Don'):!riding&&sceneEvents.prompt?'<kbd>E</kbd> '+sceneEvents.prompt:boating?(boat.label?'<kbd>E</kbd> '+boat.label:''):!drive&&boat.ready()?(boat.jet?'<kbd>E</kbd> Ride jet ski':'<kbd>E</kbd> Board speedboat'):!drive&&air.ready()?(air.plane?'<kbd>E</kbd> Fly Skylark':'<kbd>E</kbd> Fly helicopter'):drive?abs(v)<2&&!tricks.flying?'<kbd>E</kbd> '+(vehicles.rider?'Dismount':'Exit car'):'':nearby?'<kbd>E</kbd> '+(nearby.route?'Hijack':nearby.k===5?'Ride bike':nearby.k===6?'Steal cruiser':'Take car'):distance()<3.65?'<kbd>E</kbd> '+(vehicles.rider?'Ride bike':'Enter car'):''
 if(msg!==lastPrompt){lastPrompt=msg;$('promptBox').style.display=msg?'flex':'none';$('promptBox').innerHTML=msg}
 if(lastHint!==drive+2*help+4*boating+8*vehicles.cruiser){lastHint=drive+2*help+4*boating+8*vehicles.cruiser;$('hint').innerHTML=(boating?'W A S D　 Steer & throttle<br>Space　 Brake　 ·　 E　 Dock':drive?'W A S D　 Drive<br>Space　 Handbrake' + (vehicles.cruiser?'<br>L　 Siren':''):'W A S D　 Move<br>F　 Punch　 ·　 G　 Shoot<br>Q　 Weapons　 ·　 1–4　 Swap')+'<br>M　 Map & jobs<br>C　 Camera　 ·　 H　 Help'+(help?'<br>Drag　 Look around<br>Shift　 Run　 ·　 R　 Reset<br>Stop to exit with E<br>Collect 12 golden bones':'')}
 lighting(time,p,drive);drawScene();if($('loading')){$('loading').remove();$('opening').classList.add('play')}requestAnimationFrame(frame)}

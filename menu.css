@@ -271,3 +271,6 @@
  .reelCopy h2{font-size:33px}
 }
 @media(prefers-reduced-motion:reduce){#reel[open] .lane{animation:none}#reel[open] .escape{animation:none;transform:translate(340px,155px)}}
+#apps .vehiclePhoto{position:static;width:100%;height:auto;max-height:32dvh;object-fit:contain;background:#133352;border-radius:16px;box-shadow:0 2px 6px #0004}
+#cluster{position:absolute;bottom:0;left:50%;transform:translateX(-50%);background:linear-gradient(#1b3544,#0c131d);border:3px solid #6b8190;border-bottom:0;border-radius:28px 28px 0 0;padding:7px 20px;width:min(24vw,180px);color:white;text-align:center;font:bold 16px monospace;pointer-events:none}
+#cluster i{display:block;height:5px;margin-top:3px;background:linear-gradient(90deg,#1be7cb,#ffcd41 77%,#ff442d)}

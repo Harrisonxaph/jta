@@ -46,14 +46,14 @@ export function bumpers(others,inside,blocked){
   const scale=min(1,cap/speed)*dt
   for(const o of queue){
    const q=o.g.position
-   gather(q.x,q.z,o.g.rotation.y,o.k===BIKE,dx*scale,dz*scale)
+   gather(q.x,q.z,o.g.rotation.y,o.bike||o.k===BIKE,dx*scale,dz*scale)
   }
   const pace=min(speed,cap/(1+.38*(queue.length-1)))
   const sx=dx*dt*pace/speed,sz=dz*dt*pace/speed
   if(footprint(p.x+sx,p.z+sz,h,bike,blocked))return 0
   for(const o of queue){
    const q=o.g.position
-   if(footprint(q.x+sx,q.z+sz,o.g.rotation.y,o.k===BIKE,blocked))return 0
+   if(footprint(q.x+sx,q.z+sz,o.g.rotation.y,o.bike||o.k===BIKE,blocked))return 0
   }
   for(const o of queue){
    const q=o.g.position

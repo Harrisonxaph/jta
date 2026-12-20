@@ -14,7 +14,7 @@ assert.equal(signal(9,false),'amber')
 assert(stopAt(0,{x:-10,z:2},-9,2))
 assert(!stopAt(12,{x:-10,z:2},-9,2))
 assert(!stopAt(0,{x:-10,z:2},-11,2))
-assert.deepEqual(models.slice(-3),services)
+assert.deepEqual(models.slice(11,14),services)
 const S=new Group(),dog=new Group(),car=new Group(),C=new PerspectiveCamera()
 const group=(g,x=0,y=0,z=0)=>{const a=new Group();g.add(a);a.position.set(x,y,z);return a}
 const opts={S,C,dog,car,group,box:group,ball:group,cyl:group,sign(){},batch(){},P:Math.PI,colors:[1,2,3,4,5,6]}

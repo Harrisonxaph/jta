@@ -35,7 +35,7 @@ car.position.set(1,0,14)
 const data=new Map()
 globalThis.localStorage={setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)}
 const cars=fleet({S,car,dog,box,cyl,ball:box,group,red,white,dark,glass,sign(){},blocked:outside,report(){}})
-assert.equal(models.length,14)
+assert.equal(models.length,30)
 assert.equal(shell.material.envMap.image.length,6)
 const before=shell.geometry.attributes.position.array.slice()
 cars.crash(28)
@@ -70,14 +70,14 @@ cars.switchCar('Apex',models[APEX].color)
 for(const key of ['rims','glow','spoiler'])assert.equal(cars.mod(key),true)
 assert(hubs.every(h=>h.getObjectByName('alloy')))
 assert(car.getObjectByName('underglow'))
-const fitted={rims:'Gold',spoiler:'Lip',glow:'Ice'}
+const fitted={suspension:'Stock',rims:'Gold',spoiler:'Lip',glow:'Ice'}
 assert.deepEqual(cars.mods,fitted)
 assert.deepEqual(garage().labels('Apex'),fitted)
 cars.switchCar('Sting')
 assert.equal(cars.mod('spoiler'),false)
 assert(hubs.every(h=>!h.visible&&!h.getObjectByName('alloy')))
 cars.switchCar('Spectre')
-assert.deepEqual(cars.mods,{rims:'Stock',spoiler:'Stock',glow:'Off'})
+assert.deepEqual(cars.mods,{suspension:'Stock',rims:'Stock',spoiler:'Stock',glow:'Off'})
 cars.switchCar('Apex')
 assert.deepEqual(cars.mods,fitted)
 assert.equal(cars.mod('invalid'),false)
@@ -125,7 +125,7 @@ console.log('Nitrous power, cooldown, race staging, rival trajectories, placings
 for(const model of models.slice(11)){
  cars.switchCar(model.name)
  assert.equal(cars.model.name,model.name)
- assert(cars.closed)
+ assert.equal(cars.closed,!cars.rider)
  cars.crash(15)
  assert(cars.damaged>0)
  cars.repair()
@@ -142,3 +142,22 @@ function countTraffic(night){
 const normal=countTraffic(0),rush=countTraffic(.43),late=countTraffic(1)
 assert(late<normal&&normal<rush)
 console.log('Service vehicles and traffic counts passed',{normal,rush,late})
+
+const {lot,releases}=await import('./showroom.js')
+assert.equal(new Set(models.map(m=>m.name)).size,30)
+for(const [i,m] of releases.entries()){
+ const start=lot(i*60000),end=lot(i*60000+59999)
+ assert(start.model===m&&end.model===m)
+ assert(end.price<start.price&&start.price<m.price)
+ assert(cars.locate(m.name))
+ cars.switchCar(m.name)
+ assert.equal(cars.rider,m.base===5)
+ assert.equal(cars.bike,m.base===5&&!m.quad)
+ if(!cars.rider){
+  assert(cars.mod('suspension'))
+  assert.equal(cars.suspension,1)
+  cars.animate(.2,1,.05)
+  assert.equal(cars.mods.suspension,'Track')
+ }
+}
+console.log('All 16 dealer lots, auction discounts, street locations and suspension modes passed')

@@ -1,3 +1,5 @@
+import {strip} from './runway.js'
+import {dealer,studio} from './dealer.js'
 import {railStops} from './railway.js'
 import {story} from './syndicate.js'
 import {venues} from './interiors.js'
@@ -5,7 +7,7 @@ import {weapons} from './arsenal.js'
 import {weatherOptions,outfits,accessories} from './atmosphere.js'
 import {regions,sprint} from './beyond.js'
 import {streetRace} from './motor.js'
-export function mobile({pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
+export function mobile({boat,renderer,pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
  let data={}
  try{data=JSON.parse(localStorage.getItem('bay-phone'))||{}}catch{}
  const owned=data.owned ??= {},storage=data.storage ??= {}
@@ -21,7 +23,7 @@ export function mobile({pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,li
   const b=document.createElement('button')
   b.innerHTML='<i>'+icon+'</i><span>'+title+'<small>'+desc+'</small></span><b>'+badge+'</b>'
   b.onclick=fn
-  list.append(b)
+  list.append(b);return b
  }
  function label(s){const h=document.createElement('p');h.textContent=s;list.append(h)}
  function route(point){close();jobs.navigate(point)}
@@ -41,7 +43,10 @@ export function mobile({pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,li
  function empireScreen(){
   pack.menu({item,label,route,buy,close,show,owned,addRent:n=>data.rent=(data.rent||0)+n})
  }
+ const shop=dealer({jobs,item,label,list,show,photo:studio(renderer,vehicles),$})
+ panel.addEventListener('close',shop.stop)
  function show(tab){
+  shop.stop()
   const scroll=view===tab?list.scrollTop:0
   view=tab
   $('phoneMsg').textContent='$'+jobs.cash+' · REP '+jobs.rep
@@ -94,15 +99,25 @@ export function mobile({pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,li
      })
     }
    }
+  }else if(tab==='Dealer'){shop.catalogue()
+  }else if(tab==='Showroom'){shop.inspect()
   }else if(tab==='Garage'){
+   item('◆','Motor Mile Motors','16 models · Live auction',()=>show('Dealer'),'Browse')
    item('⚑',sprint.name,sprint.brief,()=>start(sprint),'$'+sprint.reward)
    item('⚑',streetRace.name,streetRace.brief,()=>start(streetRace),'$'+streetRace.reward)
    item('⚙','Open garage','Paint, repair, engine turbo and collection',()=>{close();jobs.toggle();document.querySelector('[data-tab="garage"]').click()})
-   label(vehicles.model.name+' · '+(vehicles.bike?'Mods unavailable on bikes':'Tap to unlock or cycle'))
-   if(!vehicles.bike)for(const [key,title,cost] of [['rims','Wheels',150],['spoiler','Spoiler',250],['glow','Underglow',300]]){
+   label(vehicles.model.name+' · '+(vehicles.rider?'Mods unavailable on bikes':'Tap to unlock or cycle'))
+   if(!vehicles.rider)for(const [key,title,cost] of [['rims','Wheels',150],['spoiler','Spoiler',250],['glow','Underglow',300],...(vehicles.adjustable?[['suspension','Suspension',200]]:[])]){
     const id=vehicles.model.name+key
     item('✦',title,vehicles.mods[key],()=>buy(id,cost,()=>vehicles.mod(key)),owned[id]?'↻':'$'+cost)
    }
+   label('Air & water')
+   item('✈','Skylark','Runway 09 · Automatic takeoff and return',()=>route(strip),'GPS')
+   item('⚓',boat.jet?'Ripple · Jet ski':'Salty · Speedboat',boat.port.name,()=>route(boat.port.walk),'GPS')
+   item('↻',boat.jet?'Switch to speedboat':'Switch to jet ski','Free at your current dock',()=>{
+    if(boat.active){$('phoneMsg').textContent='Dock first';return}
+    boat.swap();show(view)
+   })
    label('Hold Shift or N₂O while accelerating. Release to recharge. Press C for camera angles.')
   }else if(tab==='Store'){
    label('Rusty’s supply · Ammo packs')
@@ -123,7 +138,7 @@ export function mobile({pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,li
   }
   list.scrollTop=scroll
  }
- $('back').onclick=()=>show('Home')
+ $('back').onclick=()=>show(view==='Showroom'?'Dealer':view==='Dealer'?'Garage':'Home')
  $('hangup').onclick=close
  $('phone').onclick=()=>{clearInput();show('Home');panel.showModal()}
  for(const v of venues)for(const name of ['Velvet lounge','Arcade cabinet'])if(owned[v.name+' · '+name])rooms.furnish(v,name)

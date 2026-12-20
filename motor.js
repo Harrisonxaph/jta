@@ -79,7 +79,7 @@ function coachwork(parent,material,sections){
  return o
 }
 const steel=0xbacbd9,carbon=0x111927,tyre=0x131623,scarlet=0xff2032
-export function buildMotor(g,k,paint,{group,box,cyl,white,sign,batch},active,glass){
+export function buildMotor(g,k,paint,{group,box,cyl,white,sign,batch},active,glass,monster=false){
  const truck=k===MAMMOTH,muscle=k===RUMBLE,supercar=k===SPECTRE
  const nose=truck?1.29:muscle?1.01:supercar?.63:.76
  const belt=truck?1.27:muscle?1.07:supercar?.89:.96
@@ -181,7 +181,7 @@ export function buildMotor(g,k,paint,{group,box,cyl,white,sign,batch},active,gla
   for(const o of opaque.children)o.material=paint
  }else{
   for(const i of [-1,1])for(const j of [-1,1]){
-   const r=truck?.53:.401
+   const r=monster?.74:truck?.53:.401
    for(const [diameter,x,w,c] of [[r,.954,.322,tyre],[r*.713,1.127,.025,steel],[r*.58,1.149,.028,carbon],[r*.285,1.16,.04,steel]]){
     cyl(detail,c,i*x,r,j*1.405,diameter,w,diameter,16).rotation.z=PI/2
    }
@@ -237,7 +237,7 @@ export function fracture(parent,[z,y,top,high],x=.19){
  parent.add(glass)
  return glass
 }
-const options={rims:['Stock','Gold','Black','White'],spoiler:['Stock','Lip','Wing'],glow:['Off','Ice','Pink','Lime']}
+const options={suspension:['Stock','Track','Lifted'],rims:['Stock','Gold','Black','White'],spoiler:['Stock','Lip','Wing'],glow:['Off','Ice','Pink','Lime']}
 const colors={rims:[0,0xffbe34,0x24263a,0xf8f5ed],glow:[0,0x18ddff,0xff238b,0x84ff13]}
 export function garage(){
  let saved={}

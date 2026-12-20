@@ -8,6 +8,17 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 2.4 · Motor Madness
+
+Open **Phone → Garage → Motor Mile Motors**. Inspect 16 new vehicles or check the auction. The lot rotates every minute by the device clock. The price drops every ten seconds. Tap **Win auction** to purchase at the current price using in-game cash. Stop, repair damage and lose any wanted stars before buying. The selected vehicle replaces your current ride in place and becomes your saved starter.
+
+The 30 road models include shared chassis with different body kits and handling. Look for parked models across the eastern districts. Try the Scrambler dirt bike, Wasp quad and Bigfoot monster truck, or race the Mirage at Motorsport Park.
+
+- **Suspension** costs $200 per eligible model. Cycle Stock, Track for extra grip or Lifted for more body roll. Bikes and quads use fixed setups.
+- **Burnouts** work from a standstill in cars and trucks. Hold Gas and Drift together, then release Drift to launch. On keyboard use W and Space. Cycle Cam or C to the bonnet view for a digital speed and gear display.
+- **Skylark** is parked on Runway 09. Select its GPS entry in Garage, approach on foot and tap Fly. Takeoff is automatic. Steer to bank and use forward or back to change speed. Tap Return to airport or press E for a guided landing.
+- **Ripple** is a jet ski. Choose Switch to jet ski in Garage while the speedboat is docked. Follow the anchor to board. The selection lasts for this play session.
+
 ### 2.3 · Beyond the Bay
 
 Drive east along Pier Street through Eastport and cross the red bridge. Open **Phone → City** for directions to Barkshire Mountains, Metro City, Dusty Plains, Paradise Island, Smuggler’s Cove or Motorsport Park. You can also dock at Paradise Island by speedboat or land the helicopter on an open road.
@@ -173,7 +184,7 @@ Hard collisions reduce acceleration and resale value. The bar under your speed s
 
 ### Verification
 
-Run `npm test` for the vehicle, pedestrian, combat, route, pursuit, job, jump and drift simulations. This includes all fourteen vehicle models and a complete 31-gate speedboat run at 15, 30, 60 and 120 fps.
+Run `npm test` for the vehicle, pedestrian, combat, route, pursuit, job, jump and drift simulations. This includes all 30 road vehicle models and a complete 38-gate speedboat run at 15, 30, 60 and 120 fps.
 
 The optional browser tests use Playwright with Chromium installed at `/usr/bin/chromium`. Run each with Node. The longer travel tests use positioning shortcuts.
 
@@ -188,6 +199,7 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | `bay-test.cjs` | Flight, car theft, export trade and island views |
 | `boat-test.cjs` | Boarding, braking, docking, race restarts and saved rewards |
 | `dashboard-test.cjs` | Jobs, resprays, map, zoom and waypoint selection |
+| `dealer-test.cjs` | Portrait and landscape showroom, auction, persistence, burnout, dashboard, plane and jet ski |
 | `beyond-test.cjs` | Touch GPS, streamed districts and the Redline GP start |
 | `empire-test.cjs` | Touch controls, both heist endings, driver assist, purchases, income and reload |
 | `collection-test.cjs` | Older saves, police lockout, keeping a painted car and switching models |

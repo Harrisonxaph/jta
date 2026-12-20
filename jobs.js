@@ -1,3 +1,4 @@
+import {lot,releases} from './showroom.js'
 import {plans} from './empire.js'
 import {story} from './syndicate.js'
 import {regions,sprint} from './beyond.js'
@@ -361,6 +362,17 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
   cash-=n;save();return true
  }
  const api={spend,get current(){return active},get cash(){return cash},get rep(){return done.length},get collection(){return Object.keys(collection)},
+  purchase(model,auctionId){
+   if(!releases.includes(model)||Object.hasOwn(collection,model.name))return 'Already owned'
+   if(!canSwap()||patrol.wanted||vehicles.damaged)return 'Stop, repair & lose police'
+   const current=lot()
+   if(auctionId!==undefined&&(current.id!==auctionId||current.model!==model))return 'Auction ended'
+   const price=auctionId===undefined?model.price:current.price
+   if(cash<price)return 'Need $'+(price-cash)+' more'
+   vehicles.switchCar(model.name,model.color)
+   cash-=price;starter=model.name;collection[starter]=model.color;save()
+   return ''
+  },
   deliver(name){if(!canSwap()||patrol.wanted||vehicles.damaged||!Object.hasOwn(collection,name))return false
    vehicles.switchCar(name,collection[name]);starter=name;save();return true},
   accept,handIn,notify:event=>active?.notify?.(event),
