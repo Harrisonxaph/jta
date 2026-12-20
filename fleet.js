@@ -1,3 +1,4 @@
+import {bumpers,footprint,nearestLane} from './bumpers.js'
 import {services,service,stopAt} from './signals.js'
 import {BIKE,CRUISER,stands,motorcycle,interceptor} from './specials.js'
 import {Vector3} from 'three'
@@ -259,6 +260,7 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
  }
  const up=new Vector3(0,1,0)
  function hit(x,z,r){return others.some(o=>inside(o,x,z,r))}
+ const {contact,push}=bumpers(others,inside,blocked)
  function spawn(){
   for(let i=0;i<30;i++){
    const z=14+6*(i%2?1:-1)*Math.ceil(i/2)
@@ -357,6 +359,22 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
    }
    o.g.visible=p.distanceToSquared(player)<85**2
    if(!o.route)continue
+   if(o.yieldTime!==undefined){
+    // Give the player time to pass, then merge without snapping back.
+    if((o.yieldTime-=dt)>0)continue
+    const [u,v,d]=nearestLane(o.route,p)
+    const gap=hypot(u-p.x,v-p.z),fraction=gap?min(1,dt*2.5/gap):1
+    const x=p.x+(u-p.x)*fraction,z=p.z+(v-p.z)*fraction
+    const [a,b]=along(o.route,d+3)
+    const angle=atan2(u-a,v-b)
+    if(footprint(x,z,angle,false,(cx,cz,r)=>blocked(cx,cz,r)||
+       others.some(q=>q!==o&&inside(q,cx,cz,.94))||
+       hypot(cx-car.position.x,cz-car.position.z)<3.35||
+       !drive&&hypot(cx-player.x,cz-player.z)<1.4))continue
+    p.set(x,0,z)
+    if(fraction===1){o.d=d;o.g.rotation.y=angle;o.yieldTime=undefined}
+    continue
+   }
    const near=p.distanceToSquared(player)<17
    const [x,z]=along(o.route,o.d+o.speed*dt)
    if(stopAt(clock,p,x,z))continue
@@ -377,7 +395,7 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
    m.fillRect(o.g.position.x-1.6,o.g.position.z-1.6,3.2,3.2)
   }
  }
- return {get period(){return period},get trafficCount(){return others.filter(o=>o.route&&!o.away&&!o.rebuild).length},destroy,shoot,seat,animate,mod,nitro,race:race.race,drawRace:race.drawRace,get rank(){return race.rank},
+ return {contact,push,get period(){return period},get trafficCount(){return others.filter(o=>o.route&&!o.away&&!o.rebuild).length},destroy,shoot,seat,animate,mod,nitro,race:race.race,drawRace:race.drawRace,get rank(){return race.rank},
   get mods(){return kit.labels(models[current].name)},get boosting(){return boost.visible},get charge(){return charge},
   get bike(){return current===BIKE},get closed(){return closed()},get cruiser(){return current===CRUISER||current===12},
   get siren(){return siren},toggleSiren(){if(current===CRUISER||current===12)siren=!siren},

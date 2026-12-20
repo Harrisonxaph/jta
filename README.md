@@ -8,6 +8,10 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 2.1.1 · Bumper contact
+
+Hold Gas or W to nudge a parked car or traffic forward at up to 11.5 km/h. Pushing a queue is slower. Bikes push more slowly too. A hard hit still damages your ride. If the lead car reaches a wall, reverse and change direction. Displaced traffic yields briefly before rejoining its lane.
+
 ### 2.1 · Living City
 
 Open **Phone → City** for live traffic, incident reports and railway directions. The [roadmap](ROADMAP.md) tracks upcoming releases.
@@ -158,6 +162,7 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | --- | --- |
 | `phone.cjs` and `stick.cjs` | Portrait and landscape input, touch cancellation, steering with gas |
 | `biscuit-test.cjs` | Finding Don, accepting a job, three weapon drops, touch and keyboard swaps, payout and reload |
+| `bumper-test.cjs` | Touch throttle, slow pushing, reversal and high-speed impact damage with controlled positioning and simulated frames |
 | `living-test.cjs` | City, station navigation, boarding, stop request and exit with simulated travel time |
 | `eastport-test.cjs` | Phone settings, purchases, contacts, entering and leaving the casino, driving controls |
 | `combat-test.cjs` | Aiming, impact, police response and entering a car |

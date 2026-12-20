@@ -1,3 +1,4 @@
+import {footprint} from './bumpers.js'
 import {railway,railStops} from './railway.js'
 import {marine} from './marine.js'
 import {signals} from './signals.js'
@@ -514,19 +515,30 @@ if(!drag&&abs(v)>1)orbit*=Math.exp(-dt*3)
 let angle=cam+Math.atan2(s,f);a.rotation.y+=diff(angle-h)*(1-Math.exp(-13*dt))
 let speed=(keys.ShiftLeft?8:4.7)*min(1,Math.hypot(s,f));dx=-sin(angle)*speed;dz=-cos(angle)*speed;steps+=dt*speed*3
 }
-function impact(){
+function damageCar(){
  if(vehicles.crash(v)){
   music.note(130,.28,.22,'sawtooth',.16)
   jobs.toast('Condition '+(100-vehicles.damaged)+'% · Repair in Garage')
  }
- v*=-.23;slide=0
+}
+function impact(){
+ damageCar();v*=-.23;slide=0
 }
 function hit(x,z){
-if(drive&&vehicles.bike)return [-.72,0,.72].some(k=>blocked(x+k*sin(h),z+k*cos(h),.47)||vehicles.hit(x+k*sin(h),z+k*cos(h),.44))
-if(drive)return [-1.12,0,1.12].some(k=>blocked(x+k*sin(h),z+k*cos(h),1)||vehicles.hit(x+k*sin(h),z+k*cos(h),.94))
+if(drive)return footprint(x,z,h,vehicles.bike,blocked)||vehicles.contact(x,z,h,vehicles.bike,p)
 let d=new V(x,0,z).sub(car.position).applyAxisAngle(new V(0,1,0),-car.rotation.y)
 return vehicles.hit(x,z,.32)||blocked(x,z,.37)||abs(d.x)<(vehicles.bike?.83:1.36)&&abs(d.z)<(vehicles.bike?1.58:2.52)}
-if(drive&&hit(p.x,p.z))a.rotation.y=h=oldH;for(let k=0;!boating&&k<4;k++){
+if(drive&&hit(p.x,p.z))a.rotation.y=h=oldH
+for(let k=0;!boating&&k<4;k++){
+ if(drive&&vehicles.contact(p.x+dx*dt/4,p.z+dz*dt/4,h,vehicles.bike)){
+  const pace=vehicles.push(p,h,vehicles.bike,dx,dz,dt/4)
+  if(pace){
+   damageCar()
+   const scale=pace/Math.hypot(dx,dz)
+   v=Math.sign(v)*min(abs(v),pace);slide*=scale;dx*=scale;dz*=scale
+   continue
+  }
+ }
 if(!hit(p.x+dx*dt/4,p.z))p.x+=dx*dt/4;else if(drive&&abs(dx)>abs(dz)){impact();break}
 if(!hit(p.x,p.z+dz*dt/4))p.z+=dz*dt/4;else if(drive&&abs(dz)>=abs(dx)){impact();break}}
 tricks.update(dt,drive,v,slide);spin(time);fly(time);updatePeople(dt,p,drive,v,!boating&&patrol.wanted)
