@@ -8,6 +8,20 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 2.5 · Combat and Response
+
+Open **Phone → Dispatch** to choose a shift. Bring an undamaged vehicle to the first marker and stop to exchange it for your service vehicle. The clock starts on exchange. Finish at the starting station to collect your pay. Getting wanted, changing to a different model or running out of time ends the shift. You can retry from Dispatch.
+
+| Shift | Objective | Pay |
+| --- | --- | --- |
+| Hot pursuit | Stay within 14 m of the red coupe for four consecutive seconds in the Interceptor. | $1,650 |
+| Golden hour | Stop the ambulance within 5 m of each patient for two seconds. | $1,350 |
+| Port inferno | Park the Ridgeline within 12 m of each blaze for three seconds. The water cannon aims automatically. | $1,900 |
+
+When wanted, stop on land and select **Dispatch → Surrender**. Arrest and surrender both open Bay County Lockup. Take release to clear your stars or attempt the breakout. Use the arrows and Wait (Space on keyboard) to collect the key and reach the green exit within 20 turns. Red squares mark the next sweep. Escaping starts a two-star pursuit.
+
+When armed or threatened, stand still beside a car, wall or intact barrier to crouch. The COVER indicator means incoming health and armour damage is reduced. Moving or attacking breaks cover. At three stars and above, the helicopter can spot you while you are exposed. The sight displays target distance. Selected glass shelters and timber fences break when shot or struck by a moving car.
+
 ### 2.4 · Motor Madness
 
 Open **Phone → Garage → Motor Mile Motors**. Inspect 16 new vehicles or check the auction. The lot rotates every minute by the device clock. The price drops every ten seconds. Tap **Win auction** to purchase at the current price using in-game cash. Stop, repair damage and lose any wanted stars before buying. The selected vehicle replaces your current ride in place and becomes your saved starter.
@@ -138,7 +152,7 @@ Three bridges connect the old town to a second island. Try Sunset Bridge at the 
 
 Walk up to traffic or a parked car and tap the prompt or press E. Hijacking an occupied car brings the police. Your old car stays where you left it. The Roadster, Comet, Ranger, Viper and Cab have different acceleration, steering and grip. Green dots mark parked cars.
 
-Twenty-six repeatable jobs pay cash. Timed jobs show your personal best on the Jobs tab. The bank getaway requires losing the police, and Hot Wheels requires a Comet. Bones pay $50 each. Cash, completed jobs, best times, turbo and your car collection are saved in this browser when local storage is available.
+Twenty-nine repeatable jobs pay cash. Timed jobs show your personal best on the Jobs tab. The bank getaway requires losing the police, and Hot Wheels requires a Comet. Bones pay $50 each. Cash, completed jobs, best times, turbo and your car collection are saved in this browser when local storage is available.
 
 ### Getaways
 
@@ -199,6 +213,7 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | `bay-test.cjs` | Flight, car theft, export trade and island views |
 | `boat-test.cjs` | Boarding, braking, docking, race restarts and saved rewards |
 | `dashboard-test.cjs` | Jobs, resprays, map, zoom and waypoint selection |
+| `dispatch-test.cjs` | Emergency shift payouts, fire scene, surrender, breakout and release on touch screens |
 | `dealer-test.cjs` | Portrait and landscape showroom, auction, persistence, burnout, dashboard, plane and jet ski |
 | `beyond-test.cjs` | Touch GPS, streamed districts and the Redline GP start |
 | `empire-test.cjs` | Touch controls, both heist endings, driver assist, purchases, income and reload |

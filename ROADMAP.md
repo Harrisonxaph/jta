@@ -31,13 +31,19 @@
 - [x] Suspension tuning, tyre smoke, burnouts, animated door panels, detachable rear trim and digital gauges
 - [x] Frame-rate comparisons, auction expiry, touch layouts and saved upgrades
 
+## 2.5 · Combat and Response
+
+- [x] Police pursuit, ambulance pickups and firefighting shifts with timed objectives and retry paths
+- [x] Surrender, lockup, release and a turn-based escape challenge
+- [x] Automatic cover, range sights, simulated limb movement on impact and helicopter searchlight detection
+- [x] Breakable glass shelters and timber fences
+
 ## Upcoming releases
 
 These are design targets. No release dates or unattended builds are scheduled.
 
 | Release | Playable goal | Backlog and acceptance check |
 | --- | --- | --- |
-| 2.5 · Combat and response | Play both sides of a pursuit | Cover, improved sights, ragdolls, searchlights, breakable glass and fences, surrender, prison breaks, police shifts, ambulance calls and firefighting. Test failure and recovery in every role. |
 | 3.0 · Graphics | Photograph the bay from any district | Start profiling during 2.2. Test fur, gait, lighting, reflections, ambient occlusion, clouds, fog, interiors and cinematic introductions with adaptive quality and photo mode. Keep the low-power path usable. |
 | Multiplayer prototype | Join a private session with a friend | Separate authoritative server, invite links, co-op jobs, racing, shared businesses, crews and character sync. Prototype reconnects and conflict handling before touching local saves. |
 

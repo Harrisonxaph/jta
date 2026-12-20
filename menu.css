@@ -274,3 +274,19 @@
 #apps .vehiclePhoto{position:static;width:100%;height:auto;max-height:32dvh;object-fit:contain;background:#133352;border-radius:16px;box-shadow:0 2px 6px #0004}
 #cluster{position:absolute;bottom:0;left:50%;transform:translateX(-50%);background:linear-gradient(#1b3544,#0c131d);border:3px solid #6b8190;border-bottom:0;border-radius:28px 28px 0 0;padding:7px 20px;width:min(24vw,180px);color:white;text-align:center;font:bold 16px monospace;pointer-events:none}
 #cluster i{display:block;height:5px;margin-top:3px;background:linear-gradient(90deg,#1be7cb,#ffcd41 77%,#ff442d)}
+#custody{background:linear-gradient(145deg,#193c52,#17172c);border:2px solid #6fb3b7;border-radius:20px;padding:14px;color:#fff;text-align:center;width:min(86vw,410px);max-height:85dvh;font:20px B}
+#custody::backdrop{background:#071225ce}
+#custody p{margin:5px;color:#ffdc65}
+#custody button{font:18px B;background:#ffd654;color:#132438;border:none;border-radius:10px;padding:9px 13px;margin:3px;touch-action:manipulation}
+#custody #release{background:#33566a;color:white}
+#yard:not([hidden]){display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:min(75vw,57dvh,340px);margin:7px auto}
+#yard span{background:#36536c;aspect-ratio:1;border-radius:5px;display:grid;place-items:center}
+#yard .beam{background:#c04546}
+#yard .exit{background:#0e9763}
+#yard .dog{background:#ffd154}
+#yard .wall{background:repeating-linear-gradient(45deg,#0f1b30 0 4px,#132639 4px 8px)}
+#custody small{display:block;font:13px Arial;color:#c5e1ef;margin:5px auto}
+#custody #yard[hidden]~:is(#moves,small){display:none}
+#aim:before{content:attr(data-range);position:absolute;top:110%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#092038dd;padding:1px 5px;border-radius:6px;color:white;font:14px B}
+#aim.locked:before{color:#ffd740}
+#cover{position:absolute;bottom:24%;left:50%;transform:translateX(-50%);background:#144438e6;padding:4px 10px;color:#91ffe0;border-radius:10px;font:16px B}

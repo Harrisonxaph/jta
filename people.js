@@ -108,6 +108,11 @@ export function pedestrians({batch,S,group,box,cyl,white,dark,colors,P,car}){
   if(w.shield&&force<4){w.shield=false;w.stun=.35;return}
   if(w.weapon)update.onDrop?.(w)
   w.down=2.8
+  w.spin=Math.sin(heading*3+w.x)*Math.min(1,force*.29)
+  w.joints=w.limbs.map((limb,i)=>({
+   angle:limb.rotation.x,velocity:(i%2?-1:1)*force*(2.5+i*.4),
+   roll:0,spin:(i<2?1:-1)*force*2
+  }))
   w.root.rotation.y=heading
   w.force=force
   for(const other of crowd){
@@ -130,9 +135,25 @@ export function pedestrians({batch,S,group,box,cyl,white,dark,colors,P,car}){
     w.down=Math.max(0,w.down-dt)
     const age=2.8-w.down,u=Math.min(1,age/.56),tilt=Math.min(u,w.down/.55)
     body.rotation.x=tilt*P/2
-    body.position.y=.91-.7*tilt+3.8*u*(1-u)
+    const tumble=(w.spin||0)*tilt*Math.exp(-age*2.7)
+    body.rotation.z=tumble*Math.sin(age*12)*1.65
+    body.position.y=.91-.7*tilt+(1.6+Math.min(4,w.force))*u*(1-u)
     body.position.z=w.force*(1-(1-u)**2)*Math.min(1,w.down/.88)
-    limbs.forEach((l,i)=>l.rotation.x=(i%2?-1.8:.35)*tilt)
+    limbs.forEach((l,i)=>{
+     const joint=w.joints?.[i]
+     if(!joint)return
+     const count=Math.ceil(dt*120),h=dt/count
+     // Spring each joint toward its resting pose and damp it on impact.
+     const drag=u>=1?13:4
+     for(let k=0;k<count;k++){
+      joint.velocity+=((i%2?-1.6:.4)-joint.angle)*52*h-joint.velocity*drag*h
+      joint.spin-=joint.roll*46*h+joint.spin*drag*h
+      joint.angle=Math.max(-2.2,Math.min(1.7,joint.angle+joint.velocity*h))
+      joint.roll=Math.max(-.95,Math.min(.95,joint.roll+joint.spin*h))
+     }
+     l.rotation.x=joint.angle*Math.min(1,w.down/.55)
+     l.rotation.z=joint.roll*Math.min(1,w.down/.55)
+    })
     if((w.role||w.rival&&!w.lookout)&&!w.down)w.defeated=true
     if(near&&w.down<.85)w.down=.85
    }else if(!w.role){
@@ -163,7 +184,7 @@ export function pedestrians({batch,S,group,box,cyl,white,dark,colors,P,car}){
   Object.assign(w,{x,z,inside:false,retired:false,defeated:false,down:0,shield:role==='tactical',stun:0,t:0})
   w.root.name=role;w.root.visible=true;w.root.position.set(x,.09,z)
   w.body.rotation.x=0;w.body.position.set(0,.91,0)
-  w.limbs.forEach(l=>l.rotation.x=0)
+  w.body.rotation.z=0;w.limbs.forEach(l=>l.rotation.x=l.rotation.z=0)
   return w
  }
  function retire(w){w.retired=w.defeated=true;w.root.visible=false}

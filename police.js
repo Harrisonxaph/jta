@@ -221,6 +221,7 @@ export function police(options){
   door.visible=false;unit.car.add(door);unit.doors.push(door)
  }
  const barrier=roadblock(options)
+ let lit=false,covered=false
  let wanted=0,refresh=0,arrest=0,clock=0,notice=0
  let lastX,lastZ,vx=0,vz=0
  function report(){
@@ -253,6 +254,7 @@ export function police(options){
  function stop(message=''){
   for(const unit of squad){recall(unit);unit.car.visible=false;unit.node=null;unit.delay=0}
   barrier.clear()
+  lit=covered=false
   wanted=arrest=refresh=vx=vz=0;lastX=lastZ=undefined
   $('heat').textContent=message
   notice=message?2:0
@@ -388,6 +390,8 @@ export function police(options){
    closest=Math.min(closest,d)
    if(!people&&unit.age>1&&d<(drive?5.7:4.15))caught=true
   }
+  const exposed=level>=3&&lit&&!covered
+  if(exposed)closest=Math.min(closest,11)
   if(closest===Infinity)wanted=Math.max(0,wanted-dt/3)
   else if(closest>12)wanted=Math.max(0,wanted-dt/14)
   if(!wanted){stop('ESCAPED');return false}
@@ -395,7 +399,7 @@ export function police(options){
   if(arrest>=2.25){stop('BUSTED!');return true}
   const range=barrier.update(dt,p,drive,Math.abs(speed),Math.ceil(wanted),vx,vz)
   const status=arrest>.15?'MOVE '+(2.25-arrest).toFixed(1)+'s':
-   range?'SPIKES '+range+'m':closest===Infinity?'SEARCH '+Math.ceil(wanted*3)+'s':Math.round(closest)+' m'
+   range?'SPIKES '+range+'m':exposed?'SPOTTED':closest===Infinity?'SEARCH '+Math.ceil(wanted*3)+'s':Math.round(closest)+' m'
   $('heat').textContent='★'.repeat(Math.ceil(wanted))+' '+status
   return false
  }
@@ -412,5 +416,5 @@ export function police(options){
    m.strokeStyle='white';m.stroke()
   }
  }
- return {report,update,draw,stop,get wanted(){return wanted>0},get level(){return Math.ceil(wanted)}}
+ return {report,update,draw,stop,set lit(value){lit=value},get lit(){return lit},set covered(value){covered=value},get covered(){return covered},get wanted(){return wanted>0},get level(){return Math.ceil(wanted)}}
 }

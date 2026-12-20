@@ -1,3 +1,4 @@
+import {shifts} from './dispatch.js'
 import {strip} from './runway.js'
 import {dealer,studio} from './dealer.js'
 import {railStops} from './railway.js'
@@ -7,7 +8,7 @@ import {weapons} from './arsenal.js'
 import {weatherOptions,outfits,accessories} from './atmosphere.js'
 import {regions,sprint} from './beyond.js'
 import {streetRace} from './motor.js'
-export function mobile({boat,renderer,pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
+export function mobile({surrender,patrol,boat,renderer,pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
  let data={}
  try{data=JSON.parse(localStorage.getItem('bay-phone'))||{}}catch{}
  const owned=data.owned ??= {},storage=data.storage ??= {}
@@ -56,7 +57,7 @@ export function mobile({boat,renderer,pack,rooms,city,$,clearInput,jobs,vehicles
   if(tab==='Home'){
    const next=story.find(j=>!jobs.finished(j))
    label(next?'New lead · '+next.who+' — '+next.name:'Story complete · King of the Bay')
-   for(const [glyph,title,desc] of [['♛','Empire','Crew & heists'],['M','City','Metro & news'],['☎','Contacts','Story'],['➤','Map','Waypoints'],['★','Jobs','Contracts'],['⌂','Property','Homes'],['⚑','Garage','Mods & races'],['✦','Store','Gear & style'],['☀','Settings','Play & weather'],['♫','Radio',$('audio').textContent],['◷','Time',$('sky').textContent]]){
+   for(const [glyph,title,desc] of [['♛','Empire','Crew & heists'],['✚','Dispatch','Emergency shifts'],['M','City','Metro & news'],['☎','Contacts','Story'],['➤','Map','Waypoints'],['★','Jobs','Contracts'],['⌂','Property','Homes'],['⚑','Garage','Mods & races'],['✦','Store','Gear & style'],['☀','Settings','Play & weather'],['♫','Radio',$('audio').textContent],['◷','Time',$('sky').textContent]]){
     item(glyph,title,desc,()=>{
      if(title==='Time'||title==='Radio'){$(title==='Time'?'sky':'audio').click();show('Home')}
      else if(['Jobs','Map'].includes(title)){close();$(title.toLowerCase()).click()}
@@ -64,6 +65,16 @@ export function mobile({boat,renderer,pack,rooms,city,$,clearInput,jobs,vehicles
     })
    }
    label(['Rookie','Runner','Operator','Boss','Kingpin'][Math.min(4,Math.floor(jobs.rep/4))]+' · '+jobs.rep+' jobs cleared'+(jobs.rep>=4?' · Bounty active':''))
+  }else if(tab==='Dispatch'){
+   if(patrol.wanted)item('⚑','Surrender','Stop on land to go to lockup',()=>{
+    if(surrender())close()
+    else $('phoneMsg').textContent='Stop on land first'
+   })
+   label('Bring an undamaged vehicle to the first marker. Your service vehicle replaces it. Avoid wanted stars.')
+   for(const j of shifts)item(j.duty==='medic'?'+':j.duty==='fire'?'♨':'★',j.name,j.brief,()=>{
+    if(patrol.wanted){$('phoneMsg').textContent='Lose police first';return}
+    start(j)
+   },(jobs.finished(j)?'✓ ':'')+'$'+j.reward)
   }else if(tab==='Empire'){
    empireScreen()
   }else if(tab==='City'){

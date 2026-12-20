@@ -17,6 +17,9 @@ import {wrecks} from './wrecks.js'
 import {downtown} from './downtown.js'
 import {handle} from './handling.js'
 import {ocean} from './ocean.js'
+import {barriers} from './barriers.js'
+import {custody} from './custody.js'
+import {scenes} from './dispatch.js'
 import {driveFX} from './drivefx.js'
 import {dashboard} from './dashboard.js'
 import {marina} from './boat.js'
@@ -279,7 +282,8 @@ updatePeople.onCollision=patrol.report
 const lighting=coast({style,batch,S,C,sun,sea,car,mats,glass,$,group,box,cyl,ball,patrol})
 const arms=arsenal({S,group,box,batch,$,clearInput,note:music.note,blocked,onLoot:()=>jobs.notify('loot')})
 updatePeople.onDrop=arms.drop
-const attacks=combat({arms,shootVehicle:vehicles.shoot,note:music.note,report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked:(x,z,r)=>blocked(x,z,r)||vehicles.hit(x,z,r),group,box,ball,$})
+const panels=barriers({S,group,box,blocked,white,dark,note:music.note})
+const attacks=combat({arms,shootVehicle:(x,z)=>panels.shoot(x,z)||vehicles.shoot(x,z),note:music.note,report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked:(x,z,r)=>blocked(x,z,r)||panels.blocks(x,z,r)||vehicles.hit(x,z,r),group,box,ball,$})
 const jobs=activities({arms,dog,canSwap:()=>!air.active&&!boat.active&&(!drive||abs(v)<1&&!tricks.flying),aircraft:()=>air,boat:()=>boat,note:music.note,S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land})
 const smoke=Array.from({length:6},()=>ball(car,new T.MeshBasicMaterial({color:0x555565,transparent:true,opacity:.35,depthWrite:false}),0,0,0,.1))
 const fx=driveFX({S,car,vehicles,group,box,ball,dark,$})
@@ -297,7 +301,16 @@ const lightsAt=signals({S,group,box,batch,white,dark})
 const wildlife=marine({S,group,box,ball,cyl,rod,batch,white,dark,gold})
 const city=streetLife({S,group,box,ball,cyl,batch,white,dark,people:updatePeople,blocked,jobs,vehicles,music})
 const pack=empire({S,group,box,cyl,ball,batch,dog,car,people:updatePeople,blocked,vehicles,jobs,$,clearInput,streets:sceneEvents})
-const phone=mobile({boat,renderer:R,pack,city,$,clearInput,jobs,vehicles,arms,style,lighting,rooms,patrol,quality(level){
+const shiftScene=scenes({S,group,box,ball,cyl,car,white,dark})
+let surrendered=false
+const jail=custody({$,clearInput,release(escaped){
+ if(escaped){patrol.report();patrol.report();jobs.toast('Breakout · Lose the police')}
+ else jobs.toast('Released from police HQ')
+}})
+const phone=mobile({patrol,surrender(){
+ if(air.active||boat.active||drive&&abs(v)>1||tricks.flying)return false
+ surrendered=true;return true
+},boat,renderer:R,pack,city,$,clearInput,jobs,vehicles,arms,style,lighting,rooms,quality(level){
  resolution=level==='High'?2:level==='Low'?.78:0
  R.shadowMap.enabled=level!=='Low';onresize()
 },recall(v){
@@ -308,6 +321,7 @@ let view=0
 const driftButton=document.querySelector('#pad .drift')
 dashboard({$,R,car,dog,vehicles,sceneEvents})
 onkeydown=e=>{
+if(jail.paused){jail.key(e);return}
 if(don.paused||pack.paused)return
 if(rail.active){
  if(!e.repeat&&e.code==='KeyE')rail.use()
@@ -429,7 +443,8 @@ function drawScene(){
 }
 function frame(now){
 const boating=boat.active,riding=drive||boating
-const paused=pack.paused||jobs.paused||don.paused||phone.paused
+if(air.active||rooms.active||rail.active)$('cover').hidden=true
+const paused=jail.paused||pack.paused||jobs.paused||don.paused||phone.paused
 music.update(riding,boating?boat.speed:v,patrol.wanted||drive&&vehicles.siren,paused)
 for(const [i,puff] of smoke.entries()){
  puff.visible=vehicles.damaged>=60
@@ -447,7 +462,7 @@ if(rooms.active){
  $('promptBox').style.display='flex';$('promptBox').innerHTML='<kbd>E</kbd> Leave '+rooms.active.name
  requestAnimationFrame(frame);return
 }
-time+=dt;phone.tick(dt)
+time+=dt;phone.tick(dt);shiftScene(jobs.current,time)
 rail.tick(dt)
 $('ui').classList.toggle('onrail',rail.active)
 const hero=air.active?air.craft.position:boating?boat.craft.position:drive?car.position:dog.position
@@ -544,7 +559,7 @@ function impact(){
 function hit(x,z){
 if(drive)return footprint(x,z,h,vehicles.bike,blocked)||vehicles.contact(x,z,h,vehicles.bike,p)
 let d=new V(x,0,z).sub(car.position).applyAxisAngle(new V(0,1,0),-car.rotation.y)
-return vehicles.hit(x,z,.32)||blocked(x,z,.37)||abs(d.x)<(vehicles.bike?.83:1.36)&&abs(d.z)<(vehicles.bike?1.58:2.52)}
+return panels.blocks(x,z,.35)||vehicles.hit(x,z,.32)||blocked(x,z,.37)||abs(d.x)<(vehicles.bike?.83:1.36)&&abs(d.z)<(vehicles.bike?1.58:2.52)}
 if(drive&&hit(p.x,p.z))a.rotation.y=h=oldH
 for(let k=0;!boating&&k<4;k++){
  if(drive&&vehicles.contact(p.x+dx*dt/4,p.z+dz*dt/4,h,vehicles.bike)){
@@ -562,15 +577,22 @@ fx.tick(dt,drive,v,slide,burnout,view)
 tricks.update(dt,drive,v,slide);spin(time);fly(time);updatePeople(dt,p,drive,v,!boating&&patrol.wanted)
 const speed=boating?boat.speed:v
 city.tick(dt,p,time,!riding,!jobs.onJob&&!patrol.wanted&&!boating)
+panels.tick(dt,p,drive,v)
+const covered=!riding&&!s&&!f&&(patrol.wanted||arms.slot||sceneEvents.raid||updatePeople.crowd.some(w=>w.rival&&!w.down&&!w.defeated&&w.root.position.distanceToSquared(p)<144))&&!keys.KeyF&&!keys.KeyG&&attacks.resting&&
+ (blocks.some(([a,b,w,d])=>abs(p.x-a)<w+1.25&&abs(p.z-b)<d+1.25)||vehicles.hit(p.x,p.z,1.18)||distance()<2.7||panels.blocks(p.x,p.z,1.15))
+rescue.covered=covered;patrol.covered=covered
+$('cover').hidden=!covered
 if(!boating)rescue.tick(dt,p,drive,v,time)
-if(rescue.dead||patrol.update(dt,p,riding,riding?speed:Math.hypot(dx,dz),updatePeople.officerDistance)){
+if(surrendered||rescue.dead||patrol.update(dt,p,riding,riding?speed:Math.hypot(dx,dz),updatePeople.officerDistance)){
  if(boating)boat.reset()
  const dead=rescue.dead,[x,z]=dead?stations.hospital:stations.police
- if(dead)patrol.stop()
+ if(dead||surrendered)patrol.stop()
+ surrendered=false
  rescue.reset();sceneEvents.reset();clearInput();jobs.cancel('Job failed');drive=false;S.add(dog);reset();tricks.clear()
  dog.position.set(x,0,z);C.position.set(0,0,0)
  if(!vehicles.hit(x+2.6,z,1.6))car.position.set(x+2.6,0,z)
- jobs.toast(dead?'Recovered at hospital':'Released from police HQ')
+ if(dead)jobs.toast('Recovered at hospital')
+ else jail.open()
  requestAnimationFrame(frame);return
 }
 if(drive&&vehicles.damaged>=100){
@@ -587,6 +609,7 @@ if(drive&&vehicles.damaged>=100){
 }
 let walk=!riding&&(s||f)
 const onBike=drive&&vehicles.rider
+body.scale.y+=( (covered?.76:1)-body.scale.y)*(1-Math.exp(-dt*17))
 body.rotation.z=drive&&vehicles.closed?.39:0
 legs.forEach((l,i)=>{
  const front=i%2===0

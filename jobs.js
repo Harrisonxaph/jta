@@ -1,3 +1,4 @@
+import {shifts,shift} from './dispatch.js'
 import {lot,releases} from './showroom.js'
 import {plans} from './empire.js'
 import {story} from './syndicate.js'
@@ -21,10 +22,11 @@ export const jobs=[
  {name:'Skyline sprint',air:true,brief:'Fly the helicopter through the gold rings. The timer starts on takeoff.',reward:1600,limit:75,points:[[-39,0],[0,-78],[140,-100],[246,0],[325,100],[350,-152],[188,-285],[15,-156],[-39,0]]},
  {name:'Export order',export:true,brief:'Hijack moving traffic. Lose the police and stop at the dock buyer to trade for a Roadster. Damage lowers your payout.',reward:1400,points:[[200,124]]},
  {name:'Tidal rush',boat:true,brief:'Board the speedboat at the green anchor. Race around the expanded coast. The first gold arch starts the clock.',reward:1300,limit:205,points:circuit},
- ...scores,...assignments,streetRace,...story,...plans,sprint
+ ...scores,...assignments,streetRace,...story,...plans,sprint,...shifts
 ]
 export function contract(index){
  const job=jobs[index]
+ if(job.duty)return shift(job)
  if(job.boss)return assignment(job)
  let step=0,left=job.limit
  return {
@@ -279,7 +281,10 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
   const model=aircraft().active?'Helicopter':boat().active?'Speedboat':drive?vehicles.model.name:null
   if(active){
    const before=active.step
-   const result=active.advance(dt,p,model,patrol.wanted,patrol.report,speed,vehicles.offer)
+   const result=active.advance(dt,p,model,patrol.wanted,patrol.report,speed,vehicles.offer,name=>{
+    if(vehicles.damaged)return false
+    vehicles.switchCar(name);return true
+   })
    const place=vehicles.race(active.job.race?active.job.limit-active.left:null,active.step)
    if(active.job.boat&&before!==active.step)note(result==='Paid'?880:540,.22,.13,'sine',1.45)
    if(result==='Paid'){
@@ -295,7 +300,8 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
     }
     if(active.job.ending)api.onHeist?.(active.job)
     earn(paid);cancel(name+'  +$'+paid+finish)
-   }else if(result==='Time up')cancel(active.job.race?'Rival won · Retry in Jobs':result)
+   }else if(result==='Shift revoked')cancel('Shift revoked · Return to Dispatch')
+   else if(result==='Time up')cancel(active.job.race?'Rival won · Retry in Jobs':result)
    else{
     if((active.job.stages||active.job.boss)&&before!==active.step){
      ttl=0
@@ -321,7 +327,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
     text=(result||active.job.name)+(active.job.export||active.job.boss?'':'  '+(active.step+1)+'/'+active.job.points.length)
     if(active.job.trial&&!active.step)text='Drive to start'
     if(active.job.race)text=active.step?place+' · '+text:'Drive to start'
-    if(active.left!==undefined&&(!(active.job.boat||active.job.race||active.job.trial)||active.step>0))text+=' · '+Math.ceil(active.left)+'s'
+    if(active.left!==undefined&&(!(active.job.boat||active.job.race||active.job.trial||active.job.duty)||active.step>0))text+=' · '+Math.ceil(active.left)+'s'
    }
   }else if(dest&&Math.hypot(p.x-dest[0],p.z-dest[1])<(dest===pier?3:5))cancel('Arrived')
   // Keep the pickup circle the same size as the on-foot trigger.

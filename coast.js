@@ -133,7 +133,10 @@ export function coast({S,C,sun,sea,car,mats,glass,$,group,box,cyl,ball,patrol,st
   if(heli.visible){
    heli.position.set(p.x+8*Math.sin(t*.86),12,p.z+8*Math.cos(t*.86))
    heli.rotation.y=t*.86;rotor.rotation.y=t*27
-   foot.position.set(p.x+Math.sin(t*3),.19,p.z+Math.cos(t*2))
+   const radius=patrol.covered?7:2.9+2.6*Math.sin(t*1.35)
+   foot.position.set(p.x+radius*Math.sin(t*1.75),.19,p.z+radius*Math.cos(t*1.75))
+   patrol.lit=radius<3.2&&p.y<1
+   foot.material.opacity=patrol.lit?.8:.32
    beam.position.lerpVectors(heli.position,foot.position,.5)
    delta.subVectors(heli.position,foot.position)
    beam.scale.y=delta.length()/13

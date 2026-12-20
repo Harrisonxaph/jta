@@ -34,9 +34,10 @@ function vitals($){
 
 export function response({S,group,box,cyl,batch,sign,people,blocked,vehicles,jobs,arms,music,$,rep=()=>0}){
  const paint=vitals($),hunters=[],loot=[],props=furniture({S,group,box,cyl,batch,blocked,note:music.note})
- let hp=100,armor=0,immune=0,hunt=22,age=0
+ let covered=false,hp=100,armor=0,immune=0,hunt=22,age=0
  function hurt(amount){
   if(immune>0||amount<=0||!hp)return false
+  if(covered)amount=Math.ceil(amount*.45)
   const absorbed=Math.min(amount,armor)
   armor-=absorbed;hp=Math.max(0,hp-amount+absorbed);immune=1.1
   music.note(145,.21,.16,'triangle',.31);paint(hp,armor)
@@ -48,7 +49,7 @@ export function response({S,group,box,cyl,batch,sign,people,blocked,vehicles,job
   hunters.length=0;hunt=68
  }
  function reset(){
-  retire();hp=100;armor=0;immune=2;hunt=22;paint(hp,armor)
+  retire();covered=false;hp=100;armor=0;immune=2;hunt=22;paint(hp,armor)
  }
  paint(hp,armor)
  for(const [i,[x,z]] of Object.values(stations).entries()){
@@ -146,5 +147,5 @@ export function response({S,group,box,cyl,batch,sign,people,blocked,vehicles,job
   badge(...stations.police,'#1744a3','P',5)
   for(const w of hunters)if(!w.defeated)badge(w.root.position.x,w.root.position.z,'#8f2a12','!',3)
  }
- return {tick,draw,hurt,reset,get dead(){return hp<=0},get health(){return hp},get armor(){return armor}}
+ return {tick,draw,hurt,reset,set covered(value){covered=value},get dead(){return hp<=0},get health(){return hp},get armor(){return armor}}
 }

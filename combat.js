@@ -67,6 +67,8 @@ export function combat({arms,S,C,dog,body,legs,car,shootVehicle=()=>false,report
   aim.hidden=!ranged
   if(ranged){
    project(ranged.root.position,1.15);place(aim)
+   const range=Math.round(ranged.root.position.distanceTo(origin))+' m'
+   if(aim.dataset&&aim.dataset.range!==range)aim.dataset.range=range
    aim.classList.toggle('close',ranged.root.position.distanceTo(origin)<1.85)
   }
   if(!drive&&action&&delay<=0){
@@ -128,7 +130,7 @@ export function combat({arms,S,C,dog,body,legs,car,shootVehicle=()=>false,report
    }
   }
  }
- return {update,press,clear,lock(){
+ return {update,press,clear,get resting(){return pose<=0&&!queued},lock(){
   locked=locked?null:current
   showLock()
   note(locked?740:300,.1,.08)
