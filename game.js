@@ -1,3 +1,7 @@
+import {handle} from './handling.js'
+import {ocean} from './ocean.js'
+import {dashboard} from './dashboard.js'
+import {marina} from './boat.js'
 import {flight} from './flight.js'
 import {airport,causeway} from './airport.js'
 import {jumps,stunts} from './stunts.js'
@@ -31,11 +35,16 @@ function mesh(g,geo,c,x,y,z){
 let o=add(g,new T.Mesh(geo,c.isMaterial?c:mats[c]??=new T.MeshPhongMaterial({color:c,shininess:45,specular:c===red?0x999999:0x151515})),x,y,z)
 o.castShadow=o.receiveShadow=true;return o}
 function box(g,c,x,y,z,w,h,d,r){return mesh(g,r?new RoundedBoxGeometry(w,h,d,2,r):new T.BoxGeometry(w,h,d),c,x,y,z)}
-function ball(g,c,x,y,z,w,h=w,d=w){let o=mesh(g,new T.SphereGeometry(1,20,14),c,x,y,z);o.scale.set(w,h,d);return o}
+function ball(g,c,x,y,z,w,h=w,d=w){
+ const segments=w<.11?10:w<.23?14:20
+ const o=mesh(g,new T.SphereGeometry(1,segments,Math.ceil(segments*.7)),c,x,y,z)
+ o.scale.set(w,h,d);return o
+}
 function cyl(g,c,x,y,z,r,h,t=r,n=16){return mesh(g,new T.CylinderGeometry(t,r,h,n),c,x,y,z)}
 function rod(g,c,a,b,r,t=r){let u=new V(...a),v=new V(...b),m=u.clone().lerp(v,.5),o=cyl(g,c,...m,r,u.distanceTo(v),t,8);o.quaternion.setFromUnitVectors(new V(0,1,0),v.sub(u).normalize());return o}
 // Merge opaque painted geometry by vertex color, retaining textured signs,
 // double-sided leaves and windows that light up at night.
+const chunks=[]
 const surfaces=new T.MeshPhongMaterial({vertexColors:true,shininess:30,specular:0x151515})
 function batch(g,relative=false){
  g.updateWorldMatrix(true,true)
@@ -52,11 +61,23 @@ function batch(g,relative=false){
    geo.setAttribute('color',new T.BufferAttribute(colors,3))
    material=surfaces
   }
-  if(!sets.has(material))sets.set(material,[])
-  sets.get(material).push(geo)
+  // Cull the world a few blocks at a time. Dynamic actors keep one local batch.
+  const [x,y,z]=o.matrixWorld.elements.slice(12,15)
+  const cell=relative?material.id:[material.id,Math.floor(x/48),Math.floor(z/48),y>31].join('/')
+  if(!sets.has(cell))sets.set(cell,{material,geometry:[]})
+  sets.get(cell).geometry.push(geo)
  })
  g.clear()
- for(const [material,geometry] of sets)mesh(relative?g:S,mergeGeometries(geometry),material,0,0,0)
+ for(const {material,geometry} of sets.values()){
+  const combined=mergeGeometries(geometry)
+  const piece=mesh(relative?g:S,combined,material,0,0,0)
+  if(!relative){
+   combined.computeBoundingBox()
+   if(combined.boundingBox.max.y<.2||combined.boundingBox.min.y>29||material.map)piece.castShadow=false
+   piece.matrixAutoUpdate=false
+   chunks.push(piece)
+  }
+ }
 }
 let dog=group(S,1.85,0,1.4),body=group(dog),head=group(body,0,.84,-.43),legs=[]
 ball(body,white,0,.54,0,.27,.3,.56)
@@ -80,6 +101,8 @@ ball(head,black,0,-.007,-.308,.143,.081,.132)
 ball(head,0xff7185,0,-.066,-.411,.073,.092,.04)
 for(let i of [-1,1])ball(head,white,i*.073,.054,-.324,.129,.114,.145)
 ball(head,black,0,.125,-.449,.102,.069,.061)
+// Limit shadow and colour passes to one mesh per moving part.
+for(const part of [head,tail,...legs])batch(part,true)
 let car=group(S),wheels=[],lights=[]
 box(car,black,0,.37,0,1.85,.22,4.14,.1)
 box(car,red,0,.676,0,2.04,.622,4.43,.22)
@@ -92,7 +115,8 @@ for(let i of [-1,1]){
 for(let j of [-1,1]){
 let hub=group(car,.945*i,.408,1.405*j),w=group(hub);wheels.push(w)
 for(let [r,d,c] of [[.405,0,black],[.293,.155,chrome],[.244,.169,dark],[.103,.194,chrome]])cyl(w,c,i*d,0,0,r,d? .035:.31,r,36).rotation.z=P/2
-for(let k=0;k<5;k++)box(w,chrome,i*.19,0,0,.027,.049,.491,.01).rotation.x=k*P/5
+for(let k=0;k<5;k++)box(w,chrome,i*.19,0,0,.027,.049,.491).rotation.x=k*P/5
+batch(w,true)
 }
 box(car,white,i*.26,1.048,-1.47,.273,.01,1.285)
 box(car,white,i*.26,1.09,1.62,.273,.012,.9)
@@ -111,19 +135,31 @@ for(let k=-1;k<=1;k++)lights.push(box(car,new T.MeshBasicMaterial({color:0xff382
 box(car,chrome,0,1.65,-.505,1.84,.069,.084,.025)
 box(car,new T.MeshPhongMaterial({color:0x87e5ff,transparent:true,opacity:.36}),0,1.33,-.683,1.78,.728,.022).rotation.x=.499
 mesh(car,new T.TorusGeometry(.23,.026,8,32),black,-.44,1.238,-.25).rotation.x=.47
+// Paint, wheel movement, windscreen and brake lights stay independent.
+const detailing=group(car)
+for(const part of [...car.children]){
+ if(part.isMesh&&part.material.isMeshPhongMaterial&&!part.material.transparent&&part.material!==mats[red])detailing.add(part)
+}
+batch(detailing,true)
+const signs=new Map()
 function sign(g,s,x,y,z,w,h,c,b,angle=0){
+const key=[s,c,b].join('|')
+if(!signs.has(key)){
 let a=document.createElement('canvas');a.width=512;a.height=128;let p=a.getContext('2d');p.fillStyle=b;p.fillRect(0,0,512,128);p.fillStyle=c;p.font='900 92px sans-serif';p.textAlign='center';p.fillText(s,256,98,480)
 let map=new T.CanvasTexture(a);map.colorSpace=T.SRGBColorSpace
-mesh(g,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}),x,y,z).rotation.y=angle}
+signs.set(key,new T.MeshBasicMaterial({map}))
+}
+mesh(g,new T.PlaneGeometry(w,h),signs.get(key),x,y,z).rotation.y=angle}
 sign(car,'WOOF',0,.714,2.227,.611,.241,'#122333','#ffcf33')
 let G=group(S),blocks=[],posts=[],bones=[]
 const sand=0xffd88b,stone=0xe6cfb2
 box(G,0x535566,50,-.22,0,120,.44,230)
 box(G,sand,-16,-.54,0,17,.6,230)
 box(G,stone,-7,-.06,0,4,.34,230)
-let sea=box(S,0x04bccc,140,-.62,0,960,.4,850);sea.castShadow=false
+const sea=ocean(S)
 let seed=121,rand=()=> (seed=seed*16807%2147483647)/2147483647
-for(let k=0;k<1100;k++)box(G,k%4?0x65ecee:white,-24-rand()*70,-.402,rand()*220-110,rand()*2,.01,.055+rand()*.16)
+// Preserve the seeded town layout after replacing the original wave meshes.
+for(let k=0;k<1100*4;k++)rand()
 for(let z=-110;z<=110;z+=5){
 box(G,white,0,.01,z,.129,.012,2.38)
 for(let i of [-1,1])box(G,white,i*4.68,.01,z,.086,.01,5)
@@ -151,8 +187,11 @@ cyl(G,white,x,1,z,.049,2.52)
 cyl(G,z%2?0xff5842:gold,x,2.22,z,1.68,.68,.1,10)
 box(G,white,x+1,-.216,z,1.18,.08,2.6)
 }
+const sails=[]
 for(let z=-96;z<=96;z+=32){
-let boat=group(G,-32-rand()*17,0,z)
+const x=-32-rand()*17
+let boat=group(G,z?x:-76,0,z)
+sails.push([boat.position.x,z])
 box(boat,white,0,-.153,0,1.85,.75,5.51,.35)
 cyl(boat,dark,0,3,0,.045,7)
 rod(boat,white,[0,.98,1],[0,6.52,0],1.22,.01,3)
@@ -160,7 +199,13 @@ rod(boat,z%3?gold:red,[0,1,-1.23],[0,5.63,0],1,.01,3)
 }
 for(let i=0;i<50;i++){
 let a=i*2.4,r=sin(a)<0?407+rand()*50:266+rand()*50
-cyl(G,0x538793,153+r*cos(a),0,r*sin(a),42,15+rand()*48,4,8)
+// Leave a navigable channel between the offshore cliffs and the two islands.
+let x=153+r*cos(a),z=r*sin(a)
+if(x< -80)x=min(-133,x)
+else if(x>390)x=max(456,x)
+else if(z>155)z=max(253,z)
+else if(z< -300)z=min(-401,z)
+cyl(G,0x538793,x,0,z,42,15+rand()*48,4,8)
 let g=group(G,148+220*cos(a),32+rand()*25,203*sin(a))
 for(let j=-1;j<=1;j++)mesh(g,new T.SphereGeometry(1,10,6),white,j*6,0,0).scale.set(8,j?2:4,6)
 }
@@ -200,7 +245,7 @@ if(!x&&!z||x===100&&abs(z)===100)continue
 let b=group(S,x,1.27,z);bones.push(b)
 box(b,gold,0,0,0,1.3,.29,.26,.1)
 for(let i of [-1,1])for(let j of [-1,1])ball(b,gold,.64*i,.142*j,0,.218)
-b.rotation.z=.38}
+batch(b,true);b.rotation.z=.38}
 const fly=airport({G,S,box,cyl,ball,rod,group,batch,blocks,sign,white,red,dark,glass,gold,stone,palm,P})
 const spin=island({S,G,box,ball,cyl,rod,group,sign,batch,blocks,palm,white,stone,dark,gold,glass,red,P,colors,rand})
 const updatePeople=pedestrians({batch,S,group,box,cyl,white,dark,colors,P,car})
@@ -217,27 +262,35 @@ updatePeople.onCollision=patrol.report
 const music=soundtrack($)
 const lighting=coast({S,C,sun,sea,car,mats,glass,$,group,box,cyl,ball,patrol})
 const attacks=combat({note:music.note,report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked:(x,z,r)=>blocked(x,z,r)||vehicles.hit(x,z,r),group,box,ball,$})
-const jobs=activities({aircraft:()=>air,S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land})
+const jobs=activities({canSwap:()=>!air.active&&!boat.active&&(!drive||abs(v)<1&&!tricks.flying),aircraft:()=>air,boat:()=>boat,note:music.note,S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land})
 const smoke=Array.from({length:6},()=>ball(car,new T.MeshBasicMaterial({color:0x555565,transparent:true,opacity:.35,depthWrite:false}),0,0,0,.1))
 const tricks=stunts({S,G,box,group,batch,car,jobs,music,$})
 const air=flight({S,dog,car,vehicles,group,box,cyl,ball,rod,sign,blocked,jobs,white,dark,gold})
+const boat=marina({S,dog,car,vehicles,group,box,cyl,rod,sign,blocked,jobs,white,dark,gold,batch,sails})
+const driftButton=document.querySelector('#pad .drift')
+dashboard({$,R,car,dog,vehicles})
 onkeydown=e=>{
 if(e.code==='KeyM'&&!e.repeat){jobs.toggle();return}
 if(jobs.paused)return
-if(!drive&&!air.active&&!e.repeat)attacks.press(e.code)
+if(!drive&&!air.active&&!boat.active&&!e.repeat)attacks.press(e.code)
 keys[e.code]=1;if(e.repeat)return
-if(e.code==='KeyR'){clearInput();jobs.cancel('Free roam');patrol.stop();air.reset();reset();tricks.clear()}
+if(e.code==='KeyR'){clearInput();jobs.cancel('Free roam');patrol.stop();air.reset();boat.reset();reset();tricks.clear()}
 if(e.code==='KeyC')zoom=1-zoom
 if(e.code==='KeyH')help=!help
 if(e.code==='KeyE'&&!tricks.flying){
 if(air.active){clearInput();air.land();return}
+if(boat.active){
+ if(boat.dock()){clearInput();orbit=dog.rotation.y}
+ return
+}
+if(!drive&&boat.ready()){clearInput();orbit=0;boat.board();return}
 if(!drive&&air.ready()){clearInput();orbit=-1.52;air.board();return}
 if(!drive&&vehicles.nearest()){const target=vehicles.nearest();vehicles.take(target);jobs.toast((target.route?"Hijacked  ·  ":"Driving  ·  ")+vehicles.model.name);turn=v=slide=0}
 if(!drive&&distance()<3.65){releaseStick();drive=true;car.add(dog);dog.position.set(-.45,.875,.264);dog.rotation.y=0;orbit=0}
 else if(drive&&abs(v)<2){
 for(let i of [1,-1]){
 let p=car.localToWorld(new V(i*2,0,0))
-if(!blocked(p.x,p.z,.37)&&!vehicles.hit(p.x,p.z,.37)){releaseStick();keys.Space=keys.KeyW=keys.KeyS=0;drive=false;S.add(dog);dog.position.set(p.x,0,p.z);dog.rotation.y=car.rotation.y;v=slide=0;break}}}
+if(!blocked(p.x,p.z,.37)&&!vehicles.hit(p.x,p.z,.37)){releaseStick();keys.Space=keys.KeyW=keys.KeyS=0;drive=false;S.add(dog);dog.position.set(p.x,0,p.z);dog.rotation.y=car.rotation.y;turn=v=slide=0;break}}}
 }}
 onkeyup=e=>keys[e.code]=0
 let stickX=0,stickY=0,stickId=null,lookId,lastX,centerX,centerY
@@ -251,7 +304,7 @@ function releaseStick(){
 }
 function steer(e){
  if(stickId!==e.pointerId)return
- const x=centerX-e.clientX,y=drive?0:centerY-e.clientY
+ const x=centerX-e.clientX,y=drive||boat.active?0:centerY-e.clientY
  // Ramp from the neutral zone to full travel, even outside the ring.
  const radius=Math.hypot(x,y)
  const strength=min(1,max(0,(radius-6)/32))
@@ -289,15 +342,24 @@ R.domElement.onlostpointercapture=e=>{if(lookId===e.pointerId)drag=false}
 R.domElement.onpointermove=e=>{if(drag&&e.pointerId===lookId){orbit-=(e.clientX-lastX)*.009;lastX=e.clientX}}
 let ctx=$('map').getContext('2d')
 function map(p){
-let m=ctx;m.save();m.translate(150,150);m.rotate(cam);const scale=air.active?.78:2;m.scale(scale,scale);m.translate(-p.x,-p.z)
+let m=ctx;m.save();m.translate(150,150);m.rotate(cam);const scale=air.active||boat.active?.78:2;m.scale(scale,scale);m.translate(-p.x,-p.z)
 land(m);jobs.draw(m,true)
 for(let b of bones)if(b.visible){m.fillStyle='#ffc329';m.strokeStyle='#995808';m.beginPath();m.arc(b.position.x,b.position.z,2.9,0,7);m.fill();m.stroke()}
 if(!drive){m.fillStyle='#e32e31';m.fillRect(car.position.x-2,car.position.z-2,4,4)}
-vehicles.draw(m,p);patrol.draw(m);m.restore();m.save();m.translate(150,150);m.rotate(cam-(air.active?air.craft:drive?car:dog).rotation.y);m.fillStyle='white';m.strokeStyle='#17263b';m.lineWidth=5;m.beginPath();m.moveTo(0,-21);m.lineTo(15,16);m.lineTo(0,10);m.lineTo(-15,16);m.closePath();m.fill();m.stroke();m.restore()}
+vehicles.draw(m,p);patrol.draw(m);m.restore();m.save();m.translate(150,150);m.rotate(cam-(air.active?air.craft:boat.active?boat.craft:drive?car:dog).rotation.y);m.fillStyle='white';m.strokeStyle='#17263b';m.lineWidth=5;m.beginPath();m.moveTo(0,-21);m.lineTo(15,16);m.lineTo(0,10);m.lineTo(-15,16);m.closePath();m.fill();m.stroke();m.restore()}
 let lastHint,lastPrompt,lastSpeed,lastStreet
 let diff=a=>Math.atan2(sin(a),cos(a)),prev=performance.now()
+function drawScene(){
+ // Keep the streets readable from the helicopter.
+ S.fog.density=.009-.0028*min(1,max(0,(C.position.y-12)/46))
+ // Exponential fog hides objects beyond 240 m at road level. Cull by the closest
+ // point on the block so long bridges and roads never vanish early.
+ for(const mesh of chunks)mesh.visible=mesh.geometry.boundingBox.distanceToPoint(C.position)<2.16/S.fog.density
+ R.render(S,C)
+}
 function frame(now){
-music.update(drive,v,patrol.wanted,jobs.paused)
+const boating=boat.active,riding=drive||boating
+music.update(riding,boating?boat.speed:v,patrol.wanted,jobs.paused)
 for(const [i,puff] of smoke.entries()){
  puff.visible=vehicles.damaged>=60
  if(!puff.visible)continue
@@ -306,11 +368,15 @@ for(const [i,puff] of smoke.entries()){
  puff.scale.setScalar(.074+age*.21);puff.material.opacity=.52*(1-age)
 }
 if(jobs.paused){prev=now;requestAnimationFrame(frame);return}
-let dt=min(.08,(now-prev)/1000);prev=now;time+=dt
-let f=+(keys.KeyW||keys.ArrowUp||0)-(keys.KeyS||keys.ArrowDown||0),s=+(keys.KeyA||keys.ArrowLeft||0)-(keys.KeyD||keys.ArrowRight||0),a=drive?car:dog,p=a.position,h=a.rotation.y,oldH=h,dx=0,dz=0
+let dt=max(0,min(.08,(now-prev)/1000));prev=now;time+=dt
+let f=+(keys.KeyW||keys.ArrowUp||0)-(keys.KeyS||keys.ArrowDown||0),s=+(keys.KeyA||keys.ArrowLeft||0)-(keys.KeyD||keys.ArrowRight||0),a=boating?boat.craft:drive?car:dog,p=a.position,h=a.rotation.y,oldH=h,dx=0,dz=0
 s=s||stickX
-if(!drive)f=f||stickY
-$('pad').classList.toggle('driving',drive)
+if(!riding)f=f||stickY
+$('pad').classList.toggle('driving',riding)
+$('pad').classList.toggle('boating',boating)
+const brakeLabel=boating?'BRAKE':'DRIFT'
+if(driftButton.textContent!==brakeLabel)driftButton.textContent=brakeLabel
+boat.update(dt,f,s,keys.Space,time)
 $('pad').classList.toggle('airborne',air.active)
 if(air.active){
  air.update(dt,f,s,cam,time)
@@ -332,18 +398,18 @@ if(air.active){
  $('hint').innerHTML='W A S D　 Fly<br>Drag　 Look around<br>E　 Land on clear ground'
  $('speed').hidden=true
  lastPrompt=lastHint=lastStreet=null
- lighting(time,position,false);R.render(S,C);requestAnimationFrame(frame);return
+ lighting(time,position,false);drawScene();requestAnimationFrame(frame);return
 }
-vehicles.tick(dt,p,drive)
-if(drive){
-let brake=f*v<0
-v+=(brake?22:f<0?8:vehicles.model.power*jobs.boost*(1-vehicles.damaged*.0035))*f*dt
-v*=Math.exp(-dt*((keys.Space?1.32:f?.11:.75)+abs(v)*.011));v=max(-10,min(31,v))
-turn+=(s-turn)*(1-Math.exp(-9*dt))
-let yaw=vehicles.model.steer*turn*Math.sign(v)*min(abs(v)*.46,2.36)/(1+abs(v)*.035)*(keys.Space?1.52:1)
-a.rotation.y=h+=yaw*dt
-slide=(slide+v*yaw*dt)*Math.exp(-dt*(keys.Space?2:vehicles.model.grip))
-dx=-sin(h)*v+cos(h)*slide;dz=-cos(h)*v-sin(h)*slide
+vehicles.tick(dt,p,riding)
+if(boating){
+ h=boat.craft.rotation.y
+ if(!drag&&abs(boat.speed)>1)orbit*=Math.exp(-dt*3)
+}else if(drive){
+const motion=handle(dt,vehicles.model,jobs.boost*(1-vehicles.damaged*.0035),f,s,keys.Space,v,turn,slide,h)
+const {brake,yaw}=motion
+v=motion.v;turn=motion.turn;slide=motion.slide
+a.rotation.y=h=motion.heading
+dx=motion.dx;dz=motion.dz
 car.rotation.order='YXZ';car.rotation.z=-yaw*v*.002;car.rotation.x=brake?.045:-f*.014
 for(let w of wheels){w.rotation.x-=dt*v/.408;if(w.parent.position.z<0)w.parent.rotation.y=turn*.48}
 for(let l of lights)l.material.color.set(brake||keys.Space?0xff9871:0xef1a0b)
@@ -355,7 +421,7 @@ let speed=(keys.ShiftLeft?8:4.7)*min(1,Math.hypot(s,f));dx=-sin(angle)*speed;dz=
 function impact(){
  if(vehicles.crash(v)){
   music.note(130,.28,.22,'sawtooth',.16)
-  jobs.toast('Condition '+(100-vehicles.damaged)+'% · Repair in Jobs')
+  jobs.toast('Condition '+(100-vehicles.damaged)+'% · Repair in Garage')
  }
  v*=-.23;slide=0
 }
@@ -363,43 +429,46 @@ function hit(x,z){
 if(drive)return [-1.12,0,1.12].some(k=>blocked(x+k*sin(h),z+k*cos(h),1)||vehicles.hit(x+k*sin(h),z+k*cos(h),.94))
 let d=new V(x,0,z).sub(car.position).applyAxisAngle(new V(0,1,0),-car.rotation.y)
 return vehicles.hit(x,z,.32)||blocked(x,z,.37)||abs(d.x)<1.36&&abs(d.z)<2.52}
-if(drive&&hit(p.x,p.z))a.rotation.y=h=oldH;for(let k=0;k<4;k++){
+if(drive&&hit(p.x,p.z))a.rotation.y=h=oldH;for(let k=0;!boating&&k<4;k++){
 if(!hit(p.x+dx*dt/4,p.z))p.x+=dx*dt/4;else if(drive&&abs(dx)>abs(dz)){impact();break}
 if(!hit(p.x,p.z+dz*dt/4))p.z+=dz*dt/4;else if(drive&&abs(dz)>=abs(dx)){impact();break}}
 tricks.update(dt,drive,v,slide);spin(time);fly(time);updatePeople(dt,p,drive,v)
-if(patrol.update(dt,p,drive,drive?v:Math.hypot(dx,dz))){
+const speed=boating?boat.speed:v
+if(patrol.update(dt,p,riding,riding?speed:Math.hypot(dx,dz))){
+ if(boating)boat.reset()
  clearInput();jobs.cancel('Job failed');drive=false;S.add(dog);reset();tricks.clear()
  requestAnimationFrame(frame);return
 }
-let walk=!drive&&(s||f)
+let walk=!riding&&(s||f)
 legs.forEach((l,i)=>l.rotation.x=walk?sin(steps)*(i===1||i===2?.77:-.77):0)
 body.position.y=walk?.07*abs(cos(steps)):sin(time*3)*.011
-tail.rotation.z=.55*sin(time*10);head.rotation.y=!drive&&!walk&&distance()<3.65?-.76:0;head.rotation.z=.09*sin(time*2)
+tail.rotation.z=.55*sin(time*10);head.rotation.y=!riding&&!walk&&distance()<3.65?-.76:0;head.rotation.z=.09*sin(time*2)
 for(let b of bones)if(b.visible){b.rotation.y=time*1.7;b.position.y=1.25+.17*sin(time*3)
 if(Math.hypot(b.position.x-p.x,b.position.z-p.z)<(drive?2.45:1.28)){b.visible=false;music.note(540,.23,.14,"sine",2);jobs.earn(50);$('count').textContent=++score===12?'BAY CHAMP!':score+' / 12'}}
-cam+=diff(orbit+(drive?h:0)-cam)*(1-Math.exp(-dt*5))
-let focus=p.clone();focus.y=drive?1.12+car.position.y*.7:.9
-if(!drive&&distance()<3.65)focus.lerp(new V(car.position.x,1,car.position.z),C.aspect<.8?.76:.59)
-let d=(drive?6.85+abs(v)*.062:distance()<3.65?5.68:4.2)*(zoom?1.47:1)*max(1,1.23/C.aspect)
-let goal=focus.clone().add(new V(sin(cam)*d,d*(drive?.391:.285),cos(cam)*d))
+cam+=diff(orbit+(riding?h:0)-cam)*(1-Math.exp(-dt*5))
+let focus=p.clone();focus.y=boating?1.18:drive?1.12+car.position.y*.7:.9
+if(!riding&&distance()<3.65)focus.lerp(new V(car.position.x,1,car.position.z),C.aspect<.8?.76:.59)
+let d=(boating?8.6+abs(speed)*.067:drive?6.85+abs(v)*.062:distance()<3.65?5.68:4.2)*(zoom?1.47:1)*max(1,1.23/C.aspect)
+let goal=focus.clone().add(new V(sin(cam)*d,d*(boating?.45:drive?.391:.285),cos(cam)*d))
 for(let k=1;k<=20;k++){let q=focus.clone().lerp(goal,k/20);if(blocks.some(([x,z,w,d])=>abs(q.x-x)<w+.3&&abs(q.z-z)<d+.3)){goal.lerpVectors(focus,goal,max(.18,(k-1)/20));break}}
 C.position.lerp(goal,now<100||!C.position.length()?1:1-Math.exp(-dt*10));C.lookAt(focus)
-C.updateMatrixWorld();attacks.update(dt,drive,keys)
+C.updateMatrixWorld();attacks.update(dt,riding,keys)
 sun.position.copy(focus).add(new V(-32,46,19));sun.target.position.copy(focus)
-jobs.update(dt,p,drive,time,v);map(p)
+jobs.update(dt,p,drive,time,speed);map(p)
 let {x,z}=p
-const street=district(x,z)||(x<-8?'Ferry Pier':x<6?'Ocean Drive':abs(x-50)<5?'Palm Avenue':x>95?'East Quay':abs(z+100)<6?'Lighthouse Road':abs(z+50)<6?'Coral Street':abs(z)<6?'Pier Street':abs(z-50)<6?'Market Street':z>94?'South Beach':z<-55?'Old Port':x<50?(z<0?'Fountain Park':'Fish Market'):z>55?'Clock Square':z<0?'Rose Lane':'Shell Lane')
+const street=boating?'Salty · Speedboat':district(x,z)||(x<-8?'Ferry Pier':x<6?'Ocean Drive':abs(x-50)<5?'Palm Avenue':x>95?'East Quay':abs(z+100)<6?'Lighthouse Road':abs(z+50)<6?'Coral Street':abs(z)<6?'Pier Street':abs(z-50)<6?'Market Street':z>94?'South Beach':z<-55?'Old Port':x<50?(z<0?'Fountain Park':'Fish Market'):z>55?'Clock Square':z<0?'Rose Lane':'Shell Lane')
 if(street!==lastStreet){$('street').textContent=street;lastStreet=street}
-$("speed").style.bottom=help?"auto":"";$("speed").style.top=help?"18%":"";$("speed").hidden=!drive;const kmh=Math.round(abs(v)*3.6)
-if(drive&&lastSpeed!==kmh+vehicles.damaged*1000){
- lastSpeed=kmh+vehicles.damaged*1000
- $('speed').innerHTML=kmh+' <b>KM/H</b>'+(vehicles.damaged?'<i style="width:'+((100-vehicles.damaged)*.9)+'%"></i>':'')
+$("speed").style.bottom=help?"auto":"";$("speed").style.top=help?"18%":"";$("speed").hidden=!riding;const kmh=Math.round(abs(speed)*3.6)
+const damage=drive?vehicles.damaged:0
+if(riding&&lastSpeed!==kmh+damage*1000){
+ lastSpeed=kmh+damage*1000
+ $('speed').innerHTML=kmh+' <b>KM/H</b>'+(damage?'<i style="width:'+((100-vehicles.damaged)*.9)+'%"></i>':'')
 }
-const nearby=drive?null:vehicles.nearest()
-let msg=!drive&&air.ready()?'<kbd>E</kbd> Fly helicopter':drive?abs(v)<2&&!tricks.flying?'<kbd>E</kbd> Exit car':'':nearby?'<kbd>E</kbd> '+(nearby.route?'Hijack':'Take car'):distance()<3.65?'<kbd>E</kbd> Enter car':''
+const nearby=riding?null:vehicles.nearest()
+let msg=boating?(boat.label?'<kbd>E</kbd> '+boat.label:''):!drive&&boat.ready()?'<kbd>E</kbd> Board speedboat':!drive&&air.ready()?'<kbd>E</kbd> Fly helicopter':drive?abs(v)<2&&!tricks.flying?'<kbd>E</kbd> Exit car':'':nearby?'<kbd>E</kbd> '+(nearby.route?'Hijack':'Take car'):distance()<3.65?'<kbd>E</kbd> Enter car':''
 if(msg!==lastPrompt){lastPrompt=msg;$('promptBox').style.display=msg?'flex':'none';$('promptBox').innerHTML=msg}
-if(lastHint!==drive+2*help){lastHint=drive+2*help;$('hint').innerHTML=(drive?'W A S D　 Drive<br>Space　 Handbrake':'W A S D　 Move<br>F　 Punch　 ·　 G　 Shoot')+'<br>M　 Map & jobs<br>C　 Camera　 ·　 H　 Help'+(help?'<br>Drag　 Look around<br>Shift　 Run　 ·　 R　 Reset<br>Stop to exit with E<br>Collect 12 golden bones':'')}
-lighting(time,p,drive);R.render(S,C);if($('loading'))$('loading').remove();requestAnimationFrame(frame)}
+if(lastHint!==drive+2*help+4*boating){lastHint=drive+2*help+4*boating;$('hint').innerHTML=(boating?'W A S D　 Steer & throttle<br>Space　 Brake　 ·　 E　 Dock':drive?'W A S D　 Drive<br>Space　 Handbrake':'W A S D　 Move<br>F　 Punch　 ·　 G　 Shoot')+'<br>M　 Map & jobs<br>C　 Camera　 ·　 H　 Help'+(help?'<br>Drag　 Look around<br>Shift　 Run　 ·　 R　 Reset<br>Stop to exit with E<br>Collect 12 golden bones':'')}
+lighting(time,p,drive);drawScene();if($('loading'))$('loading').remove();requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
 
 function land(m){
@@ -407,5 +476,5 @@ m.fillStyle='#34bed4';m.fillRect(-300,-500,800,800);m.fillStyle="#fff5df";m.fill
 m.fillStyle='#f07723'
 for(const [x,z,side] of jumps)m.fillRect(x-(side?5:2),z-(side?2:5),side?10:4,side?4:10)
 m.fillStyle='#859fa6';m.fillRect(-45,-3,40,6);for(let [x,z,w,d] of blocks){m.fillStyle=w===6.5?"#6fb970":"#859fa6";m.fillRect(x-w,z-d,w*2,d*2)}
-air.draw(m)
+air.draw(m);boat.draw(m)
 }

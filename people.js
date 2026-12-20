@@ -7,7 +7,18 @@ export function pedestrians({batch,S,group,box,cyl,white,dark,colors,P,car}){
   box(body,skin,0,.76,0,.344,.4,.35)
   box(body,n%2?dark:0x64371c,0,.955,-.03,.389,.15,.41)
   box(body,dark,0,.802,.18,.36,.078,.036)
-  if(n%3===0)cyl(body,0xffc951,0,1.05,0,.325,.075)
+  if(n%3===0){
+   cyl(body,0xffc951,0,1.05,0,.325,.075)
+   cyl(body,0xf39530,0,1.13,0,.206,.115,.16,10)
+   box(body,white,0,.29,0,.492,.087,.302)
+  }else if(n%3===1){
+   box(body,shirt,0,1.01,0,.398,.125,.41)
+   box(body,shirt,0,.963,.205,.41,.035,.23)
+  }else{
+   box(body,0x784520,0,.782,-.173,.37,.31,.11)
+   box(body,0xea473d,0,.188,-.19,.41,.48,.18)
+  }
+  box(body,0x642e22,0,.673,.177,.084,.025,.02)
   batch?.(body,true)
   for(let i of [-1,1]){
    let leg=group(body,i*.126,-.035,0),arm=group(body,i*.31,.47,0)

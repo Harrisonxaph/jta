@@ -1,5 +1,6 @@
 import {causeway} from './airport.js'
-import {MeshBasicMaterial} from 'three'
+import {MeshBasicMaterial,MeshPhongMaterial,InstancedMesh,BoxGeometry,Object3D,Color} from 'three'
+import {harbor} from './harbor.js'
 
 export const bridges=[-100,0,100]
 export function outside(x,z,r){
@@ -45,8 +46,11 @@ export function island({S,G,box,ball,cyl,rod,group,sign,batch,blocks,palm,white,
   for(let x=107;x<145;x+=5)box(G,gold,x,.023,z,2.4,.01,.15)
  }
  for(let i of [-1,1]){
-  box(G,stone,i<0?244:250,.1,i*156,i<0?200:212,.26,1)
-  box(G,white,i<0?244:250,.78,i*156,i<0?200:212,.26,.26)
+  const spans=i<0?[[244,200]]:[[145.75,3.5],[254.25,203.5]]
+  for(const [x,w] of spans){
+   box(G,stone,x,.1,i*156,w,.26,1)
+   box(G,white,x,.78,i*156,w,.26,.26)
+  }
  }
  box(G,stone,356,.21,0,.86,.49,312)
  for(let z=-150;z<=150;z+=50){
@@ -57,7 +61,8 @@ export function island({S,G,box,ball,cyl,rod,group,sign,batch,blocks,palm,white,
   }
  }
  for(let z=-154;z<156;z+=4)if(bridges.every(b=>Math.abs(z-b)>7))box(G,stone,144,.29,z,.5,.72,3.98)
- for(let k=0;k<520;k++)box(G,k%3?0x61dfe8:white,109+rand()*32,-.4,rand()*300-150,rand()*2,.012,.07)
+ // Keep the original PRNG sequence for the buildings after removing water strips.
+ for(let k=0;k<520*3;k++)rand()
  batch(G)
  function lot(x,z,w,d){blocks.push([x,z,w/2,d/2])}
  function tower(x,z,w,d,h,c,label){
@@ -142,15 +147,34 @@ export function island({S,G,box,ball,cyl,rod,group,sign,batch,blocks,palm,white,
  box(G,dark,200,6,118,12.4,1.66,.25)
  for(const i of [-1,1])sign(G,'BAY EXPORTS',200,6,118+i*.135,10,1.49,'#ffde48','#192638',i<0?P:0)
  batch(G)
- const wheel=group(S,175,17,-25),seats=[]
- for(let i=0;i<16;i++){
+ const steamer=harbor({S,group,box,cyl,sign,batch,white,dark,gold,glass})
+ const wheel=group(S,175,17,-25)
+ const count=16
+ for(let i=0;i<count;i++){
   const a=i*P/8,b=a+P/8,y=14*Math.sin(a),z=14*Math.cos(a)
   rod(wheel,white,[0,0,0],[0,y,z],.087)
   rod(wheel,i%2?neon:bulb,[0,y,z],[0,14*Math.sin(b),14*Math.cos(b)],.29)
-  let seat=group(wheel,0,y,z)
-  seats.push(seat)
-  box(seat,colors[i%6],0,-1.3,0,3,1.18,1.83)
-  box(seat,glass,0,-.39,0,2.76,.81,1.72)
  }
- return t=>{wheel.rotation.x=t*.18;for(const seat of seats)seat.rotation.x=-wheel.rotation.x}
+ batch(wheel,true)
+ // The cabins stay upright. Instance their windows separately for night lighting.
+ const cabins=group(S,175,17,-25)
+ const seats=new InstancedMesh(new BoxGeometry(3,1.18,1.83),new MeshPhongMaterial(),count)
+ const pane=box(cabins,glass,0,0,0,2.76,.81,1.72)
+ const windows=new InstancedMesh(pane.geometry,pane.material,count)
+ cabins.clear();cabins.add(seats,windows)
+ const node=new Object3D()
+ for(let i=0;i<count;i++)seats.setColorAt(i,new Color(colors[i%6]))
+ for(const row of [seats,windows])row.castShadow=row.receiveShadow=true
+ return t=>{
+  steamer(t)
+  wheel.rotation.x=t*.18
+  for(let i=0;i<count;i++){
+   const angle=i*P/8-wheel.rotation.x
+   node.position.set(0,14*Math.sin(angle)-1.3,14*Math.cos(angle))
+   node.updateMatrix();seats.setMatrixAt(i,node.matrix)
+   node.position.y+=.91
+   node.updateMatrix();windows.setMatrixAt(i,node.matrix)
+  }
+  seats.instanceMatrix.needsUpdate=windows.instanceMatrix.needsUpdate=true
+ }
 }

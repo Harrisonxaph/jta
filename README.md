@@ -2,7 +2,7 @@
 
 ## Barkside Bay
 
-[Play in your browser](https://harrisonxaph.github.io/jta/) on a phone or computer with WebGL 2. Explore the waterfront as a Jack Russell and find all 12 golden bones.
+[Play in your browser](https://harrisonxaph.github.io/jta/) on a phone or computer with WebGL 2. No account is needed. Explore the waterfront as a Jack Russell and find all 12 golden bones.
 
 ![Barkside Bay](Barkside.jpg)
 
@@ -10,17 +10,13 @@ Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the
 
 ### Development
 
-With Node.js 22 installed, run `npm ci` and then `npm run build` to rebuild the standalone HTML from `game.js`, the imported modules and the `page` template.
+With Node.js 22 installed, run `npm ci` and then `npm run build` to rebuild the standalone HTML from `game.js`, the imported modules, `menu.css` and the `page` template.
 
 ### Phone controls
 
 Use the left stick to walk or steer. Hold Run while walking. Tap Enter car, hold Gas to drive, use Rev to brake and reverse, and hold Drift for tighter slides. Stop to exit. Swipe the scene to look around. Cam changes the zoom and Reset brings you back to Ocean Drive.
 
 Drive from the ferry pier to Fountain Park, explore Rose Lane and Shell Lane, or take Market Street to Clock Square. Pedestrians can be knocked over and get back up.
-
-### Tests
-
-Run `npm test` to check pedestrian collisions and recovery. Run `node phone.cjs` on Linux with Chromium installed at /usr/bin/chromium to check touch interactions in portrait and landscape.
 
 ### On foot and police chases
 
@@ -30,11 +26,25 @@ Hitting pedestrians on foot or with the convertible brings a police cruiser. The
 
 ### Across the bay
 
-Three bridges connect the old town to a second island. Try Sunset Bridge at the east end of Pier Street to reach Wonder Pier. Tap the minimap or Jobs, or press M, to pause and see both islands. Choose a job or tap a road for a custom route. Follow the purple line to the yellow marker.
+Three bridges connect the old town to a second island. Try Sunset Bridge at the east end of Pier Street to reach Wonder Pier. Tap the minimap to pause and see both islands. Use + and − to zoom, drag to pan, and tap a road to replace the current job with a custom route. Use Jobs or press M to choose a mission. Follow the purple line to the yellow marker.
 
 Walk up to traffic or a parked car and tap the prompt or press E. Hijacking an occupied car brings the police. Your old car stays where you left it. The Roadster, Comet, Ranger, Viper and Cab have different acceleration, steering and grip. Green dots mark parked cars.
 
-Nine repeatable jobs pay cash. The bank getaway requires losing the police, and Hot Wheels requires a Comet. Bones pay $50 each. Use the Jobs garage for a free respray or a $400 turbo. Cash, job checkmarks and the upgrade are saved in local browser storage when available.
+Ten repeatable jobs pay cash. Timed jobs show your personal best on the Jobs tab. The bank getaway requires losing the police, and Hot Wheels requires a Comet. Bones pay $50 each. Cash, completed jobs, best times, turbo and your car collection are saved in this browser when local storage is available.
+
+### Garage
+
+Open Jobs and choose Garage. Drag the car to rotate it, tap a colour for a free respray or spend $400 on a 27% acceleration boost across the fleet. If you like a car you found, shake off any police and tap Keep to add the model to your collection for $750. The Roadster is yours from the start. Paint choices for owned models are saved automatically.
+
+When stopped with an undamaged car and no wanted stars, tap Use to switch to the next model you own. That model becomes your starter when you return to the game. If you swap out of a stolen car, it goes back into traffic.
+
+### Speedboat and Tidal Rush
+
+![Salty approaching a race arch off Ocean Drive](Salty.jpg)
+
+Walk onto Ferry Pier and turn left at the speedboat sign before the helicopter. Tap Board speedboat or press E. Use Gas, Rev and Brake with the left stick, or steer with WASD and brake with Space. Come to a stop by an anchor and tap Dock or press E to go ashore. The green anchor shows where you left Salty. There are also landings at Container Port and the airport.
+
+Choose Tidal Rush in Jobs and steer through the first gold arch to start the 110-second clock. The pale blue arch previews the next turn. Complete all 25 gates to earn $1,300. To see the Bay Belle paddle steamer, look north from Sunset Bridge.
 
 ### After dark
 
@@ -52,8 +62,19 @@ The orange H marks your helicopter. Walk to the outer end of Ferry Pier, board w
 
 Start Export Order in Jobs. Approach an occupied vehicle on foot and press E or tap Hijack. Shake off the pursuit, then come to a stop inside the delivery marker at Bay Exports. You receive a Roadster and up to $1,150 depending on model and condition. The buyer only accepts vehicles taken from traffic.
 
-Hard collisions reduce acceleration and resale value. The bar under your speed shows remaining condition. Repair your current vehicle for $75 in Jobs.
+Hard collisions reduce acceleration and resale value. The bar under your speed shows remaining condition. Repair your current vehicle for $75 in the Garage.
 
 ### Verification
 
-Run `npm test` for the vehicle, pedestrian, combat, route, pursuit, job and jump simulations. The optional Chromium scripts use Playwright with the Linux Chromium executable. Run `node stick.cjs` to test multi-touch gestures and `node bay-test.cjs` to check flight, vehicle switching and trading. The latter uses test-only positioning and clock shortcuts.
+Run `npm test` for the vehicle, pedestrian, combat, route, pursuit, job, jump and drift simulations. This includes all five cars and a complete 25-gate speedboat run at 15, 30, 60 and 120 fps.
+
+The optional browser tests use Playwright with Chromium installed at `/usr/bin/chromium`. Run each with Node. The longer travel tests use positioning shortcuts.
+
+| Script | Coverage |
+| --- | --- |
+| `phone.cjs` and `stick.cjs` | Portrait and landscape input, touch cancellation, steering with gas |
+| `combat-test.cjs` | Aiming, impact, police response and entering a car |
+| `bay-test.cjs` | Flight, car theft, export trade and island views |
+| `boat-test.cjs` | Boarding, braking, docking, race restarts and saved rewards |
+| `dashboard-test.cjs` | Jobs, resprays, map, zoom and waypoint selection |
+| `collection-test.cjs` | Older saves, police lockout, keeping a painted car and switching models |

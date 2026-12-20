@@ -1,0 +1,103 @@
+#menu{width:min(94vw,920px);height:min(92dvh,670px);border:1px solid #5b7c8f;box-sizing:border-box;color:white;background:#0d2032;overflow:hidden;padding:0;border-radius:20px;box-shadow:0 12px 80px #040b19aa}
+#menu[open]{display:flex;flex-direction:column}
+#menu::backdrop{background:#031329ab}
+#menu *{box-sizing:border-box}
+#menu .bar,#menu nav,#mapTools,#parts{display:flex;gap:8px;align-items:center}
+#menu .bar{padding:15px 20px;background:#19354b}
+#menu .title{letter-spacing:-.03em;transform:rotate(-3deg);font-size:26px}
+#menu button{cursor:pointer;background:#23445d;color:#eef8ff;border:none;border-radius:9px;padding:9px 16px;font:18px B;touch-action:manipulation}
+#menu button:not(:disabled):hover,#menu button:focus-visible{background-color:#345d76}
+#menu button:active{transform:scale(.97)}
+#menu button:disabled{opacity:.55;cursor:default}
+#menu #wallet{margin-left:auto;color:#6bf7ba;margin-right:8px}
+#menu #close{background:#ffd73b;color:#10243a}
+#menu nav{border-bottom:1px solid #284456;padding:0 20px;gap:18px}
+#menu nav button{border-radius:0;background:transparent;padding:12px 4px;color:#a6bfd3;border-bottom:3px solid transparent}
+#menu nav [aria-pressed=true]{color:white;border-color:#ffda3a}
+#menu nav #abort{margin-left:auto;font-size:16px;color:#ff9e80}
+#completed{font-size:15px;color:#ffda3a}
+#menu section{display:none;min-height:0;flex:1;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+#menu[data-view=jobs] #contracts{display:block}
+#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:16px 20px}
+#list button{text-align:left;display:grid;position:relative;grid-template-columns:46px 1fr;grid-template-rows:auto 1fr;gap:4px 14px;padding:16px;align-items:start;background:#18364e;box-shadow:inset 0 0 0 1px #ffffff10;border-radius:14px;touch-action:pan-y}
+#list strong{font:21px B;display:flex;justify-content:space-between;align-items:center;gap:4px}
+#list strong b{font-size:17px;color:#67ebbf}
+#list small,#menu p,#menu .key{font:14px/1.35 Arial;color:#c2d6e5}
+#list svg{grid-row:span 2;width:46px;height:46px;border-radius:12px;padding:9px;background:var(--tone);stroke:#122b40;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#list button.done:before{content:'✓';position:absolute;left:48px;top:48px;font:bold 12px Arial;background:#6af0bf;border:2px solid #18364e;color:#091c28;border-radius:50%;padding:2px 4px}
+#menu[data-view=map] #navigation,#menu[data-view=garage] #workshop{display:grid;grid-template-columns:1.4fr 1fr}
+#mapWindow{overflow:hidden;position:relative;min-height:0;touch-action:none;background:#34bed4}
+#atlas{position:absolute;transform-origin:top left;cursor:crosshair;touch-action:none}
+#mapInfo,#service{padding:24px;align-self:center}
+#menu h2,#menu h3{margin:0 0 12px;font-weight:400}
+#menu .key{display:grid;grid-template-columns:14px auto 14px auto;align-items:center;gap:9px}
+.key i{width:12px;height:12px;border-radius:50%;background:#fff}
+.key i:nth-of-type(2){background:#ef433e;border-radius:2px}
+.key i:nth-of-type(3){background:#f07723;border-radius:2px}
+.key i:nth-of-type(4){background:#b97bff}
+#menu p{margin:12px 0}
+#mapTools button{min-width:44px}
+#studio{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(ellipse at 50% 49%,#4a7c90,#1c3e55 70%,#102d44);padding:18px;min-height:0}
+#studio h2{align-self:flex-start;margin:0;font-size:34px}
+#preview{width:100%;object-fit:contain;min-height:0;flex:1}
+#stats{width:100%;display:flex;gap:12px}
+#stats span{flex:1;color:#ebf9ff;font:16px B}
+#stats span:after,#health{display:block;content:'';margin-top:5px;height:5px;border-radius:6px;background:linear-gradient(90deg,#ffdc45 var(--val),#071b3199 var(--val))}
+#menu h3{font-size:22px}
+#menu h3 b{float:right;color:#75efbf}
+#paint{display:grid;gap:10px;grid-template-columns:repeat(4,1fr)}
+#paint button[value]{border-radius:9px;height:38px;border:2px solid #ffffff45}
+#paint button.chosen{box-shadow:0 0 0 2px #fff}
+#health{background:#24465b;margin-bottom:16px}
+#health i{display:block;height:100%;background:#75efbf;border-radius:6px}
+#parts button{flex:1}
+@media(max-height:550px),(max-width:680px){
+ #menu{height:96dvh;width:96vw;border-radius:14px}
+ #menu .bar{padding:7px 12px;gap:5px}
+ #menu .title{font-size:20px}
+ #wallet{font-size:19px}
+ #menu button{font-size:16px;padding:8px 11px}
+ #menu nav{gap:12px;padding:0 12px}
+ #menu nav button{padding:6px 3px}
+ #list{padding:10px;gap:8px}
+ #list button{grid-template-columns:36px 1fr;gap:4px 10px;padding:11px}
+ #list svg{width:36px;height:36px;padding:6px}
+ #list button.done:before{top:34px;left:34px}
+ #list strong{font-size:18px}
+ #list small,#menu p,#menu .key{font-size:13px}
+ #menu h3{font-size:18px;margin-bottom:6px}
+ #menu #service,#menu #mapInfo{padding:10px 15px}
+ #service p{margin:6px 0}
+ #health{margin-bottom:8px}
+ #paint{gap:6px}
+ #paint button[value]{height:29px}
+ #studio{padding:10px}
+ #studio h2{font-size:24px}
+ #menu[data-view=garage] #workshop{grid-template-columns:1fr 1fr}
+}
+@media(max-width:680px) and (orientation:portrait){
+ #menu .title{display:none}
+ #menu .bar{padding:10px}
+ #list{grid-template-columns:1fr}
+ #menu[data-view=map] #navigation,#menu[data-view=garage] #workshop{grid-template-columns:1fr;grid-template-rows:minmax(230px,1fr) auto}
+ #menu #mapInfo h2{display:none}
+ #mapTools{justify-content:center}
+ #paint button[value]{height:36px}
+}
+#preview{touch-action:none;cursor:grab;background:radial-gradient(ellipse 42% 16% at 50% 71%,#041425ab,transparent)}
+#preview:active{cursor:grabbing}
+@media(max-height:460px) and (orientation:landscape){
+ #menu[data-view=garage] #workshop{grid-template-rows:minmax(0,1fr)}
+ #service{max-height:100%;overflow:auto}
+ #service p:first-of-type{display:none}
+ #service p{font-size:12px}
+ #health{margin-bottom:6px}
+ #menu #parts button{padding:6px}
+}
+#list small span{display:inline-block;margin-left:6px;color:#75efbf;font-weight:bold}
+#collection{display:flex;gap:8px;margin-top:8px}
+#collection button{flex:1;background-color:#16695f;padding:9px 5px}
+@media(max-height:460px) and (orientation:landscape){
+ #service p{display:none}
+ #collection button{padding:6px}
+}

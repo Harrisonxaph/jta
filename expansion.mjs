@@ -42,6 +42,7 @@ const grid=route({x:0,z:0})
 for(const z of bridges)assert(grid.some(n=>n.x===130&&n.z===z))
 assert(outside(128,55,1))
 for(const [i,job] of jobs.entries()){
+ if(job.boat)continue // Open-water gates and dock approaches are covered in boat.mjs.
  const run=contract(i)
  let result,alarm=0
  for(const [x,z] of job.points){
@@ -80,3 +81,11 @@ for(const [x,z,side] of jumps){
  assert(!tricks.flying&&car.position.y===0&&money>initial)
 }
 console.log('All five ramp launches, landings and rewards passed')
+const prior=money
+car.position.set(0,0,50);tricks.clear()
+for(let i=0;i<60;i++){
+ car.position.z-=.25
+ tricks.update(1/60,true,15,i<40?4:0)
+}
+assert.equal(money-prior,20)
+console.log('10 metre slide, tyre trails and drift reward passed')

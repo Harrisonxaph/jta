@@ -1,32 +1,57 @@
 import {MeshBasicMaterial,MeshPhongMaterial} from 'three'
 
-// Breadth-first routes on a two-metre grid with clearance for the cruiser.
-export function roads(blocked){
- const cells=new Map()
+// The town layout is fixed once loaded. Build connectivity once, but keep the
+// police and GPS search state separate so each can follow its own destination.
+const graphs=new WeakMap()
+function streetGraph(blocked){
+ if(graphs.has(blocked))return graphs.get(blocked)
+ const index=new Map(),vertices=[]
  for(let x=-44;x<=354;x+=2)for(let z=-304;z<=154;z+=2){
-  if(!blocked(x,z,1.56))cells.set(x*512+z,{x,z,next:null,links:[]})
+  if(blocked(x,z,1.56))continue
+  index.set(x*512+z,vertices.length)
+  vertices.push({x,z,links:[]})
  }
- for(const [key,node] of cells)for(const step of [1024,-1024,2,-2]){
-  const n=cells.get(key+step)
-  if(n&&!blocked((node.x+n.x)/2,(node.z+n.z)/2,1.56))node.links.push(n)
- }
- function route(p){
-  let goal,dist=Infinity
-  for(const n of cells.values()){
-   n.steps=Infinity;n.next=null
-   const d=(p.x-n.x)**2+(p.z-n.z)**2
-   if(d<dist){dist=d;goal=n}
+ for(const [key,i] of index){
+  const node=vertices[i]
+  for(const step of [1024,2]){
+   const j=index.get(key+step)
+   if(j===undefined)continue
+   const other=vertices[j]
+   if(blocked((node.x+other.x)/2,(node.z+other.z)/2,1.56))continue
+   node.links.push(j)
+   other.links.push(i)
   }
+ }
+ // Keep the original direction priority for deterministic cruiser dispatch.
+ const rank=new Map([[1024,0],[-1024,1],[2,2],[-2,3]])
+ const key=n=>n.x*512+n.z
+ for(const n of vertices)n.links.sort((a,b)=>rank.get(key(vertices[a])-key(n))-rank.get(key(vertices[b])-key(n)))
+ graphs.set(blocked,vertices)
+ return vertices
+}
+export function roads(blocked){
+ const graph=streetGraph(blocked)
+ const cells=graph.map(({x,z},i)=>({x,z,i,next:null,steps:Infinity}))
+ const queue=[]
+ let previous
+ return p=>{
+  let goal,dist=Infinity
+  for(const n of cells){
+   const d=(p.x-n.x)**2+(p.z-n.z)**2
+   if(d<dist){dist=d;goal=n;if(d<1)break}
+  }
+  if(goal===previous)return queue
+  previous=goal
+  for(const n of queue){n.steps=Infinity;n.next=null}
   goal.steps=0
-  const queue=[goal]
-  for(const n of queue)for(const m of n.links)if(m.steps===Infinity){
-   m.next=n;m.steps=n.steps+1;queue.push(m)
+  queue.length=0;queue.push(goal)
+  for(const n of queue)for(const id of graph[n.i].links){
+   const m=cells[id]
+   if(m.steps===Infinity){m.next=n;m.steps=n.steps+1;queue.push(m)}
   }
   return queue
  }
- return route
 }
-
 export function police({S,car,box,sign,blocked,$,red,white,dark}){
  const route=roads(blocked)
  const unit=car.clone(),paint=new MeshPhongMaterial({color:0x102243})

@@ -39,7 +39,9 @@ export function airport({G,S,box,cyl,ball,rod,group,batch,blocks,sign,white,red,
  }
  box(G,stone,174,.43,-306,364,1,1)
  box(G,stone,174,.43,-206,332,1,1)
- for(const x of [-8,356])box(G,stone,x,.43,-256,1,1,100)
+ box(G,stone,356,.43,-256,1,1,100)
+ box(G,stone,-8,.43,-263.75,1,1,84.5)
+ box(G,stone,-8,.43,-211.25,1,1,10.5)
  for(let x=10;x<345;x+=20)palm(x,-208,5)
  function block(x,z,w,d){blocks.push([x,z,w/2,d/2])}
  for(let i=0;i<3;i++){

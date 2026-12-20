@@ -28,9 +28,8 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
   return cost
  }
  function value(){return Math.round([0,480,920,650,1150][current]*(1-damage*.006))}
- function sell(){
-  if(!stolen)return 0
-  const paid=value()
+ function restoreTraffic(){
+  if(!stolen)return
   const route=stolen
   const replacement=addCar(0,0,0,current,route,0,body.color.getHex())
   for(let offset=0;offset<800;offset+=12){
@@ -38,8 +37,19 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
    const q=replacement.g.position
    if(q.distanceTo(car.position)>65&&!others.some(o=>o!==replacement&&inside(o,q.x,q.z,2)))break
   }
-  damage=0;stolen=null
-  style(0,0xe51e21)
+  stolen=null
+ }
+ function switchCar(name,color){
+  const k=models.findIndex(model=>model.name===name)
+  if(k===-1)return
+  restoreTraffic()
+  style(k,color)
+ }
+ function sell(){
+  if(!stolen)return 0
+  const paid=value()
+  damage=0
+  switchCar('Roadster',models[0].color)
   return paid
  }
  function trim(g,k,paint){
@@ -66,6 +76,7 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
  function style(k,color){
   current=k
   paint(color)
+  custom.traverse(part=>part.geometry?.dispose())
   custom.clear()
   trim(custom,k,body)
  }
@@ -76,12 +87,21 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
   box(g,dark,0,.99,.14,1.71,.26,1.92)
   box(g,glass,0,1.35,-.61,1.78,.65,.12).rotation.x=.36
   for(let i of [-1,1]){
-   for(let j of [-1,1])cyl(g,0x151925,i*.96,.39,j*1.39,.394,.3,.394,12).rotation.z=PI/2
+   for(let j of [-1,1]){
+    cyl(g,0x151925,i*.96,.39,j*1.39,.394,.3,.394,14).rotation.z=PI/2
+    cyl(g,0xb7c7cf,i*1.12,.39,j*1.39,.246,.035,.246,10).rotation.z=PI/2
+    cyl(g,dark,i*1.14,.39,j*1.39,.12,.02,.12,8).rotation.z=PI/2
+   }
+   box(g,0xbdced6,i*1.01,.92,.35,.035,.055,.28)
+   box(g,color,i*1.08,1.15,-.57,.22,.15,.19)
    box(g,white,.66*i,.8,-2.17,.48,.21,.08)
    box(g,red,.66*i,.8,2.17,.48,.2,.08)
    box(g,dark,.46*i,1.28,.65,.66,.55,.18)
   }
   trim(g,k,color)
+  box(g,dark,0,.68,-2.176,.73,.23,.04)
+  box(g,0xbdced6,0,.46,2.17,1.9,.105,.05)
+  box(g,0xffd137,0,.76,2.18,.52,.2,.04)
   const driver=group(g,-.45,1.25,0)
   ball(driver,0xe29d6b,0,.17,0,.188,.23,.2)
   box(driver,dark,0,.37,0,.35,.12,.36)
@@ -103,7 +123,7 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
  // Separate lanes for the seafront, cross-bay traffic and the island loops.
  for(const [i,route] of [[-2,-52,54,104],[48,-98,50,146],[2,-98,146,96],[102,2,146,96],[152,-148,146,96],[202,-48,146,96],[152,52,196,96]].entries()){
   for(let j=0;j<3;j++){
-   const o=addCar(0,0,0,1+(i+j)%4,route,(i===0?36:20)+j*(route[2]+route[3])*2/3)
+   const o=addCar(0,0,0,1+(i+j)%4,route,(i===0&&j!==2?36:20)+j*(route[2]+route[3])*2/3)
    move(o)
   }
  }
@@ -196,5 +216,5 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
    m.fillRect(o.g.position.x-1.6,o.g.position.z-1.6,3.2,3.2)
   }
  }
- return {get damaged(){return damage},crash,repair(){damage=0},sell,get offer(){return stolen?value():0},locate,spawn,hit,nearest,take,tick,paint,draw,get model(){return models[current]}}
+ return {switchCar,get color(){return body.color.getHex()},get damaged(){return damage},crash,repair(){damage=0},sell,get offer(){return stolen?value():0},locate,spawn,hit,nearest,take,tick,paint,draw,get model(){return models[current]}}
 }

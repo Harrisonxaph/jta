@@ -87,7 +87,7 @@ export function coast({S,C,sun,sea,car,mats,glass,$,group,box,cyl,ball,patrol}){
   hemi.groundColor.set(0xffdaca).lerp(nightFog,night*.9)
   lamps.visible=night>.01;pool.opacity=night*.4;halo.opacity=night*.91
   mats[glass].emissive.set(0xffb254).multiplyScalar(night**2*.46)
-  sea.material.color.set(0x04bccc).lerp(nightFog,night*.87)
+  sea(t,night)
   headlights.intensity=drive?night*170:0
   heli.visible=beam.visible=foot.visible=patrol.level===3
   if(heli.visible){
