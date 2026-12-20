@@ -1,3 +1,4 @@
+import {plans} from './empire.js'
 import {story} from './syndicate.js'
 import {streetRace} from './motor.js'
 import {assignment,assignments,pier} from './biscuit.js'
@@ -18,7 +19,7 @@ export const jobs=[
  {name:'Skyline sprint',air:true,brief:'Fly the helicopter through the gold rings. The timer starts on takeoff.',reward:1600,limit:75,points:[[-39,0],[0,-78],[140,-100],[246,0],[325,100],[350,-152],[188,-285],[15,-156],[-39,0]]},
  {name:'Export order',export:true,brief:'Hijack moving traffic. Lose the police and stop at the dock buyer to trade for a Roadster. Damage lowers your payout.',reward:1400,points:[[200,124]]},
  {name:'Tidal rush',boat:true,brief:'Board the speedboat at the green anchor. Race around both islands. The first gold arch starts the clock.',reward:1300,limit:145,points:circuit},
- ...scores,...assignments,streetRace,...story
+ ...scores,...assignments,streetRace,...story,...plans
 ]
 export function contract(index){
  const job=jobs[index]
@@ -290,6 +291,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
      if(record)best[name]=seconds
      finish=' · '+(record?'Best ':'')+seconds.toFixed(2)+'s'
     }
+    if(active.job.ending)api.onHeist?.(active.job)
     earn(paid);cancel(name+'  +$'+paid+finish)
    }else if(result==='Time up')cancel(active.job.race?'Rival won · Retry in Jobs':result)
    else{
@@ -356,10 +358,11 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
   if(cash<n)return false
   cash-=n;save();return true
  }
- return {spend,get cash(){return cash},get rep(){return done.length},get collection(){return Object.keys(collection)},
+ const api={spend,get current(){return active},get cash(){return cash},get rep(){return done.length},get collection(){return Object.keys(collection)},
   deliver(name){if(!canSwap()||patrol.wanted||vehicles.damaged||!Object.hasOwn(collection,name))return false
    vehicles.switchCar(name,collection[name]);starter=name;save();return true},
   accept,handIn,notify:event=>active?.notify?.(event),
   get onJob(){return !!active},get returning(){return !!active?.returning},
   finished:job=>done.includes(jobs.indexOf(job)),get paused(){return panel.open},get boost(){return turbo?1.27:1},update,draw,earn,cancel,toggle,toast,navigate}
+ return api
 }

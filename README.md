@@ -8,6 +8,19 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 2.2 · Criminal Empire
+
+Open **Phone → Empire** and recruit Bruno for free. He tackles nearby rivals. Scroll to Lucky Star and pick a plan. You can play both endings on one save.
+
+- **The velvet key** pays $4,200. Share the haul at Vinyl Vault to unlock Partners and permanently double court income to $150 per court every two minutes.
+- **Crown jewels** pays $6,800. Expect a stronger police response and a longer escape over Sunset Bridge to earn Kingpin.
+- **Pip** costs $650. Release steering and brakes on the westbound Pier Street getaway to let him drive. Steer or brake to take over.
+- **Luna** costs $950. She fights beside Bruno. During a raid, send her from Empire to defend a court. She returns after two minutes.
+
+Rivals can attack after four minutes of free roaming with owned turf. Follow the orange warning and defeat the raiders, then hold the ring on foot for two seconds. You have 100 seconds before the court changes hands. Jobs and shop robberies pause the countdown. Lost courts can be reclaimed.
+
+Buy Motor Mile Motors or Neon Club in Empire for regular income. Open Property to decorate a home with a velvet lounge or arcade cabinet.
+
 ### 2.1.1 · Bumper contact
 
 Hold Gas or W to nudge a parked car or traffic forward at up to 11.5 km/h. Pushing a queue is slower. Bikes push more slowly too. A hard hit still damages your ride. If the lead car reaches a wall, reverse and change direction. Displaced traffic yields briefly before rejoining its lane.
@@ -108,7 +121,7 @@ Three bridges connect the old town to a second island. Try Sunset Bridge at the 
 
 Walk up to traffic or a parked car and tap the prompt or press E. Hijacking an occupied car brings the police. Your old car stays where you left it. The Roadster, Comet, Ranger, Viper and Cab have different acceleration, steering and grip. Green dots mark parked cars.
 
-Twenty-three repeatable jobs pay cash. Timed jobs show your personal best on the Jobs tab. The bank getaway requires losing the police, and Hot Wheels requires a Comet. Bones pay $50 each. Cash, completed jobs, best times, turbo and your car collection are saved in this browser when local storage is available.
+Twenty-five repeatable jobs pay cash. Timed jobs show your personal best on the Jobs tab. The bank getaway requires losing the police, and Hot Wheels requires a Comet. Bones pay $50 each. Cash, completed jobs, best times, turbo and your car collection are saved in this browser when local storage is available.
 
 ### Getaways
 
@@ -169,6 +182,7 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | `bay-test.cjs` | Flight, car theft, export trade and island views |
 | `boat-test.cjs` | Boarding, braking, docking, race restarts and saved rewards |
 | `dashboard-test.cjs` | Jobs, resprays, map, zoom and waypoint selection |
+| `empire-test.cjs` | Touch controls, both heist endings, driver assist, purchases, income and reload |
 | `collection-test.cjs` | Older saves, police lockout, keeping a painted car and switching models |
 | `scores-test.cjs` | Pier Pressure pickup, police alarm, handoff and payout |
 | `chaos-test.cjs` | Street directions, riding, siren, wrecks, shop alarms, turf payouts and reloads |

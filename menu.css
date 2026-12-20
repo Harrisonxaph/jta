@@ -248,3 +248,26 @@
 #ui.onrail #map{pointer-events:none}
 #apps.home button:first-of-type{grid-column:1/-1;flex-direction:row;padding:6px;justify-content:center}
 #apps.home button:first-of-type i{height:30px;width:30px;font:20px B;border-radius:10px}
+#reel{width:min(94vw,670px);max-height:92dvh;background:#161933;color:#fff4d8;border:1px solid #feab7f66;border-radius:20px;padding:0;box-shadow:0 12px 64px #010013aa;overflow:auto;touch-action:pan-y}
+#reel::backdrop{background:#07081bca}
+#reel .strip{overflow:hidden;background:#262345}
+#reel svg{display:block;width:100%}
+#reel[open] .escape{animation:rollIn 1.65s both cubic-bezier(.15,.7,.21,1)}
+#reel[open] .lane{animation:lane 550ms infinite linear}
+@keyframes rollIn{from{transform:translate(-130px,155px)}to{transform:translate(340px,155px)}}
+@keyframes lane{to{transform:translateX(-130px)}}
+.reelCopy{padding:18px 25px 22px}
+.reelCopy small{color:#ffa378;letter-spacing:.13em;font-size:16px}
+.reelCopy h2{margin:3px 0;font:clamp(35px,6vw,57px)/1 B;text-transform:uppercase}
+.reelCopy p{font:16px/1.42 Arial;color:#dddced;margin:10px 0 16px}
+.reelCopy div{display:flex;gap:12px;justify-content:flex-end}
+.reelCopy button{color:white;background:#323555;border:0;border-radius:10px;padding:9px 18px;font:21px B;cursor:pointer}
+.reelCopy #roll{background:#ffcb61;color:#211733}
+@media(max-height:500px) and (orientation:landscape){
+ #reel[open]{display:grid;grid-template-columns:42% 1fr}
+ #reel .strip svg{height:100%;object-fit:cover}
+ .reelCopy{padding:13px 15px}
+ .reelCopy p{font-size:14px}
+ .reelCopy h2{font-size:33px}
+}
+@media(prefers-reduced-motion:reduce){#reel[open] .lane{animation:none}#reel[open] .escape{animation:none;transform:translate(340px,155px)}}

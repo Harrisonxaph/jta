@@ -10,13 +10,19 @@
 - [x] Street fights, thefts, police foot pursuits and recoverable cash
 - [x] Five Bay Metro stops, ride camera, map and phone directions
 
+## 2.2 · Criminal Empire
+
+- [x] Recruit Bruno, Pip and Luna for protection, getaway driving and remote defense
+- [x] Rival takeovers, court defense and saved territory
+- [x] Nightclub and dealership income, home furnishings
+- [x] Two casino plans with animated briefings, endings and saved decisions
+
 ## Upcoming releases
 
 These are design targets. No release dates or unattended builds are scheduled.
 
 | Release | Playable goal | Backlog and acceptance check |
 | --- | --- | --- |
-| 2.2 · Criminal Empire | Recruit a crew and complete a heist with them | Bodyguards, getaway drivers, rival takeovers, nightclub and dealership income, furniture, cutscenes and branching endings. Save and restore crew, turf and decisions. |
 | 2.3 · Beyond the Bay | Travel to a new region by road, boat or air | Paradise Island, Barkshire Mountains, Metro City, Dusty Plains, Smuggler’s Cove and Motorsport Park. Stream distant regions and check routes, collision, race gates and map coverage. |
 | 2.4 · Vehicle overhaul | Shop for, modify and race 30+ vehicles | Dealerships, auctions, planes, jet skis, monster trucks, dirt bikes, quads, suspension, tyre smoke, burnouts, doors, detachable parts and dashboard views. Compare handling across frame rates. |
 | 2.5 · Combat and response | Play both sides of a pursuit | Cover, improved sights, ragdolls, searchlights, breakable glass and fences, surrender, prison breaks, police shifts, ambulance calls and firefighting. Test failure and recovery in every role. |

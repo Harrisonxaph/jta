@@ -17,18 +17,74 @@ export function streets({S,people,patrol,vehicles,blocked,jobs,music,$}){
   if(Array.isArray(data))won=crews.map(c=>c.name).filter(n=>data.includes(n))
  }catch{}
  const tills=shops.map(s=>({...s,cool:0,ring:ring(s,1.8,0x50ffae)}))
- const turf=crews.map((c,i)=>{
+ function guardsFor(place){
+  const n=2+crews.findIndex(c=>c.name===place.name)
+  for(let k=0;k<n;k++){
+   const a=k*Math.PI*2/n
+   const guard=place.guards[k]||people.recruit(place.x+7*Math.cos(a),place.z+6*Math.sin(a),place.color)
+   guard.weapon=k%2?2:1
+   guard.down=0;guard.defeated=false;guard.body.rotation.x=guard.body.position.z=0
+   guard.root.position.set(guard.x,.12,guard.z)
+   place.guards[k]=guard
+  }
+ }
+ const turf=crews.map(c=>{
   const place={...c,owned:won.includes(c.name),ring:ring(c,3,c.color),guards:[]}
-  if(!place.owned){
-   for(let k=0;k<i+2;k++){
-    const a=k*Math.PI*2/(i+2)
-    const guard=people.recruit(c.x+7*Math.cos(a),c.z+6*Math.sin(a),c.color)
-    guard.weapon=k%2?2:1
-    place.guards.push(guard)
-   }
-  }else place.ring.material.color.set(0x48ffc4)
+  if(!place.owned)guardsFor(place)
+  else place.ring.material.color.set(0x48ffc4)
   return place
  })
+ let raid=null,peace=240,sent=0,next=0
+ function saveTurf(){
+  try{
+   localStorage.setItem('bay-turf',JSON.stringify(won))
+   localStorage.setItem('bay-raid',JSON.stringify({name:raid?.name,left:raid?.left,next,sent,peace}))
+  }catch{}
+ }
+ function invade(a,seconds=100){
+  raid=a;a.left=seconds
+  a.ring.material.color.set(0xff841e);guardsFor(a)
+ }
+ try{
+  const state=JSON.parse(localStorage.getItem('bay-raid'))
+  if(state){
+   next=state.next||0;sent=state.sent||0;peace=state.peace??240
+   const area=turf.find(a=>a.owned&&a.name===state.name)
+   if(area)invade(area,state.left)
+  }
+ }catch{}
+ function settle(defended){
+  const a=raid
+  if(!defended){
+   a.owned=false;won=won.filter(n=>n!==a.name)
+   guardsFor(a);jobs.toast(a.name+' reclaimed their court')
+  }else{
+   for(const g of a.guards){g.defeated=true;g.root.visible=false}
+   jobs.toast(a.name+' · Court defended')
+  }
+  a.ring.material.color.set(defended?0x48ffc4:a.color)
+  raid=null;hold=0;peace=240;saveTurf()
+ }
+ function dispatch(){
+  if(raid){sent=120;settle(true)}
+ }
+ function raids(dt){
+  const away=sent>0
+  sent=Math.max(0,sent-dt)
+  if(away&&!sent)saveTurf()
+  const interval=Math.ceil(peace/15)
+  if(!won.length||jobs.onJob||bag)return
+  if(raid){
+   const before=Math.ceil(raid.left)
+   raid.left-=dt
+   if(raid.left<=0)settle(false)
+   else if(before!==Math.ceil(raid.left)&&before%5===0)saveTurf()
+  }else if((peace-=dt)<=0){
+   invade(turf.find(a=>a.name===won[next++%won.length]))
+   jobs.toast('Court under attack · Phone → Empire')
+   saveTurf()
+  }else if(Math.ceil(peace/15)!==interval)saveTurf()
+ }
  let till=null,bag=null,clock=0,hold=0,hearts=3,immune=0,dividend=0
  function reset(){
   till=bag=null;clock=hold=immune=0;hearts=3
@@ -42,7 +98,7 @@ export function streets({S,people,patrol,vehicles,blocked,jobs,music,$}){
  }
  function crewFight(area,dt,p,onFoot,d){
   const {guards,name}=area
-  if(area.owned)return d<12?name+' · Yours':''
+  if(area.owned&&area!==raid)return d<12?name+' · Yours':''
   if(d>38){
    for(const w of guards){
     w.root.position.set(w.x,.12,w.z)
@@ -56,9 +112,10 @@ export function streets({S,people,patrol,vehicles,blocked,jobs,music,$}){
    if(!onFoot||d>3){hold=0;return 'Claim the ring on foot'}
    hold+=dt
    if(hold<2)return 'Taking turf · '+Math.floor(hold*50)+'%'
+   if(area===raid){settle(true);return 'Court defended'}
    area.owned=true;area.ring.material.color.set(0x48ffc4)
    won.push(name)
-   try{localStorage.setItem('bay-turf',JSON.stringify(won))}catch{}
+   saveTurf()
    jobs.earn(area.cash);jobs.toast('Turf secured · +$'+area.cash)
    music.note(450,.45,.2,'sine',2);hold=0
    return ''
@@ -93,8 +150,9 @@ export function streets({S,people,patrol,vehicles,blocked,jobs,music,$}){
  }
  function tick(dt,p,onFoot){
   let message=''
+  raids(dt)
   immune-=dt
-  if(won.length&&(dividend+=dt)>=120){dividend=0;jobs.earn(won.length*75)}
+  if(won.length&&(dividend+=dt)>=120){dividend=0;jobs.earn(won.length*(api.partners?150:75))}
   for(const s of tills){
    s.cool=Math.max(0,s.cool-dt)
    if(s.cool&&onFoot&&distance(p,s)<3)message='Till reopens in '+Math.ceil(s.cool)+'s'
@@ -119,19 +177,19 @@ export function streets({S,people,patrol,vehicles,blocked,jobs,music,$}){
   for(const area of turf){
    const d=distance(p,area)
    area.ring.visible=d<55
-   if(d<=18&&!area.owned)contest=true
+   if(d<=18&&(!area.owned||area===raid))contest=true
    const status=crewFight(area,dt,p,onFoot,d)
    if(status)message=status
   }
   if(!contest){hold=0;hearts=3}
-  $('event').textContent=message
+  $('event').textContent=message||(raid&&!jobs.onJob?raid.name+' · Defend '+Math.ceil(raid.left)+'s · Phone → Empire':'')
  }
  function draw(m){
   for(const a of turf){
-   m.fillStyle=a.owned?'#15b88b':a.ring.material.color.getStyle()
+   m.fillStyle=a===raid?'#ff841e':a.owned?'#15b88b':a.ring.material.color.getStyle()
    m.fillRect(a.x-14,a.z-14,28,28)
    m.fillStyle='#172133';m.font='bold 9px sans-serif';m.textAlign='center'
-   m.fillText(a.owned?'OK':'X',a.x,a.z+3)
+   m.fillText(a===raid?'!':a.owned?'OK':'X',a.x,a.z+3)
   }
   for(const s of tills){
    m.fillStyle=s.cool?'#67778c':'#007f55'
@@ -149,7 +207,7 @@ export function streets({S,people,patrol,vehicles,blocked,jobs,music,$}){
    button.onclick=()=>jobs.navigate(point)
    list.append(button)
   }
-  for(const a of turf)link(a.name,a.owned?'Claimed · $75 every 2 min':a.guards.length+' rivals · $'+a.cash,[a.x,a.z],a.ring.material.color.getStyle())
+  for(const a of turf)link(a.name,a===raid?'Defend · '+Math.ceil(a.left)+'s':a.owned?'Claimed · $'+(api.partners?150:75)+' every 2 min':a.guards.length+' rivals · $'+a.cash,[a.x,a.z],a.ring.material.color.getStyle())
   for(const s of tills)link(s.name,s.cool?'Reopens in '+Math.ceil(s.cool)+'s':'$'+s.cash+' · '+'★'.repeat(s.stars),[s.x,s.z],'#48faba')
   link('Bay Hospital','Health packs nearby',stations.hospital,'#ef3955')
   link('Police Station','Armor nearby',stations.police,'#2077dd')
@@ -158,5 +216,6 @@ export function streets({S,people,patrol,vehicles,blocked,jobs,music,$}){
    if(q)link(name,detail,[q.x,q.z],'#ffbf42')
   }
  }
- return {tick,reset,draw,rob,menu,get prompt(){return till&&!bag?'Rob · $'+till.cash:''}}
+ const api={turf,dispatch,get sent(){return sent>0},get held(){return won.length},get raid(){return raid},tick,reset,draw,rob,menu,get prompt(){return till&&!bag?'Rob · $'+till.cash:''}}
+ return api
 }

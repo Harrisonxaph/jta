@@ -37,6 +37,35 @@ export function interiors({S,R,C,dog,body,legs,head,tail,group,box,cyl,ball,sign
 
  // Build each space only on the first visit. Every solid prop registers its
  // footprint here so the floor plan and collision map stay in sync.
+ const decor=new Map()
+ function furnish(v,name){
+  if(!decor.has(v))decor.set(v,new Set())
+  if(decor.get(v).has(name))return
+  decor.get(v).add(name)
+  if(rooms.has(v))addPiece(rooms.get(v),name)
+ }
+ function addPiece({room,solids},name){
+  const g=group(room)
+  if(name==='Velvet lounge'){
+   const wine=0x9b264e
+   box(g,wine,-2.3,.42,5.9,3.54,.63,1.3,.13)
+   box(g,wine,-2.3,1,6.45,3.54,.99,.31,.12)
+   for(const i of [-1,1]){
+    box(g,wine,-2.3+i*1.6,.89,5.92,.38,.53,1.26,.11)
+    box(g,0xffcb65,-2.3+i*.96,1.02,6.05,.61,.62,.27,.11).rotation.z=i*.18
+   }
+   solids.push([-2.3,5.9,2.13,1.05])
+  }else{
+   box(g,0x263059,3,1,5.88,1.45,2.02,.92,.07)
+   box(g,0xb53369,3,1.8,5.33,1.52,1.58,.27,.05)
+   sign(g,'BAY 88',3,2.3,5.17,1.36,.37,'#ffe791','#341937',Math.PI)
+   sign(g,'▲  ●  ▲',3,1.72,5.17,1.2,.69,'#7affe4','#131537',Math.PI)
+   box(g,0x272339,3,1.21,5.13,1.46,.17,.6)
+   for(const i of [-1,1])ball(g,0xff5447,3+i*.37,1.36,5,.098)
+   solids.push([3,5.75,1.11,1.25])
+  }
+  batch(g,true)
+ }
  function build({name,kind}){
   const room=new Scene(),g=group(room),solids=[],animate=[]
   const bar=kind==='bar',casino=kind==='casino',shop=kind==='shop',villa=kind==='villa'
@@ -299,7 +328,10 @@ export function interiors({S,R,C,dog,body,legs,head,tail,group,box,cyl,ball,sign
 
  function enter(venue){
   if(current||!venues.includes(venue))return false
-  if(!rooms.has(venue))rooms.set(venue,build(venue))
+  if(!rooms.has(venue)){
+   rooms.set(venue,build(venue))
+   for(const name of decor.get(venue)||[])addPiece(rooms.get(venue),name)
+  }
   streetPosition=dog.position.clone();streetRotation=dog.rotation.clone()
   streetEye=C.position.clone();streetView=C.quaternion.clone()
   current=venue
@@ -357,5 +389,5 @@ export function interiors({S,R,C,dog,body,legs,head,tail,group,box,cyl,ball,sign
   return venues.find(v=>Math.hypot(v.x-p.x,v.z-p.z)<2.25||
    (abs(v.x-p.x)<1.86&&p.z>=v.z-3&&p.z<v.z))||null
  }
- return {get active(){return current},near,enter,tick,leave,draw}
+ return {furnish,get active(){return current},near,enter,tick,leave,draw}
 }

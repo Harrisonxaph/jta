@@ -3,6 +3,7 @@ import {railway,railStops} from './railway.js'
 import {marine} from './marine.js'
 import {signals} from './signals.js'
 import {streetLife} from './life.js'
+import {empire} from './empire.js'
 import {mobile} from './mobile.js'
 import {dogStyle} from './atmosphere.js'
 import {districtMap} from './districts.js'
@@ -291,7 +292,8 @@ for(const stop of railStops)blocks.push([stop.x,stop.z+1.1,1.8,.74])
 const lightsAt=signals({S,group,box,batch,white,dark})
 const wildlife=marine({S,group,box,ball,cyl,rod,batch,white,dark,gold})
 const city=streetLife({S,group,box,ball,cyl,batch,white,dark,people:updatePeople,blocked,jobs,vehicles,music})
-const phone=mobile({city,$,clearInput,jobs,vehicles,arms,style,lighting,rooms,patrol,quality(level){
+const pack=empire({S,group,box,cyl,ball,batch,dog,car,people:updatePeople,blocked,vehicles,jobs,$,clearInput,streets:sceneEvents})
+const phone=mobile({pack,city,$,clearInput,jobs,vehicles,arms,style,lighting,rooms,patrol,quality(level){
  resolution=level==='High'?2:level==='Low'?.78:0
  R.shadowMap.enabled=level!=='Low';onresize()
 },recall(v){
@@ -302,7 +304,7 @@ let view=0
 const driftButton=document.querySelector('#pad .drift')
 dashboard({$,R,car,dog,vehicles,sceneEvents})
 onkeydown=e=>{
-if(don.paused)return
+if(don.paused||pack.paused)return
 if(rail.active){
  if(!e.repeat&&e.code==='KeyE')rail.use()
  if(!e.repeat&&e.code==='KeyC')orbit+=P
@@ -422,7 +424,7 @@ function drawScene(){
 }
 function frame(now){
 const boating=boat.active,riding=drive||boating
-const paused=jobs.paused||don.paused||phone.paused
+const paused=pack.paused||jobs.paused||don.paused||phone.paused
 music.update(riding,boating?boat.speed:v,patrol.wanted||drive&&vehicles.siren,paused)
 for(const [i,puff] of smoke.entries()){
  puff.visible=vehicles.damaged>=60
@@ -444,6 +446,7 @@ time+=dt;phone.tick(dt)
 rail.tick(dt)
 $('ui').classList.toggle('onrail',rail.active)
 const hero=air.active?air.craft.position:boating?boat.craft.position:drive?car.position:dog.position
+pack.tick(dt,hero,!rail.active&&!riding&&!air.active)
 lightsAt(time,hero);wildlife(time,hero)
 if(rail.active){
  vehicles.tick(dt,hero,true,lighting.night)
@@ -468,6 +471,10 @@ const boost=vehicles.nitro(dt,drive&&!!(keys.ShiftLeft||keys.ShiftRight)&&f>0&&!
 $('nitro').textContent='N₂O '+Math.round(vehicles.charge)
 s=s||stickX
 if(!riding)f=f||stickY
+if(drive){
+ const command=pack.drive(s||f<0||keys.Space,v,h)
+ if(command){f=command.f;s=command.s}
+}
 $('ui').classList.toggle('driving',riding)
 $('pad').classList.toggle('driving',riding)
 $('pad').classList.toggle('boating',boating)

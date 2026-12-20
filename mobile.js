@@ -4,7 +4,7 @@ import {venues} from './interiors.js'
 import {weapons} from './arsenal.js'
 import {weatherOptions,outfits,accessories} from './atmosphere.js'
 import {streetRace} from './motor.js'
-export function mobile({city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
+export function mobile({pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
  let data={}
  try{data=JSON.parse(localStorage.getItem('bay-phone'))||{}}catch{}
  const owned=data.owned ??= {},storage=data.storage ??= {}
@@ -37,6 +37,9 @@ export function mobile({city,$,clearInput,jobs,vehicles,arms,style,lighting,qual
    obj[key]=values[(values.indexOf(obj[key]??values[0])+1)%values.length];save();apply();show(view)
   },'↻')
  }
+ function empireScreen(){
+  pack.menu({item,label,route,buy,close,show,owned,addRent:n=>data.rent=(data.rent||0)+n})
+ }
  function show(tab){
   const scroll=view===tab?list.scrollTop:0
   view=tab
@@ -47,7 +50,7 @@ export function mobile({city,$,clearInput,jobs,vehicles,arms,style,lighting,qual
   if(tab==='Home'){
    const next=story.find(j=>!jobs.finished(j))
    label(next?'New lead · '+next.who+' — '+next.name:'Story complete · King of the Bay')
-   for(const [glyph,title,desc] of [['M','City','Metro & news'],['☎','Contacts','Story'],['➤','Map','Waypoints'],['★','Jobs','Contracts'],['⌂','Property','Empire'],['⚑','Garage','Mods & races'],['✦','Store','Gear & style'],['☀','Settings','Play & weather'],['♫','Radio',$('audio').textContent],['◷','Time',$('sky').textContent]]){
+   for(const [glyph,title,desc] of [['♛','Empire','Crew & heists'],['M','City','Metro & news'],['☎','Contacts','Story'],['➤','Map','Waypoints'],['★','Jobs','Contracts'],['⌂','Property','Homes'],['⚑','Garage','Mods & races'],['✦','Store','Gear & style'],['☀','Settings','Play & weather'],['♫','Radio',$('audio').textContent],['◷','Time',$('sky').textContent]]){
     item(glyph,title,desc,()=>{
      if(title==='Time'||title==='Radio'){$(title==='Time'?'sky':'audio').click();show('Home')}
      else if(['Jobs','Map'].includes(title)){close();$(title.toLowerCase()).click()}
@@ -55,6 +58,8 @@ export function mobile({city,$,clearInput,jobs,vehicles,arms,style,lighting,qual
     })
    }
    label(['Rookie','Runner','Operator','Boss','Kingpin'][Math.min(4,Math.floor(jobs.rep/4))]+' · '+jobs.rep+' jobs cleared'+(jobs.rep>=4?' · Bounty active':''))
+  }else if(tab==='Empire'){
+   empireScreen()
   }else if(tab==='City'){
    label('Barkside Live · '+vehicles.period+' · '+vehicles.trafficCount+' vehicles in traffic')
    if(city.location)item('!',city.type,'Last reported position',()=>route(city.location),'GPS')
@@ -77,6 +82,10 @@ export function mobile({city,$,clearInput,jobs,vehicles,arms,style,lighting,qual
       if(!jobs.collection.includes(vehicles.model.name)){$('phoneMsg').textContent='Keep this car first';return}
       storage[v.name]=vehicles.model.name;save();show(view)
      })
+     for(const [name,price] of [['Velvet lounge',350],['Arcade cabinet',475]]){
+      const key=v.name+' · '+name
+      item('✦',name,v.name+' optional furniture',()=>buy(key,price,()=>rooms.furnish(v,name)),owned[key]?'✓':'$'+price)
+     }
      if(storage[v.name])item('↪','Recall '+storage[v.name],'Replace your current car while stationary',()=>{
       if(jobs.deliver(storage[v.name]))close();else $('phoneMsg').textContent='Stop, repair & lose police'
      })
@@ -113,6 +122,7 @@ export function mobile({city,$,clearInput,jobs,vehicles,arms,style,lighting,qual
  $('back').onclick=()=>show('Home')
  $('hangup').onclick=close
  $('phone').onclick=()=>{clearInput();show('Home');panel.showModal()}
+ for(const v of venues)for(const name of ['Velvet lounge','Arcade cabinet'])if(owned[v.name+' · '+name])rooms.furnish(v,name)
  apply()
  return {get paused(){return panel.open},get sensitivity(){return {Fast:1.5,Slow:.56}[data.sensitivity]||1},
   tick(dt){if(data.rent&&(elapsed+=dt)>=120){elapsed-=120;jobs.earn(data.rent)}}}

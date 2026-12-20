@@ -137,8 +137,45 @@ MENU_CSS
  <p>Slow motion · Tap a weapon or press 1–4 to swap.</p>
  <div id="slots"></div>
 </dialog>
+<dialog id="reel" aria-labelledby="reelTitle">
+ <div class="strip">
+  <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 720 228" role="img" aria-label="A red getaway car speeds past the Lucky Star at sunset">
+   <defs>
+    <linearGradient id="bayDusk" x2="0" y2="1"><stop stop-color="#422766"/><stop offset=".54" stop-color="#fd6b74"/><stop offset="1" stop-color="#ffce76"/></linearGradient>
+    <pattern id="office" width="17" height="12" patternUnits="userSpaceOnUse"><rect width="17" height="12" fill="#242341"/><rect width="9" height="5" x="3" y="2" fill="#ffb483" opacity=".55"/></pattern>
+    <pattern id="lanes" width="130" height="10" patternUnits="userSpaceOnUse"><path d="M0 4h83" stroke="#fdc583" stroke-width="4"/></pattern>
+    <g id="bayPalm" fill="#181931"><path d="M0 0q1-52 15-96L25-99Q9-35 12 0"/><path d="M17-90q-24-9-52 18 2-29 44-28-28-18-47-10 29-26 57 4-5-31-23-37 33 0 32 39 28-37 52-13-24 0-48 18 43-8 43 23-25-20-47-14 29 10 18 39-6-21-29-39"/></g>
+    <g id="bayWheel"><circle r="19" fill="#0c1027"/><circle r="12" fill="#f3a681"/><circle r="8" fill="#364663"/><circle r="3" fill="#feeabc"/></g>
+   </defs>
+   <path fill="url(#bayDusk)" d="M0 0h720v228H0z"/>
+   <circle cx="266" cy="106" r="79" fill="#ffdf87"/>
+   <path stroke="#ff9a74" stroke-width="6" d="M173 102h186m-185 14h180m-180 14h180"/>
+   <path fill="#673965" d="M0 135V60h87v37h17V24h50v94h50v-9h42v22h63V80h30V44h20v36h43V30h35v70h40V12h40v95h47V34h71v55h18V56h67v110H0z"/>
+   <path fill="url(#office)" d="M0 158V80h54v32h54v-9h26V57h46v66h67v26h72v-43h30V75h48v52h225V80h22v18h33V18h43v140z"/>
+   <path fill="#221734" stroke="#ffbc64" stroke-width="3" d="M421 162V71h55V46h112v25h48v91Z"/>
+   <path stroke="#fe487e" stroke-width="5" d="M437 85v78m13-77v77m154-77v77m13-77v77"/>
+   <text x="531" y="84" font-family="B" font-size="29" text-anchor="middle" fill="#ffe38b">LUCKY STAR</text>
+   <text x="531" y="122" font-family="B" font-size="39" text-anchor="middle" fill="#fe5a90">★ ★ ★</text>
+   <use href="#bayPalm" transform="translate(90 160) scale(1.13)"/><use href="#bayPalm" transform="translate(369 160) scale(.73)"/><use href="#bayPalm" transform="translate(685 160) scale(-1 1)"/>
+   <path fill="#13192f" d="M0 156h720v72H0z"/>
+   <path stroke="#fd6873" stroke-width="3" d="M0 159h720"/>
+   <rect class="lane" x="0" y="194" width="900" height="10" fill="url(#lanes)"/>
+   <g class="escape">
+    <ellipse cx="0" cy="38" rx="131" ry="8" fill="#090a21"/>
+    <path d="M-98 5l33-6 35-27h62l29 27 39 9 10 19-213 1Z" fill="#df344b" stroke="#14172b" stroke-width="5"/>
+    <path d="M-54-3l29-21h52L52-3Z" fill="#1e3551"/>
+    <path fill="#ffb877" d="M3-23v20h-8v-20zm-96 30h187l-10 5H-97Z"/>
+    <path fill="#fff49c" d="M83 11h20l5 8H87Z"/>
+    <path fill="#ffebaf" opacity=".27" d="M103 11l205-18v38L106 19Z"/>
+    <use href="#bayWheel" x="-60" y="25"/><use href="#bayWheel" x="64" y="25"/>
+   </g>
+  </svg>
+ </div>
+ <div class="reelCopy"><small id="chapter"></small><h2 id="reelTitle"></h2><p id="scriptLine"></p>
+ <div><button id="cut">Back out</button><button id="roll" autofocus></button></div></div>
+</dialog>
 <dialog id="mobile" aria-label="Bay Phone"><header><button id="back">‹</button><strong id="screen"></strong><button id="hangup">Close</button></header><div id="phoneMsg"></div><div id="apps"></div></dialog>
-<div id="opening"><div><small>★　 B A R K S I D E　 B A Y　 ★</small>Grand Theft<br><em>Terrier</em><span>THE EASTPORT STORIES</span></div></div>
+<div id="opening"><div><small>★　 B A R K S I D E　 B A Y　 ★</small>Grand Theft<br><em>Terrier</em><span>CRIMINAL EMPIRE</span></div></div>
 <div id=ui><button id="phone" aria-label="Open phone (P)"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4M10 5h4"/></svg></button><button id="weapon" aria-label="Switch weapons"></button><div id="pickup" role="status"></div><button id="jobs">JOBS</button><div id="objective"></div><div id="event"></div><header>BARKSIDE <b>BAY</b></header>
 <div hidden id="aim"></div><div hidden id="impact"></div><div id="heat"></div><div id="street"></div><div id="pad">
 <div id="stick"><i></i></div>
