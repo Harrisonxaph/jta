@@ -156,6 +156,12 @@
 - [x] Every dialog kept inside the safe area beside the HUD, with the picture re-fitted after a turn or a return to the game
 - [x] Screen kept awake, sound revived after an interruption, the rap sheet saved on exit and an offline copy that always tries the site first
 
+## 5.13 · Daily errands
+
+- [x] Three errands a day from a pool of 23, one each for getting about, trouble and hustles, counted from when they appear
+- [x] A phone page and tile with progress, a dot on the phone button and pay only on collection
+- [x] A sweep bonus that grows with a daily streak, rap-sheet rows, a rating bonus and a Bay News wire
+
 ## Release process
 
 1. Preserve existing save keys and append new job and vehicle indices. Add migration tests when schemas change.

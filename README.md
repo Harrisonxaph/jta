@@ -8,6 +8,18 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 5.13 · Daily errands
+
+Three errands a day, one for getting about, one for trouble and one for a hustle: fly 3 km, sound the horn 10 times, pick up $100 of loose cash, and twenty more that come round in turn. Phone → Errands lists today's three with your progress and what each pays.
+
+An errand counts what you do after it appears, so yesterday's driving does not finish today's. When one is done a green dot shows on the phone button. Nothing is paid until you tap the errand on the phone, so it never interrupts a job, a chase or a round.
+
+Collect all three in a day for a sweep bonus. The bonus starts at $100 and grows by $100 for each day in a row, up to $700 after a week. Miss a day and the streak starts again. Three new errands arrive at midnight by your own clock.
+
+The rap sheet counts errands run, errand money and your longest streak. Each errand adds to your criminal rating, and a full sweep makes Bay News.
+
+Run `node errands-test.cjs` for the tile, page, late-start, horn-count, badge, collect-once, sweep-bonus, streak, reload, new-day, missed-day and small-screen checks.
+
 ### 5.12 · Home Screen app
 
 The game now runs as a full-screen app from the iPhone Home Screen. Open the site in Safari, tap Share, then Add to Home Screen. It gets its own icon of the terrier on the beach and the name Barkside Bay, and it opens with no address bar or toolbar. Phone → Settings shows the same tip at the top while you are still in Safari.
@@ -431,5 +443,6 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | `slots-test.cjs` | The Hustles pointer, a prompt that offers the slots only at the casino's back wall, a refused spin without money, the daily free spin, three stakes, a miss, a jackpot that makes the news, keyboard play, leaving mid-spin, other venues without slots, saved tallies and a panel that fits small landscape and portrait phones |
 | `dash-test.cjs` | Five courses with every half metre of every leg on open dry ground, the passer-by hint, a pad that readies a run and holds the clock until the dog leaves, gates in order with a gold finish, a Gold run that pays all three medals once, slower laps that pay nothing more, runs ended by wandering off, a car, a bounty, R, the phone and a collar, refusals on a job or with ZOOMIES on, a Bronze on a second course, the Hustles list and records saved across a reload |
 | `fit-test.cjs` | The Home Screen app tags, name and icon links; every HUD control and every dialog inside the safe area on nine iPhone screens from the smallest to the largest, both ways up, with the picture filling the screen at the right shape; the phone, its Close and Back buttons, its last app, the menu and Resume all in reach; the install tip at the top of Settings in Safari and absent in the app; a squashed picture put right after a turn, a page show, a viewport change, a return to the game and a late check; the rap sheet saved on the way out; the manifest and four icons served; the app copy holding six files and the game starting from it with the site switched off, without console errors |
+| `errands-test.cjs` | A calendar the journey owns; the Errands tile and page with three errands for the day, their progress and pay; earlier play not counted; an unfinished errand paying nothing; ten real horn blasts counted one at a time with the phone dot only at ten and no cash until collected; one tap paying once; the sweep bonus, news wire, rating and rap-sheet rows after the third; the day kept through a reload; three new errands, a larger bonus and a two-day streak on the next day; the streak reset after a missed day; half progress shown as half; the page fitting 568×320 and portrait with nothing clipped, without console errors |
 
 Browser checks for missions and Crime & Chaos use shortcuts for travel, timers and encounter setup. The simulation tests separately check rival attacks, shop interruptions, spike avoidance, road access, sailing and vehicle handling.

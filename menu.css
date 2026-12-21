@@ -443,6 +443,7 @@
 #flash.on{animation:snap .5s ease-out}
 @keyframes snap{from{opacity:.6}to{opacity:0}}
 #phone.ready::after{content:'';position:absolute;top:-5px;right:-5px;width:11px;height:11px;border-radius:50%;background:#ffd23c;border:2px solid #15181f}
+#phone.errand:not(.ready)::after{content:'';position:absolute;top:-5px;right:-5px;width:11px;height:11px;border-radius:50%;background:#7fe3a0;border:2px solid #15181f}
 #shade{position:fixed;inset:0;z-index:9;background:#06080f;opacity:0;pointer-events:none;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;color:#ffde5e;font-size:46px;letter-spacing:2px}
 #shade.on{pointer-events:auto}
 #shade span{font-size:21px;letter-spacing:0;color:#fff}

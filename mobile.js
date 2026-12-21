@@ -10,7 +10,7 @@ import {regions,sprint} from './beyond.js'
 import {streetRace} from './motor.js'
 import {codes,cheatBook} from './cheats.js'
 import {sheet,format} from './record.js'
-export function mobile({radio,news,hustles,taxi,install=()=>'',trophies,stats,completion,applyCheat,crews,sagaUI,photo,surrender,patrol,boat,renderer,pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
+export function mobile({radio,news,hustles,taxi,install=()=>'',trophies,errands,stats,completion,applyCheat,crews,sagaUI,photo,surrender,patrol,boat,renderer,pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
  let data={}
  try{data=JSON.parse(localStorage.getItem('bay-phone'))||{}}catch{}
  const owned=data.owned ??= {},storage=data.storage ??= {}
@@ -50,6 +50,11 @@ export function mobile({radio,news,hustles,taxi,install=()=>'',trophies,stats,co
    obj[key]=values[(values.indexOf(obj[key]??values[0])+1)%values.length];save();apply();show(view)
   },'↻')
  }
+ // The Errands tile says how the day stands: something to collect, or how many are done.
+ function errandLine(){
+  const rows=errands.view().rows,ready=rows.filter(r=>r.done&&!r.paid).length,paid=rows.filter(r=>r.paid).length
+  return ready?ready+' to collect':paid+' of '+rows.length+' collected'
+ }
  function empireScreen(){
   pack.menu({item,label,route,buy,close,show,owned,addRent:n=>data.rent=(data.rent||0)+n})
  }
@@ -70,7 +75,7 @@ export function mobile({radio,news,hustles,taxi,install=()=>'',trophies,stats,co
     if(patrol.wanted){$('phoneMsg').textContent='Lose police first';return}
     start(jobs.last)
    })
-   for(const [glyph,title,desc] of [['♠','Dogfather','Story campaign'],['♛','Empire','Crew & heists'],['✚','Dispatch','Emergency shifts'],['M','City','Metro & news'],['☎','Contacts','Story'],['◉','Camera','Photo mode'],['➤','Map','Waypoints'],['★','Jobs','Contracts'],['⌂','Property','Homes'],['⚑','Garage','Mods & races'],['✦','Store','Gear & style'],['$','Hustles','Fares & frenzies'],['⇄','Taxi','Pay for a lift'],['%','Stats','Rap sheet'],['✱','Cheats','Secret words'],['☀','Settings','Play & weather'],['♫','Radio',radio.dial[radio.mode]],['◷','Time',$('sky').textContent]]){
+   for(const [glyph,title,desc] of [['♠','Dogfather','Story campaign'],['♛','Empire','Crew & heists'],['✚','Dispatch','Emergency shifts'],['M','City','Metro & news'],['☎','Contacts','Story'],['◉','Camera','Photo mode'],['➤','Map','Waypoints'],['★','Jobs','Contracts'],['⌂','Property','Homes'],['⚑','Garage','Mods & races'],['✦','Store','Gear & style'],['$','Hustles','Fares & frenzies'],['✓','Errands',errandLine()],['⇄','Taxi','Pay for a lift'],['%','Stats','Rap sheet'],['✱','Cheats','Secret words'],['☀','Settings','Play & weather'],['♫','Radio',radio.dial[radio.mode]],['◷','Time',$('sky').textContent]]){
     item(glyph,title,desc,()=>{
      if(title==='Camera'){close();photo()}
      else if(title==='Time'){$('sky').click();show('Home')}
@@ -81,6 +86,16 @@ export function mobile({radio,news,hustles,taxi,install=()=>'',trophies,stats,co
    const waiting=trophies.view().ready
    if(waiting.length)item('✪','Trophies',waiting.length+(waiting.length===1?' trophy':' trophies')+' to collect',()=>show('Stats'),'+$'+waiting.reduce((sum,t)=>sum+t.cash,0))
    label(['Rookie','Runner','Operator','Boss','Kingpin'][Math.min(4,Math.floor(jobs.rep/4))]+' · '+jobs.rep+' jobs cleared'+(jobs.rep>=4?' · Bounty active':''))
+  }else if(tab==='Errands'){
+   const book=errands.view(),paid=book.rows.filter(r=>r.paid).length,days=n=>n+(n===1?' day':' days')
+   label('Today · '+paid+' of '+book.rows.length+' collected · New errands in '+book.wait)
+   for(const r of book.rows)item(r.paid?'✓':r.done?'✪':'○',r.text,r.paid?'Collected':r.done?'Done · Tap to collect':r.progress,()=>{
+    const got=errands.collect(r.id)
+    show('Errands')
+    $('phoneMsg').textContent=got?'Errand paid · +$'+got.cash+(got.bonus?' · Sweep +$'+got.bonus:''):r.paid?'Already collected':'Not done yet · '+r.progress
+   },r.paid?'✓':'+$'+r.pay)
+   label(book.swept?'All three done · Streak '+days(book.streak)+' · Back tomorrow for more':'Collect all three for a $'+book.bonus+' sweep bonus'+(book.streak?' · Streak '+days(book.streak):''))
+   label('An errand counts what you do after it appears. Three new ones arrive at midnight.')
   }else if(tab==='Stats'){
    const {percent,rows}=completion()
    const rank=stats.rating(jobs.rep)

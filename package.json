@@ -7,9 +7,9 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node collision.mjs && node attacks.mjs && node pursuit.mjs && node expansion.mjs && node boat.mjs && node handling.mjs && node streets.mjs && node biscuit.mjs && node motor.mjs && node living.mjs && node bumpers.mjs && node empire.mjs && node dispatch.mjs && node visuals.mjs && node dogfather.mjs && node legend.mjs && node hustle.mjs && node secrets.mjs && node bite.mjs && node bounty.mjs && node traps.mjs && node alley.mjs && node awards.mjs && node snatch.mjs && node hail.mjs && node slots.mjs && node dash.mjs && node fit.mjs"
+    "test": "node collision.mjs && node attacks.mjs && node pursuit.mjs && node expansion.mjs && node boat.mjs && node handling.mjs && node streets.mjs && node biscuit.mjs && node motor.mjs && node living.mjs && node bumpers.mjs && node empire.mjs && node dispatch.mjs && node visuals.mjs && node dogfather.mjs && node legend.mjs && node hustle.mjs && node secrets.mjs && node bite.mjs && node bounty.mjs && node traps.mjs && node alley.mjs && node awards.mjs && node snatch.mjs && node hail.mjs && node slots.mjs && node dash.mjs && node fit.mjs && node errands.mjs"
   },
   "name": "jta",
   "type": "module",
-  "version": "5.12.0"
+  "version": "5.13.0"
 }

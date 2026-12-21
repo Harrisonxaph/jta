@@ -53,6 +53,7 @@ import {traps,tiers,jackpot,grade,medal,cameras} from './traps.js'
 import {carts,price as treatPrice,rest as treatRest,order,facing,half,hit as cartHit} from './treats.js'
 import {site as lane,round as canRound,stands as canCount,spacing as canGap,seconds as canSeconds,tiers as canTiers,kinds as canKinds,medal as canMedal,grade as canGrade,standX,rowZ,inLane,settle} from './alley.js'
 import {cabinet,purse as trophyPurse} from './awards.js'
+import {board as errandBoard} from './errands.js'
 import {sausageRun,pitches,footing,seconds as meatSeconds,heat as meatHeat} from './snatch.js'
 import {ranks,kerbs,board,refusal,trip} from './hail.js'
 import * as dashKit from './dash.js'
@@ -575,7 +576,7 @@ function noseTick(dt,p){
  if((blastClock-=dt)<=0)blasts=0
  if((rankClock-=dt)<=0){
   rankClock=4
-  trophyTick()
+  trophyTick();errandTick()
   const rank=stats.rating(jobs.rep)
   if(stats.peak('rank',rank.index)&&!stage.busy)stage.card(rank.title,'Criminal rating up · '+rank.points+' points',4)
  }
@@ -1243,7 +1244,28 @@ const trophyCase={
   return {taken,cash}
  }
 }
-const phone=mobile({radio,news,hustles,taxi,install:()=>fitted.tip,trophies:trophyCase,stats,completion,applyCheat,crews,sagaUI,photo:photos.open,patrol,surrender(){
+// Daily errands: three goals a day that count from when they appear and are paid on the phone.
+const chores=errandBoard({store:cityStore,get:stats.get})
+let errandReady=-1
+function errandTick(){
+ const waiting=chores.ready().length
+ if(waiting>errandReady&&errandReady>=0){music.note(880,.1,.08,'sine',1.2);music.note(1175,.16,.08,'sine',1.2)}
+ errandReady=waiting
+ $('phone').classList.toggle('errand',waiting>0)
+}
+const errandBook={
+ view:()=>({rows:chores.rows(),streak:chores.streak,swept:chores.swept,bonus:chores.bonus,wait:chores.wait()}),
+ collect(id){
+  const got=chores.collect(id)
+  if(!got)return null
+  const cash=got.cash+got.bonus
+  jobs.earn(cash);stats.add('errands');stats.add('errandCash',cash);stats.peak('errandStreak',got.streak);stats.save();errandTick()
+  music.note(659,.1,.1,'triangle',1);music.note(988,.2,.1,'triangle',1)
+  if(got.bonus)news.report('errands',{streak:got.streak})
+  return got
+ }
+}
+const phone=mobile({radio,news,hustles,taxi,install:()=>fitted.tip,trophies:trophyCase,errands:errandBook,stats,completion,applyCheat,crews,sagaUI,photo:photos.open,patrol,surrender(){
  if(air.active||boat.active||drive&&abs(v)>1||tricks.flying)return false
  surrendered=true;return true
 },boat,renderer:R,pack,city,$,clearInput,jobs,vehicles,arms,style,lighting,rooms,quality(level){

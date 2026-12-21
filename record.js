@@ -17,13 +17,14 @@ export const sheet=[
  ['sausageRuns','Sausage runs delivered'],['sausageCash','Sausage money','$'],['snatched','Strings snatched'],
  ['canRounds','Tin Can Alley rounds'],['canBest','Best Tin Can Alley score','pts'],['cans','Cans shot'],
  ['dashRuns','Dog Dash runs finished'],['dashCash','Dog Dash prize money','$'],
+ ['errands','Errands run'],['errandCash','Errand money','$'],['errandStreak','Longest errand streak in days'],
  ['Odds and ends'],
  ['bones','Most golden bones in one visit'],['cheats','Cheats used'],['playtime','Time played','h']
 ]
 // One score for the whole rap sheet. Getting caught and cheating take points off.
 export const ranks=[[0,'Lost Puppy'],[250,'Ankle Biter'],[750,'Street Mutt'],[1500,'Alley Dog'],[3000,'Guard Dog'],[6000,'Pack Leader'],[12000,'Top Dog'],[25000,'Legend of the Bay']]
 export function rating(get,count,jobs=0){
- const points=Math.max(0,Math.round(jobs*150+get('earned')/100+get('escapes')*40+get('stars')*30+get('wrecks')*8+get('knocked')*2+get('jumps')*3+get('fares')*10+get('bounties')*80+count('golds')*60+Math.min(40,get('canBest'))*5+count('dashMedals')*40+count('trophies')*50+get('sausageRuns')*30
+ const points=Math.max(0,Math.round(jobs*150+get('earned')/100+get('escapes')*40+get('stars')*30+get('wrecks')*8+get('knocked')*2+get('jumps')*3+get('fares')*10+get('bounties')*80+count('golds')*60+Math.min(40,get('canBest'))*5+count('dashMedals')*40+get('errands')*20+count('trophies')*50+get('sausageRuns')*30
   +count('frenzies')*120+count('balls')*40+count('ramps')*30+count('places')*10+count('rides')*15-get('busts')*25-get('knockouts')*25-get('cheats')*20))
  let index=0
  while(index<ranks.length-1&&points>=ranks[index+1][0])index++
