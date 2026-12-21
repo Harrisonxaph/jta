@@ -53,6 +53,7 @@ import {carts,price as treatPrice,rest as treatRest,order,facing,half,hit as car
 import {site as lane,round as canRound,stands as canCount,spacing as canGap,seconds as canSeconds,tiers as canTiers,kinds as canKinds,medal as canMedal,grade as canGrade,standX,rowZ,inLane,settle} from './alley.js'
 import {cabinet,purse as trophyPurse} from './awards.js'
 import {sausageRun,pitches,footing,seconds as meatSeconds,heat as meatHeat} from './snatch.js'
+import {ranks,kerbs,board,refusal,trip} from './hail.js'
 import {combat} from './combat.js'
 import {pedestrians} from "./people.js"
 import {town} from './town.js'
@@ -999,6 +1000,45 @@ function drawMeat(m){
  const [x,z]=meat.goal
  m.strokeStyle='#ffb347';m.lineWidth=2.4;m.beginPath();m.arc(x,z,5,0,7);m.stroke()
 }
+// Bay Cabs also carry passengers: a paid lift to a named rank, made in the dark.
+const cabRanks=kerbs(ranks,cabStops,(x,z)=>!footBlocked(x,z,.7)&&!afloat(x,z)),lift=trip(),shade=$('shade')
+let liftFare=0
+const liftWhy=()=>refusal({riding:drive||air.active||boat.active,street:!rooms.active&&!rail.active&&!tricks.flying&&!fall,wet:afloat(dog.position.x,dog.position.z),wanted:!!patrol.wanted,
+ busy:!!jobs.onJob||!!rush||cab.state!=='idle'||chase.state!=='idle'||cans.state!=='idle'||meat.state!=='idle'})
+const taxi={
+ rows:()=>board(cabRanks,dog.position.x,dog.position.z,jobs.cash),
+ get why(){return liftWhy()},
+ // Says why not, or nothing when the cab is on its way.
+ ride(name){
+  const row=taxi.rows().find(r=>r.name===name),why=liftWhy()
+  if(!row||lift.state!=='idle')return 'No cab is free'
+  if(why)return why
+  if(row.here)return 'You are already here'
+  if(row.short)return 'Need $'+row.short+' more'
+  liftFare=row.fare;clearInput();lift.start(row)
+  shade.lastChild.textContent=row.name+' · $'+row.fare;shade.classList.add('on')
+  music.note(660,.12,.1,'sine',1.3)
+ }
+}
+function endLift(){lift.cancel();shade.style.opacity=0;shade.classList.remove('on')}
+function liftTick(dt){
+ if(lift.state==='idle')return
+ const e=lift.step(dt)
+ shade.style.opacity=lift.shade;shade.classList.toggle('on',lift.state!=='idle')
+ if(!e)return
+ const {rank}=e
+ if(e.event==='arrive'){
+  if(!jobs.spend(liftFare)){endLift();return}
+  stats.add('cabRides');stats.add('cabSpent',liftFare)
+  if(rank.metres>=500)news.report('ride',{place:rank.name})
+  // Set down facing the road, with the camera out over it.
+  const [sx,sz]=rank.stop
+  clearInput();dog.position.set(rank.x,0,rank.z);C.position.set(0,0,0)
+  cam=orbit=Math.atan2(sx-rank.x,sz-rank.z);dog.rotation.y=Math.atan2(rank.x-sx,rank.z-sz)
+ }else{
+  jobs.toast('Bay Cabs · '+rank.name+' · $'+liftFare+' on the meter');music.note(784,.1,.09,'sine',1.2)
+ }
+}
 const pack=empire({music,S,group,box,cyl,ball,batch,dog,car,people:updatePeople,blocked:(x,z,r)=>footBlocked(x,z,r)||ruins.blocks(x,z,r),vehicles,jobs,$,clearInput,streets:sceneEvents})
 const shiftScene=scenes({S,group,box,ball,cyl,car,white,dark})
 let surrendered=false
@@ -1085,7 +1125,7 @@ const trophyCase={
   return {taken,cash}
  }
 }
-const phone=mobile({radio,news,hustles,trophies:trophyCase,stats,completion,applyCheat,crews,sagaUI,photo:photos.open,patrol,surrender(){
+const phone=mobile({radio,news,hustles,taxi,trophies:trophyCase,stats,completion,applyCheat,crews,sagaUI,photo:photos.open,patrol,surrender(){
  if(air.active||boat.active||drive&&abs(v)>1||tricks.flying)return false
  surrendered=true;return true
 },boat,renderer:R,pack,city,$,clearInput,jobs,vehicles,arms,style,lighting,rooms,quality(level){
@@ -1103,7 +1143,7 @@ let view=0
 const driftButton=document.querySelector('#pad .drift')
 dashboard({$,R,car,dog,vehicles,sceneEvents})
 onkeydown=e=>{
-if(e.target?.tagName==='INPUT'||fall)return
+if(e.target?.tagName==='INPUT'||fall||lift.state!=='idle')return
 if(photos.active){if(e.code==='KeyO'&&!e.repeat)photos.close();return}
 if(jail.paused){jail.key(e);return}
 if(sagaUI.paused||don.paused||pack.paused)return
@@ -1474,7 +1514,7 @@ if(fall&&(fall.left-=elapsed)<=0){
  fall=null;R.domElement.style.filter='';$('ui').classList.remove('fallen')
  if(dead||surrendered)patrol.stop()
  surrendered=false
- endFares();failRush();endBounty();endCans();endMeat('The sausages were confiscated')
+ endFares();failRush();endBounty();endCans();endMeat('The sausages were confiscated');endLift()
  rescue.reset();sceneEvents.reset();clearInput();jobs.cancel('Job failed');drive=false;S.add(dog);reset();tricks.clear()
  dog.position.set(x,0,z);C.position.set(0,0,0)
  if(!vehicles.hit(x+2.6,z,1.6))car.position.set(x+2.6,0,z)
@@ -1548,7 +1588,7 @@ C.position.lerp(goal,now<100||!C.position.length()?1:1-Math.exp(-dt*10));C.lookA
 visuals.update(qualityMode==='Low',lighting.night||0)
 C.updateMatrixWorld();attacks.update(dt,riding,keys,drive&&!boating)
 sun.position.copy(focus).add(new V(-32,46,19));sun.target.position.copy(focus)
-sceneEvents.tick(dt,p,!riding);jobs.update(dt,p,drive,time,speed);hustleTick(dt,elapsed,p);noseTick(dt,p);bountyTick(dt,p);treatTick(dt,p);trapTick(dt,p);alleyTick(dt,p);meatTick(dt,p);map(p)
+sceneEvents.tick(dt,p,!riding);jobs.update(dt,p,drive,time,speed);hustleTick(dt,elapsed,p);noseTick(dt,p);bountyTick(dt,p);treatTick(dt,p);trapTick(dt,p);alleyTick(dt,p);meatTick(dt,p);liftTick(elapsed);map(p)
 let {x,z}=p
 const ashore=!boating&&!afloat(x,z)
 const street=!boating&&afloat(x,z)?(drive?'Bay crossing':'Swimming'):boating&&!(x>355&&x<550&&z>105||x>405&&x<495&&z>55)?(boat.jet?'Ripple · Jet ski':'Salty · Speedboat'):placeName(x,z)

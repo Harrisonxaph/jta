@@ -222,7 +222,7 @@ MENU_CSS
  <button id="breakout">Attempt escape</button>
  <button id="release">Take release</button>
 </dialog>
-<div id="opening"><div><small>★　 B A R K S I D E　 B A Y　 ★</small>Grand Theft<br><em>Terrier</em><span>THE DOGFATHER</span></div></div>
+<div id="shade"><b>BAY CABS</b><span></span></div><div id="opening"><div><small>★　 B A R K S I D E　 B A Y　 ★</small>Grand Theft<br><em>Terrier</em><span>THE DOGFATHER</span></div></div>
 <div id=ui><button id="indoorPhoto">Photo</button><button id="phone" aria-label="Open phone (P)"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4M10 5h4"/></svg></button><button id="weapon" aria-label="Switch weapons"></button><div id="pickup" role="status"></div><button id="jobs">JOBS</button><div id="objective"></div><div id="event"></div><header>BARKSIDE <b>BAY</b></header>
 <div id="cover" hidden>COVER</div><div hidden id="aim"></div><div hidden id="impact"></div><div id="heat"></div><div id="street"></div><div id="pad">
 <div id="stick"><i></i></div>

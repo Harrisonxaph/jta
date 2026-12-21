@@ -15,6 +15,7 @@ export const wires={
  alley:['{medal} medal at Tin Can Alley for a terrier with {score} points','Tin Can Alley runs short of cans after a {score}-point round'],
  trophy:['Terrier’s trophy cabinet now holds {count}. Shelf space running out','{count} trophies and counting for the Bay’s busiest dog'],
  sausage:['Butcher robbed again. Sausages last seen heading for {place}','Sausage thief "about knee high", says butcher. Trail cold in {place}'],
+ ride:['Dog hails cab to {place}. Tip was "a stick", says driver','Cab drops a terrier in {place}. Meter paid, seat chewed'],
  bounty:['{name} taken off the road in {place}. Reward paid in cash','Bounty hunter catches up with {name} near {place}'],
  bribe:['Doughnut sales near {place} "suspiciously strong"','Desk sergeant praises "generous public" after box arrives']
 }

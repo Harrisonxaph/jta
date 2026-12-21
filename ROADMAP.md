@@ -132,6 +132,12 @@
 - [x] A 90-second run to a drop 170 to 400 metres away, paid by distance, with cold and confiscated endings
 - [x] Stalls that sell out for four minutes, radar dots, a Hustles entry and rap-sheet tallies
 
+## 5.9 · Hail a Cab
+
+- [x] Phone → Taxi lists nineteen ranks with distance and fare from where the dog stands
+- [x] A fade-to-black ride that sets the dog down on the pavement and charges on arrival
+- [x] Refusals for wanted, driving, swimming and busy dogs, rap-sheet tallies and a news wire
+
 ## Release process
 
 1. Preserve existing save keys and append new job and vehicle indices. Add migration tests when schemas change.

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {flag,step,unit,close,fare,ranks,kerbs,board,refusal,trip} from './hail.js'
+import {flag,step,unit,close,fare,ranks,setDown,kerbs,board,refusal,trip} from './hail.js'
 import {wires,fill} from './bulletin.js'
 import {sheet} from './record.js'
 {
@@ -15,16 +15,18 @@ import {sheet} from './record.js'
  for(let m=0;m<1500;m+=37)assert(fare(m+step)>fare(m)&&fare(m)%unit===0)
 }
 {
- // Each rank is moved to the nearest stop a dog can stand on; a rank with nowhere to stand is dropped.
+ // Each rank is moved to the nearest stop, and the dog is set down on a free side of that road.
  const stops=[[0,0,0],[100,0,1],[100,60,0],[400,0,0]]
+ assert.deepEqual(setDown([0,0,0]),[7.4,0]);assert.deepEqual(setDown([0,0,1]),[0,7.4])
+ assert.deepEqual(setDown([0,0,0],x=>x<0),[-7.4,0]);assert.deepEqual(setDown([0,0,1],(x,z)=>Math.abs(z)<6),[0,5.8])
+ assert.deepEqual(setDown([5,9,1],()=>false),[5,9],'nowhere to stand, so the road it is')
  const list=kerbs([['A',10,5],['B',110,50],['C',390,-4]],stops)
- assert.deepEqual(list.map(r=>[r.name,r.x,r.z]),[['A',0,0],['B',100,60],['C',400,0]])
- assert(list.every(r=>r.gap<20))
- const dry=kerbs([['A',10,5],['B',110,50]],stops,(x,z)=>!(x===100&&z===60))
- assert.deepEqual(dry.map(r=>[r.name,r.x,r.z]),[['A',0,0],['B',100,0]])
- assert.deepEqual(kerbs([['A',0,0]],stops,()=>false),[]);assert.deepEqual(kerbs([['A',0,0]],[]),[])
+ assert.deepEqual(list.map(r=>[r.name,r.x,r.z]),[['A',7.4,0],['B',107.4,60],['C',407.4,0]])
+ assert.deepEqual(list.map(r=>r.stop),[[0,0],[100,60],[400,0]]);assert(list.every(r=>r.gap<20))
+ assert.deepEqual(kerbs([['B',100,10]],stops,(x,z)=>z<0).map(r=>[r.x,r.z]),[[100,-7.4]])
+ assert.deepEqual(kerbs([['A',0,0]],[]),[])
  // The board prices every rank from where the dog stands and marks the one underfoot.
- const rows=board(list,0,30,40)
+ const rows=board(list,7.4,30,40)
  assert.deepEqual(rows.map(r=>r.name),['A','B','C'],'keeps the west to east order')
  assert.equal(rows[0].here,true);assert.equal(rows[1].here,false);assert.equal(rows[0].metres,30)
  assert.equal(rows[2].fare,fare(Math.hypot(400,30)));assert.equal(rows[2].short,rows[2].fare-40);assert.equal(rows[0].short,0)
@@ -33,7 +35,7 @@ import {sheet} from './record.js'
 {
  // The driver says no for one reason at a time.
  assert.equal(refusal(),'');assert.equal(refusal({}),'')
- assert.match(refusal({street:false,wanted:true}),/street/);assert.match(refusal({wet:true,wanted:true}),/sea/)
+ assert.match(refusal({riding:true,street:false}),/vehicle/);assert.match(refusal({street:false,wanted:true}),/street/);assert.match(refusal({wet:true,wanted:true}),/sea/)
  assert.match(refusal({wanted:true,busy:true}),/wanted/);assert.match(refusal({busy:true}),/job/)
 }
 {

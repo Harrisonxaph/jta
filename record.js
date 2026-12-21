@@ -4,6 +4,7 @@ export const sheet=[
  ['Getting around'],
  ['driven','Driven','km'],['walked','On foot','km'],['swum','Swum','km'],['sailed','At sea','km'],['flown','In the air','km'],
  ['topSpeed','Top speed','km/h'],['jump','Longest jump','m'],['drift','Longest drift','m'],['jumps','Jumps landed'],
+ ['cabRides','Cab rides taken'],['cabSpent','Cab ride money','$'],
  ['Trouble'],
  ['stars','Highest wanted level','★'],['escapes','Pursuits escaped'],['busts','Times collared'],['knockouts','Trips to the vet'],
  ['hijacks','Cars hijacked'],['knocked','Pedestrians bowled over'],['wrecks','Vehicles wrecked'],['blasts','Cannon rounds landed'],['resprays','Resprays'],

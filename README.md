@@ -8,6 +8,16 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 5.9 · Hail a Cab
+
+Bay Cabs now take passengers. Open Phone → Taxi for nineteen ranks from Ocean Drive to Motorsport Park, each with the distance and the fare from where you stand. The meter starts at $20 and adds $5 for every 50 metres, so the longest ride on the map costs well under $200.
+
+Tap a rank and the screen fades while the driver does the work. You are set down on the pavement beside the road, facing it, and the fare is taken on arrival. Your own car stays where you left it.
+
+Drivers will not stop for a wanted dog, a dog in a vehicle, a dog in the sea or a dog in the middle of a job. A collar while the cab is pulling up cancels the ride at no charge. Rides and money spent are on the rap sheet, and a long ride can make Bay News.
+
+Run `node hail-test.cjs` for the rank, fare, refusal, ride, cancelled-ride and saved-tally checks.
+
 ### 5.8 · Sausage Run
 
 Six butcher’s stalls have opened along the pavements, each with a string of sausages hanging at the front. Walk up to one and press PUNCH, or F on a keyboard, to snatch the string. The butcher shouts, the police are called at once and you start with two stars.
@@ -383,5 +393,6 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | `alley-test.cjs` | Tin Can Alley on dry lawn, a solid counter that shots cross, pad start on foot only, aim by position, can, gold and duck scoring, bystanders out of the sights, the rope rule, cannon clears, medal bonuses paid once, abandoned rounds and saved records |
 | `awards-test.cjs` | An empty cabinet on a new save, the phone badge, no pay or banner until collected, the first-screen shortcut, single and bulk collection, rating points, the completion row and a shelf that survives a reload |
 | `snatch-test.cjs` | Six stalls on dry pavement with a clear front, solid counters for cars and dogs, the on-foot hint, a snatch that raises two stars, one string at a time, the carried string and the drop ring, a paid delivery, a cold string, a dropped string, sold-out stalls, a confiscated string after a collar, restocking and saved tallies |
+| `hail-test.cjs` | Nineteen ranks on real road stops with dry pavement beside them, the phone list and fares, no ride without the money or to the rank underfoot, a fade that blocks input, the fare taken on arrival, the camera set over the road, refusals when wanted, driving, on a job or swimming, an affordable cross-map ride that makes the news, a collar that cancels the ride and saved tallies |
 
 Browser checks for missions and Crime & Chaos use shortcuts for travel, timers and encounter setup. The simulation tests separately check rival attacks, shop interruptions, spike avoidance, road access, sailing and vehicle handling.

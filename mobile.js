@@ -10,7 +10,7 @@ import {regions,sprint} from './beyond.js'
 import {streetRace} from './motor.js'
 import {codes,cheatBook} from './cheats.js'
 import {sheet,format} from './record.js'
-export function mobile({radio,news,hustles,trophies,stats,completion,applyCheat,crews,sagaUI,photo,surrender,patrol,boat,renderer,pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
+export function mobile({radio,news,hustles,taxi,trophies,stats,completion,applyCheat,crews,sagaUI,photo,surrender,patrol,boat,renderer,pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
  let data={}
  try{data=JSON.parse(localStorage.getItem('bay-phone'))||{}}catch{}
  const owned=data.owned ??= {},storage=data.storage ??= {}
@@ -70,7 +70,7 @@ export function mobile({radio,news,hustles,trophies,stats,completion,applyCheat,
     if(patrol.wanted){$('phoneMsg').textContent='Lose police first';return}
     start(jobs.last)
    })
-   for(const [glyph,title,desc] of [['♠','Dogfather','Story campaign'],['♛','Empire','Crew & heists'],['✚','Dispatch','Emergency shifts'],['M','City','Metro & news'],['☎','Contacts','Story'],['◉','Camera','Photo mode'],['➤','Map','Waypoints'],['★','Jobs','Contracts'],['⌂','Property','Homes'],['⚑','Garage','Mods & races'],['✦','Store','Gear & style'],['$','Hustles','Fares & frenzies'],['%','Stats','Rap sheet'],['✱','Cheats','Secret words'],['☀','Settings','Play & weather'],['♫','Radio',radio.dial[radio.mode]],['◷','Time',$('sky').textContent]]){
+   for(const [glyph,title,desc] of [['♠','Dogfather','Story campaign'],['♛','Empire','Crew & heists'],['✚','Dispatch','Emergency shifts'],['M','City','Metro & news'],['☎','Contacts','Story'],['◉','Camera','Photo mode'],['➤','Map','Waypoints'],['★','Jobs','Contracts'],['⌂','Property','Homes'],['⚑','Garage','Mods & races'],['✦','Store','Gear & style'],['$','Hustles','Fares & frenzies'],['⇄','Taxi','Pay for a lift'],['%','Stats','Rap sheet'],['✱','Cheats','Secret words'],['☀','Settings','Play & weather'],['♫','Radio',radio.dial[radio.mode]],['◷','Time',$('sky').textContent]]){
     item(glyph,title,desc,()=>{
      if(title==='Camera'){close();photo()}
      else if(title==='Time'){$('sky').click();show('Home')}
@@ -135,6 +135,15 @@ export function mobile({radio,news,hustles,trophies,stats,completion,applyCheat,
    },i===radio.mode?'On air':''))
   }else if(tab==='Hustles'){
    hustles.menu({item,label,route,close})
+  }else if(tab==='Taxi'){
+   const why=taxi.why
+   label('Bay Cabs · A driver collects you where you stand · $20 on the meter, then $5 for every 50 m')
+   if(why)label(why)
+   for(const r of taxi.rows())item('⇄',r.name,r.here?'You are here':Math.round(r.metres/10)*10+' m away',()=>{
+    const no=taxi.ride(r.name)
+    if(no)$('phoneMsg').textContent=no
+    else close()
+   },r.here?'':'$'+r.fare)
   }else if(tab==='Dogfather'){
    sagaUI.menu({item,label,show,close})
   }else if(tab==='Dispatch'){

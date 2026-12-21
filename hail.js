@@ -3,20 +3,30 @@ export const flag=20,step=50,unit=5,close=60
 export const fare=metres=>flag+Math.round(Math.max(0,metres)/step)*unit
 // [name, x, z] from west to east; each is moved to the nearest kerb when the city is built.
 export const ranks=[
- ['Pier Street',25,0],['Clock Square',75,75],['Wonder Pier',175,-25],['Motor Mile',250,75],['Coconut Heights',250,-125],
- ['Container Port',250,125],['Barkside International',300,-225],['Downtown',450,0],['Sunset Commons',425,75],['Casino Strip',625,0],
- ['Riviera Heights',625,-100],['Eastport',700,100],['Windmill Farms',775,0],['Barkshire Mountains',1000,-100],['Paradise Island',1000,100],
- ['Metro City',1150,-100],['Smuggler’s Cove',1150,100],['Dusty Plains',1300,-100],['Motorsport Park',1300,100]
+ ['Ocean Drive',0,25],['Clock Square',75,50],['Wonder Pier',150,-25],['Motor Mile',250,75],['Coconut Heights',250,-125],
+ ['Container Port',300,125],['Barkside International',300,-225],['Downtown',425,-50],['Sunset Commons',425,100],['Casino Strip',650,25],
+ ['Riviera Heights',625,-100],['Eastport',700,75],['Windmill Farms',775,0],['Barkshire Mountains',1000,-125],['Paradise Island',1000,75],
+ ['Metro City',1150,-125],['Smuggler’s Cove',1150,75],['Dusty Plains',1300,-125],['Motorsport Park',1300,75]
 ]
-// stops are road points as [x, z, ...]; free(x,z) says whether a dog can stand there.
-export function kerbs(list,stops,free=()=>true){
+// A stop is a road point [x, z, across]; across is 1 when its road runs east to west.
+// The dog is set down beside the road, on whichever side has room to stand.
+export function setDown([x,z,across],free=()=>true,offsets=[7.4,-7.4,6.6,-6.6,5.8,-5.8]){
+ for(const off of offsets){
+  const q=across?[x,z+off]:[x+off,z]
+  if(free(q[0],q[1]))return q
+ }
+ return [x,z]
+}
+export function kerbs(list,stops,free){
  return list.map(([name,x,z])=>{
   let best=null,gap=Infinity
   for(const s of stops){
    const d=Math.hypot(s[0]-x,s[1]-z)
-   if(d<gap&&free(s[0],s[1])){gap=d;best=s}
+   if(d<gap){gap=d;best=s}
   }
-  return best&&{name,x:best[0],z:best[1],gap}
+  if(!best)return null
+  const [px,pz]=setDown(best,free)
+  return {name,x:px,z:pz,stop:[best[0],best[1]],gap}
  }).filter(Boolean)
 }
 // The meter is read from where the dog stands; a rank within a short walk is not offered.
@@ -26,8 +36,8 @@ export function board(list,x,z,cash=Infinity){
   return {...r,metres,fare:price,here:metres<close,short:Math.max(0,price-cash)}
  })
 }
-export function refusal({street=true,wet=false,wanted=false,busy=false}={}){
- return !street?'Step out onto the street first':wet?'Cabs do not stop in the sea':wanted?'No driver stops for a wanted dog':busy?'Finish your current job first':''
+export function refusal({riding=false,street=true,wet=false,wanted=false,busy=false}={}){
+ return riding?'Get out of your vehicle first':!street?'Step out onto the street first':wet?'Cabs do not stop in the sea':wanted?'No driver stops for a wanted dog':busy?'Finish your current job first':''
 }
 // A ride fades to black, moves the dog while nobody can see, then fades back in.
 export function trip({fade=.45,hold=.9}={}){
