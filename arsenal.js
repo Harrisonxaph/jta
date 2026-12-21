@@ -28,7 +28,10 @@ export function inventory(saved={}){
   if(--ammo[slot]===0)slot=0
   return old
  }
- return {ammo,get slot(){return slot},equip,collect,fire}
+ function fill(){
+  for(const [i,w] of weapons.entries())if(i)ammo[i]=w.pack*4
+ }
+ return {ammo,get slot(){return slot},equip,collect,fire,fill}
 }
 
 // Held models and street pickups share the same silhouettes and accent colours.
@@ -138,5 +141,5 @@ export function arsenal({S,group,box,batch,$,clearInput,note,blocked,onLoot}){
   return i
  }
  refresh()
- return {refill(){const i=bag.slot||1,n=bag.collect(i);refresh();return n},purchase(i,pay){if(bag.ammo[i]>=weapons[i].pack*4||!pay())return false;bag.collect(i);refresh();return true},fire,drop,update,draw,select,toggle,get crewDrop(){return drops.findLast(d=>d.i!==3)?.point},get slot(){return bag.slot},get paused(){return menu.open},get collected(){return serial}}
+ return {grant(){bag.fill();refresh()},refill(){const i=bag.slot||1,n=bag.collect(i);refresh();return n},purchase(i,pay){if(bag.ammo[i]>=weapons[i].pack*4||!pay())return false;bag.collect(i);refresh();return true},fire,drop,update,draw,select,toggle,get crewDrop(){return drops.findLast(d=>d.i!==3)?.point},get slot(){return bag.slot},get paused(){return menu.open},get collected(){return serial}}
 }

@@ -53,7 +53,7 @@ export function stunts({S,G,box,group,batch,car,jobs,music,$}){
   mist.visible=mist.count>0
   if(mist.visible)mist.instanceMatrix.needsUpdate=true
  }
- let index=0,vy=0,flying=false,metres=0,drift=0,above=0,grace=0
+ let index=0,vy=0,flying=false,metres=0,drift=0,above=0,grace=0,launch=-1
  function clear(){marking=flying=false;vy=above=drift=metres=grace=0;car.position.y=0;last.copy(car.position)}
  function update(dt,drive,speed,slide){
   const p=car.position,h=car.rotation.y,d=Math.hypot(p.x-last.x,p.z-last.z)
@@ -62,11 +62,11 @@ export function stunts({S,G,box,group,batch,car,jobs,music,$}){
   if(!drive||d>4){clear();p.y=ground;return}
   const rate=(ground-above)/Math.max(dt,.001)
   if(!flying){
-   if(vy>2.65&&rate<0&&above>.84){flying=true;metres=0}
+   if(vy>2.65&&rate<0&&above>.84){flying=true;metres=0;launch=jumps.findIndex(([a,b])=>Math.hypot(p.x-a,p.z-b)<9)}
    else{p.y=ground;vy=rate;car.rotation.x+=Math.sign(speed)*Math.atan(rate/Math.max(3,Math.abs(speed)))}
   }
   if(flying){
-   vy-=14*dt
+   vy-=14*api.gravity*dt
    p.y+=vy*dt
    metres+=d
    car.rotation.x=Math.sign(speed)*Math.atan(vy/Math.max(8,Math.abs(speed)))
@@ -74,6 +74,7 @@ export function stunts({S,G,box,group,batch,car,jobs,music,$}){
     if(metres>6&&Math.abs(speed)>6){
      const cash=Math.floor(metres)*5
      jobs.earn(cash);jobs.toast('Jump  '+Math.round(metres)+'m  +$'+cash)
+     api.onJump?.(metres,launch)
      music.note(480,.34,.15,'sine',2)
     }
     flying=false;p.y=ground;vy=0
@@ -102,10 +103,12 @@ export function stunts({S,G,box,group,batch,car,jobs,music,$}){
    if(drift>5&&Math.abs(speed)>3){
     const cash=Math.floor(drift)*2
     jobs.earn(cash);jobs.toast('Drift  '+Math.floor(drift)+'m  +$'+cash)
+    api.onDrift?.(drift)
    }
    drift=0
   }
   marking=skid;last.copy(p);above=ground
  }
- return {update,clear,get flying(){return flying}}
+ const api={update,clear,gravity:1,get flying(){return flying}}
+ return api
 }

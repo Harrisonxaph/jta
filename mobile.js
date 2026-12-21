@@ -8,13 +8,22 @@ import {weapons} from './arsenal.js'
 import {weatherOptions,outfits,accessories} from './atmosphere.js'
 import {regions,sprint} from './beyond.js'
 import {streetRace} from './motor.js'
-export function mobile({crews,sagaUI,photo,surrender,patrol,boat,renderer,pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
+import {codes,cheatBook} from './cheats.js'
+import {sheet,format} from './record.js'
+export function mobile({stats,completion,applyCheat,crews,sagaUI,photo,surrender,patrol,boat,renderer,pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
  let data={}
  try{data=JSON.parse(localStorage.getItem('bay-phone'))||{}}catch{}
  const owned=data.owned ??= {},storage=data.storage ??= {}
  const panel=$('mobile'),list=$('apps')
  let view='Home',elapsed=0
  const save=()=>{try{localStorage.setItem('bay-phone',JSON.stringify(data))}catch{}}
+ const book=cheatBook(data.cheats)
+ function cheat(text){
+  const result=book.enter(text)
+  if(!result)return 'No such word'
+  data.cheats=book.known;save()
+  return applyCheat(result)
+ }
  function apply(){
   $('pad').classList.toggle('arrows',!!data.buttons)
   quality(data.quality||'Balanced')
@@ -57,7 +66,11 @@ export function mobile({crews,sagaUI,photo,surrender,patrol,boat,renderer,pack,r
   if(tab==='Home'){
    const next=story.find(j=>!jobs.finished(j))
    label(next?'New lead · '+next.who+' — '+next.name:'Story complete · King of the Bay')
-   for(const [glyph,title,desc] of [['♠','Dogfather','Story campaign'],['♛','Empire','Crew & heists'],['✚','Dispatch','Emergency shifts'],['M','City','Metro & news'],['☎','Contacts','Story'],['◉','Camera','Photo mode'],['➤','Map','Waypoints'],['★','Jobs','Contracts'],['⌂','Property','Homes'],['⚑','Garage','Mods & races'],['✦','Store','Gear & style'],['☀','Settings','Play & weather'],['♫','Radio',$('audio').textContent],['◷','Time',$('sky').textContent]]){
+   if(jobs.last&&!jobs.onJob)item('↻','Retry','Restart '+jobs.last.name,()=>{
+    if(patrol.wanted){$('phoneMsg').textContent='Lose police first';return}
+    start(jobs.last)
+   })
+   for(const [glyph,title,desc] of [['♠','Dogfather','Story campaign'],['♛','Empire','Crew & heists'],['✚','Dispatch','Emergency shifts'],['M','City','Metro & news'],['☎','Contacts','Story'],['◉','Camera','Photo mode'],['➤','Map','Waypoints'],['★','Jobs','Contracts'],['⌂','Property','Homes'],['⚑','Garage','Mods & races'],['✦','Store','Gear & style'],['%','Stats','Rap sheet'],['✱','Cheats','Secret words'],['☀','Settings','Play & weather'],['♫','Radio',$('audio').textContent],['◷','Time',$('sky').textContent]]){
     item(glyph,title,desc,()=>{
      if(title==='Camera'){close();photo()}
      else if(title==='Time'||title==='Radio'){$(title==='Time'?'sky':'audio').click();show('Home')}
@@ -66,6 +79,40 @@ export function mobile({crews,sagaUI,photo,surrender,patrol,boat,renderer,pack,r
     })
    }
    label(['Rookie','Runner','Operator','Boss','Kingpin'][Math.min(4,Math.floor(jobs.rep/4))]+' · '+jobs.rep+' jobs cleared'+(jobs.rep>=4?' · Bounty active':''))
+  }else if(tab==='Stats'){
+   const {percent,rows}=completion()
+   label('Barkside Bay · '+percent+'% complete')
+   const meter=document.createElement('div')
+   meter.className='meter';meter.style.setProperty('--val',percent+'%')
+   list.append(meter)
+   const table=(title,entries)=>{
+    const box=document.createElement('dl')
+    box.innerHTML='<dt>'+title+'</dt>'+entries.map(([name,value])=>'<div><span>'+name+'</span><b>'+value+'</b></div>').join('')
+    list.append(box)
+   }
+   table('Checklist',rows.map(r=>[r.label,r.done+' / '+r.total]))
+   let title='',entries=[]
+   for(const [key,name,unit] of [...sheet,[]]){
+    if(name===undefined){
+     if(entries.length)table(title,entries)
+     title=key;entries=[]
+    }else entries.push([name,format(key,stats.get(key),unit)])
+   }
+  }else if(tab==='Cheats'){
+   const form=document.createElement('form')
+   form.innerHTML='<input id="cheatWord" aria-label="Cheat word" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="Type a secret word"><button>Enter</button>'
+   form.onsubmit=e=>{
+    e.preventDefault()
+    const message=cheat(form.firstChild.value)
+    show(view);$('phoneMsg').textContent=message
+   }
+   list.append(form)
+   label(book.known.length+' of '+codes.length+' words found. Tap a word you know to use it again.')
+   for(const code of codes)if(book.known.includes(code.word))item('✱',code.word,code.desc,()=>{
+    const message=cheat(code.word)
+    show(view);$('phoneMsg').textContent=message
+   },code.toggle?book.on(code.word)?'On':'Off':'↻')
+   label('Cheats are counted on your rap sheet. They never block progress.')
   }else if(tab==='Dogfather'){
    sagaUI.menu({item,label,show,close})
   }else if(tab==='Dispatch'){
@@ -170,6 +217,6 @@ export function mobile({crews,sagaUI,photo,surrender,patrol,boat,renderer,pack,r
   const names=jobs.collection
   return [...new Set([storage['Dock 9'],...names.reverse()])].filter(name=>names.includes(name)).slice(0,2)
  }
- return {gallery,get stuntCam(){return data.jumpCamera==='Cinematic'},get floating(){return data.origin==='Floating'},get stickFeel(){return data.feel},get paused(){return panel.open},get sensitivity(){return {Fast:1.5,Slow:.56}[data.sensitivity]||1},
+ return {cheat:word=>book.on(word),get properties(){return venues.filter(v=>owned[v.name]).length},estate:venues.length,gallery,get stuntCam(){return data.jumpCamera==='Cinematic'},get floating(){return data.origin==='Floating'},get stickFeel(){return data.feel},get paused(){return panel.open},get sensitivity(){return {Fast:1.5,Slow:.56}[data.sensitivity]||1},
   tick(dt){if(data.rent&&(elapsed+=dt)>=120){elapsed-=120;jobs.earn(data.rent)}}}
 }

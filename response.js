@@ -147,5 +147,6 @@ export function response({S,group,box,cyl,batch,sign,people,blocked,vehicles,job
   badge(...stations.police,'#1744a3','P',5)
   for(const w of hunters)if(!w.defeated)badge(w.root.position.x,w.root.position.z,'#8f2a12','!',3)
  }
- return {tick,draw,hurt,reset,set covered(value){covered=value},get dead(){return hp<=0},get health(){return hp},get armor(){return armor}}
+ function heal(){hp=100;armor=100;paint(hp,armor)}
+ return {tick,draw,hurt,heal,reset,set covered(value){covered=value},get dead(){return hp<=0},get health(){return hp},get armor(){return armor}}
 }

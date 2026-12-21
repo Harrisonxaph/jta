@@ -411,3 +411,12 @@
  #ui #pad.arrows.driving :is(.left,.right){width:58px;height:68px}
  #ui #pad.arrows.driving .right{left:calc(4% + 63px)}
 }
+#apps form{display:flex;gap:8px;grid-column:1/-1}
+#apps input{flex:1;min-width:0;font:20px B;padding:9px 12px;border-radius:14px;border:1px solid #ffffff55;background:#07182a;color:white;text-transform:uppercase}
+#apps input::placeholder{color:#8fb0c2;text-transform:none}
+#apps form button{background:#ffe074;color:#082037;border:0}
+#apps .meter{height:10px;border-radius:8px;background:linear-gradient(90deg,#ffdc45 var(--val),#071b3199 var(--val));grid-column:1/-1}
+#apps dl{margin:0;grid-column:1/-1;background:#ffffff10;border:1px solid #ffffff1c;border-radius:14px;padding:8px 12px}
+#apps dt{font:18px B;color:#ffdf86;margin-bottom:2px}
+#apps dl div{display:flex;justify-content:space-between;gap:12px;font:14px/1.7 Arial;color:#d6ecf5;border-top:1px solid #ffffff14}
+#apps dl b{margin:0;font:700 14px/1.7 Arial;color:white;white-space:nowrap}

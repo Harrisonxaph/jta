@@ -94,7 +94,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,travel=blocked,
  const panel=$('menu'),canvas=$('atlas'),ctx=canvas.getContext('2d')
  let active=null,dest=null,tree=null,path=[],message='',ttl=0,cash=0,done=[],turbo=false,elapsed=0
  const collection={Roadster:models[0].color},best={}
- let starter='Roadster'
+ let starter='Roadster',last=null
  try{
   const saved=JSON.parse(localStorage.getItem('bay-save'))
   if(saved){
@@ -111,7 +111,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,travel=blocked,
   try{localStorage.setItem('bay-save',JSON.stringify({cash,done,turbo,collection,starter,best}))}catch{}
  }
  function toast(text){message=text;ttl=3.2}
- function earn(amount){cash+=amount;save();toast('+$'+amount)}
+ function earn(amount){cash+=amount;save();toast('+$'+amount);api.onMoney?.(amount)}
  function setGoal(point){
   dest=point;tree=point&&!(active?.job.boat&&boat().active)?route({x:point[0],z:point[1]}):null
   marker.visible=!!point;path=[]
@@ -164,7 +164,8 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,travel=blocked,
  }
  function accept(job){
   vehicles.race(null)
-  active=contract(jobs.indexOf(job));ttl=0
+  active=contract(jobs.indexOf(job));ttl=0;last=job
+  api.onAccept?.(job)
   setGoal(job.boat?boat().port.walk:job.air?[aircraft().craft.position.x,aircraft().craft.position.z]:active.point)
   updatePath(pos)
  }
@@ -173,6 +174,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,travel=blocked,
   const job=active.job,index=jobs.indexOf(job)
   if(!done.includes(index))done.push(index)
   earn(job.reward);cancel('Don Biscuit · +$'+job.reward)
+  api.onResult?.('passed',job.name,'+$'+job.reward)
   note(525,.36,.14,'sine',2)
  }
  let pos=car.position
@@ -239,7 +241,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,travel=blocked,
  $('keep').onclick=()=>{
   if($('keep').disabled)return
   const name=vehicles.model.name
-  if(collection[name]===undefined)cash-=750
+  if(collection[name]===undefined){cash-=750;api.onMoney?.(-750)}
   collection[name]=vehicles.color;starter=name;save()
   $('wallet').textContent='$'+cash
   refreshGarage()
@@ -248,11 +250,11 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,travel=blocked,
  }
  $('repair').onclick=()=>{
   if(vehicles.damaged&&(cash>=75||api.freeRepair?.())){
-   if(api.freeRepair?.())api.useRepair();else cash-=75
+   if(api.freeRepair?.())api.useRepair();else{cash-=75;api.onMoney?.(-75)}
    vehicles.repair();save();toggle();toast('Car repaired')
   }
  }
- $('upgrade').onclick=()=>{if(!turbo&&cash>=400){turbo=true;cash-=400;save();toggle();toast('Turbo installed')}}
+ $('upgrade').onclick=()=>{if(!turbo&&cash>=400){turbo=true;cash-=400;api.onMoney?.(-400);save();toggle();toast('Turbo installed')}}
  $('abort').onclick=()=>{cancel('Free roam');toggle()}
  $('close').onclick=toggle
  $('map').onclick=toggle
@@ -304,8 +306,14 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,travel=blocked,
     if(active.job.chapter!==undefined)api.onChapter?.(active.job)
     if(active.job.ending)api.onHeist?.(active.job)
     earn(paid);cancel(name+'  +$'+paid+finish)
-   }else if(result==='Shift revoked')cancel('Shift revoked · Return to Dispatch')
-   else if(result==='Time up')cancel(active.job.race?'Rival won · Retry in Jobs':result)
+    api.onResult?.('passed',name,'+$'+paid+finish)
+   }else if(result==='Shift revoked'){
+    api.onResult?.('failed',active.job.name,'Shift revoked')
+    cancel('Shift revoked · Return to Dispatch')
+   }else if(result==='Time up'){
+    api.onResult?.('failed',active.job.name,active.job.race?'Rival won':'Out of time')
+    cancel(active.job.race?'Rival won · Retry in Jobs':result)
+   }
    else{
     if((active.job.stages||active.job.boss)&&before!==active.step){
      ttl=0
@@ -369,7 +377,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,travel=blocked,
  }
  function spend(n){
   if(cash<n)return false
-  cash-=n;save();return true
+  cash-=n;save();api.onMoney?.(-n);return true
  }
  const api={spend,paint:name=>collection[name],get current(){return active},get cash(){return cash},get rep(){return done.length},get collection(){return Object.keys(collection)},
   purchase(model,auctionId){
@@ -380,12 +388,12 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,travel=blocked,
    const price=auctionId===undefined?model.price:current.price
    if(cash<price)return 'Need $'+(price-cash)+' more'
    vehicles.switchCar(model.name,model.color)
-   cash-=price;starter=model.name;collection[starter]=model.color;save()
+   cash-=price;api.onMoney?.(-price);starter=model.name;collection[starter]=model.color;save()
    return ''
   },
   deliver(name){if(!canSwap()||patrol.wanted||vehicles.damaged||!Object.hasOwn(collection,name))return false
    vehicles.switchCar(name,collection[name]);starter=name;save();return true},
-  accept,handIn,notify:event=>active?.notify?.(event),
+  accept,handIn,notify:event=>active?.notify?.(event),get last(){return last},total:jobs.length,retry(){if(!last||active)return false;accept(last);return true},
   get onJob(){return !!active},get returning(){return !!active?.returning},
   finished:job=>done.includes(jobs.indexOf(job)),get paused(){return panel.open},get boost(){return turbo?1.27:1},update,draw,earn,cancel,toggle,toast,navigate}
  return api

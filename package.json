@@ -7,9 +7,9 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node collision.mjs && node attacks.mjs && node pursuit.mjs && node expansion.mjs && node boat.mjs && node handling.mjs && node streets.mjs && node biscuit.mjs && node motor.mjs && node living.mjs && node bumpers.mjs && node empire.mjs && node dispatch.mjs && node visuals.mjs && node dogfather.mjs"
+    "test": "node collision.mjs && node attacks.mjs && node pursuit.mjs && node expansion.mjs && node boat.mjs && node handling.mjs && node streets.mjs && node biscuit.mjs && node motor.mjs && node living.mjs && node bumpers.mjs && node empire.mjs && node dispatch.mjs && node visuals.mjs && node dogfather.mjs && node legend.mjs"
   },
   "name": "jta",
   "type": "module",
-  "version": "4.5.0"
+  "version": "5.0.0"
 }

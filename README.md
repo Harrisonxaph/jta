@@ -8,6 +8,18 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 5.0 · Street Legend
+
+Finish a job and JOB DONE fills the screen with your pay. Miss the timer and you get JOB FAILED instead. Press J, or open the Phone and tap Retry, to start the last job again. The wanted meter now shows all five stars as outlines, so you can see how much trouble is left. Street names and vehicle names appear as you arrive. The first landing on each of the five stunt ramps pays $250.
+
+Look for the pink Wag & Wax gantries on Ocean Drive, Neon Strip, Downtown, Casino Strip and Paradise Island. They are marked W on the map. Stop inside the ring for about two seconds. A clean car costs $40 and a damaged one $90, and both leave repaired in a new colour. With wanted stars the price is $150 plus $150 per star, and the booth only starts while no officer can see you. The stars are cleared when the spray finishes.
+
+Open Phone → Stats for a completion percentage, a checklist and your lifetime numbers. Open Phone → Cheats and type a secret word. There are twelve: TREATS, GOODBOY, BADDOG, FETCH, VET, WALKIES, ZOOMIES, MOONBONE, BIGHEAD, THUNDER, MIDNIGHT and SQUIRREL. Words you have found stay on the list for one-tap reuse.
+
+Running out of health now plays out in slow motion before you wake at Bay Hospital with a vet bill of 10% of your cash, capped at $250. An arrest ends at the lockup, and taking release costs 8% bail, capped at $200. Statistics are stored under a new `bay-stats` key. Existing saves are untouched.
+
+Run `node legend-test.cjs` for the cheat, stats, respray, banner and hospital checks.
+
 ### 4.5 · Open Bay
 
 Choose Phone → City → Sunset Commons to visit six new waterfront lawns and the football pitch. You can drive across the park, beach, gardens and fields. Buildings, trees, fixed poles, rocks and moored sailboats still block travel. Light scenery such as flowers and benches can be passed through. Traffic stays on its usual routes.
@@ -279,5 +291,6 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | `collection-test.cjs` | Older saves, police lockout, keeping a painted car and switching models |
 | `scores-test.cjs` | Pier Pressure pickup, police alarm, handoff and payout |
 | `chaos-test.cjs` | Street directions, riding, siren, wrecks, shop alarms, turf payouts and reloads |
+| `legend-test.cjs` | Phone cheats and stats, clean and wanted resprays, result banners, ramp bonus and the hospital bill |
 
 Browser checks for missions and Crime & Chaos use shortcuts for travel, timers and encounter setup. The simulation tests separately check rival attacks, shop interruptions, spike avoidance, road access, sailing and vehicle handling.

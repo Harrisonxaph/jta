@@ -76,6 +76,13 @@
 - [x] Drive across beaches, fields, lawns and six new blocks of Sunset Commons
 - [x] Expanded sea, automatic floats, swimming, offshore waypoints and buoy lines
 
+## 5.0 · Street Legend
+
+- [x] Result banners, last-job retry, street and vehicle name cards and first-landing ramp bonuses
+- [x] Wag & Wax drive-through resprays that repair, repaint and clear unseen wanted stars
+- [x] Lifetime statistics, completion percentage and twelve phone cheat words
+- [x] Slow-motion knockouts and arrests with vet bills and bail
+
 ## Release process
 
 1. Preserve existing save keys and append new job and vehicle indices. Add migration tests when schemas change.
