@@ -122,7 +122,8 @@ export function coast({S,C,sun,sea,car,mats,glass,$,group,box,cyl,ball,patrol,st
   const {rain,storm,haze,flash}=weather(t)
   const dusk=Math.sin(night*Math.PI)*(1-haze*.72)
   const lights=Math.max(night,haze*.8)
-  style.update(t,p,drive)
+  update.rain=rain
+  style.update(t,p,drive,patrol.wanted,flash,rain)
   beach(t,storm)
   sky.position.copy(C.position);stars.position.copy(C.position)
   sky.material.uniforms.night.value=night;sky.material.uniforms.dusk.value=dusk

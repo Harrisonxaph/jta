@@ -8,6 +8,12 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 4.3 · Cinematic jumps
+
+Open Phone → Settings → Jump camera and select Cinematic. Approach the yellow arrows on East Quay at speed using the default chase view. The camera swings out and time slows in the air. Drag to take control. Jobs, police pursuits, alternate camera views and devices requesting reduced motion keep normal gameplay. Standard is the default.
+
+Try Rain or Storm on Balanced or High to see tyre spray and tail-light reflections that brighten under braking. Cars lean into turns, settle after landings and pitch under braking. Watch the terrier glance around during a pursuit and flinch at lightning. Run `node cinema-test.cjs` to test the wet approach, launch and landing.
+
 ### 4.2 · Emergency response
 
 Set a shop alight at Salt Market and watch from across the road. Bystanders run from fires and explosions. A Ridgeline crew approaches with flashing lights and a siren, then sprays neighbouring shops. Save the original building yourself. Fire and medical crews never complete the centre-shop rescue or demolition for you.

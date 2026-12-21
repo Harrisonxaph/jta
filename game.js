@@ -1,3 +1,4 @@
+import {spring,roadMist,stuntShot,wetLights} from './cinema.js'
 import {responders} from './emergency.js'
 import {axes} from './controls.js'
 import {obstacles} from './spatial.js'
@@ -284,7 +285,9 @@ const streamEast=beyond({G,box,cyl,rod,palm,sign,batch,blocks,white,dark,gold})
 const updatePeople=pedestrians({batch,S,group,box,cyl,white,dark,colors,P,car})
 let keys={},drive=false,v=0,slide=0,turn=0,cam=.52,orbit=.52,drag=false,help=false,time=0,steps=0,score=0,zoom=0
 let $=id=>document.getElementById(id)
-function reset(){const z=vehicles.spawn();car.position.set(1,0,z);car.rotation.set(0,0,0);if(drive){vehicles.seat();dog.rotation.y=0}else{dog.position.set(3.21,0,z+.68);dog.rotation.y=-1.85};cam=orbit=.52;turn=v=slide=0}
+const pitch=spring(),roll=spring()
+let landing=0
+function reset(){const z=vehicles.spawn();car.position.set(1,0,z);car.rotation.set(0,0,0);if(drive){vehicles.seat();dog.rotation.y=0}else{dog.position.set(3.21,0,z+.68);dog.rotation.y=-1.85};cam=orbit=.52;turn=v=slide=landing=0;pitch(0,5);roll(0,5)}
 function distance(){return dog.position.distanceTo(car.position)}
 const occupied=obstacles(blocks,posts)
 function blocked(x,z,r){return outside(x,z,r)||occupied(x,z,r)}
@@ -352,6 +355,8 @@ const phone=mobile({crews,sagaUI,photo:photos.open,patrol,surrender(){
  if(drive||air.active||boat.active||rooms.active||patrol.wanted||jobs.onJob)return false
  dog.position.set(v.x,0,v.z);C.position.set(0,0,0);cam=orbit=0;return true
 }})
+const jumpShot=stuntShot(),spray=roadMist(S),reflected=wetLights(S)
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
 let view=0
 const driftButton=document.querySelector('#pad .drift')
 dashboard({$,R,car,dog,vehicles,sceneEvents})
@@ -524,7 +529,9 @@ if(qualityMode==='Balanced'){
  const next=tune((now-prev)/1000,resolution,pixelCap)
  if(next!==resolution){resolution=next;R.setPixelRatio(min(devicePixelRatio,resolution))}
 }
-let dt=max(0,min(.08,(now-prev)/1000))*(arms.paused?.1:1);prev=now
+const elapsed=max(0,min(.08,(now-prev)/1000))
+const shot=jumpShot(elapsed,drive&&!drag&&!view&&!reduceMotion&&phone.stuntCam&&!jobs.onJob&&!patrol.wanted,tricks.flying)
+let dt=elapsed*(arms.paused?.1:shot.scale);prev=now
 if(rooms.active){
  visuals.update(qualityMode==='Low',0);visuals.indoors()
  cam+=diff(orbit-cam)*(1-Math.exp(-dt*7))
@@ -560,7 +567,7 @@ vehicles.animate(time,drive?v*dt:0,dt)
 $('siren').hidden=!(drive&&vehicles.cruiser)
 $('siren').classList.toggle('active',vehicles.siren)
 let f=+(keys.KeyW||keys.ArrowUp||0)-(keys.KeyS||keys.ArrowDown||0),s=+(keys.KeyA||keys.ArrowLeft||0)-(keys.KeyD||keys.ArrowRight||0),a=boating?boat.craft:drive?car:dog,p=a.position,h=a.rotation.y,oldH=h,dx=0,dz=0
-let burnout=false
+let braking=false,burnout=false
 const boost=vehicles.nitro(dt,drive&&!!(keys.ShiftLeft||keys.ShiftRight)&&f>0&&!keys.Space)
 const charge='N₂O '+Math.round(vehicles.charge)
 if($('nitro').textContent!==charge)$('nitro').textContent=charge
@@ -611,10 +618,15 @@ burnout=!vehicles.rider&&keys.Space&&f>0&&abs(v)<1.5&&!tricks.flying
 if(burnout){v=slide=0}
 const motion=handle(dt,vehicles.model,jobs.boost*boost*(1-vehicles.damaged*.0035),burnout?0:f,s,keys.Space,v,turn,slide,h,vehicles.suspension)
 const {brake,yaw}=motion
+braking=brake||keys.Space
 v=motion.v;turn=motion.turn;slide=motion.slide
 a.rotation.y=h=motion.heading
 dx=motion.dx;dz=motion.dz
-car.rotation.order='YXZ';car.rotation.z=vehicles.bike?max(-.47,min(.47,yaw*v*.013)):-yaw*v*(vehicles.suspension===1?.001:vehicles.suspension===2?.003:.002);car.rotation.x=brake?.045:-f*.014
+car.rotation.order='YXZ'
+const lean=vehicles.bike?max(-.47,min(.47,yaw*v*.013)):max(-.09,min(.09,-yaw*v*(vehicles.suspension===1?.001:vehicles.suspension===2?.003:.002)))
+car.rotation.z=roll(lean,dt,vehicles.bike?19:13)
+car.rotation.x=pitch(brake?Math.sign(v)*.052:-f*.018,dt,14,landing)
+landing=0
 for(let w of wheels){w.rotation.x-=dt*(burnout&&w.parent.position.z>0?24:v)/(.408*w.parent.scale.y);if(w.parent.position.z<0)w.parent.rotation.y=turn*.48}
 for(let l of lights)l.material.color.set(brake||keys.Space?0xff9871:0xef1a0b)
 if(!drag&&abs(v)>1)orbit*=Math.exp(-dt*3)
@@ -649,7 +661,10 @@ for(let k=0;!boating&&k<4;k++){
 if(!hit(p.x+dx*dt/4,p.z))p.x+=dx*dt/4;else if(drive&&abs(dx)>abs(dz)){impact();break}
 if(!hit(p.x,p.z+dz*dt/4))p.z+=dz*dt/4;else if(drive&&abs(dz)>=abs(dx)){impact();break}}
 fx.tick(dt,drive,v,slide,burnout,view)
-tricks.update(dt,drive,v,slide);spin(time);fly(time);updatePeople(dt,p,drive,v,!boating&&patrol.wanted)
+const airborne=tricks.flying
+tricks.update(dt,drive,v,slide)
+if(airborne&&!tricks.flying&&drive)landing=-Math.sign(v)*min(2,abs(v)*.085)
+spin(time);fly(time);updatePeople(dt,p,drive,v,!boating&&patrol.wanted)
 const speed=boating?boat.speed:v
 city.tick(dt,p,time,!riding,!jobs.onJob&&!patrol.wanted&&!boating)
 panels.tick(dt,p,drive,v)
@@ -693,7 +708,7 @@ legs.forEach((l,i)=>{
  l.rotation.z=onBike&&front?(i<2?-.43:.43):0
 })
 body.position.y=walk?(keys.ShiftLeft?.09:.042)*abs(cos(steps)):sin(time*3)*.011
-tail.rotation.z=.55*sin(time*10);head.rotation.y=onBike?turn*.38:!riding&&!walk&&distance()<3.65?-.76:0;head.rotation.z=.09*sin(time*2)
+tail.rotation.z=.55*sin(time*10);style.look=onBike?turn*.38:!riding&&!walk&&distance()<3.65?-.76:0;head.rotation.z=.09*sin(time*2)
 for(let b of bones)if(b.visible){b.rotation.y=time*1.7;b.position.y=1.25+.17*sin(time*3)
 if(Math.hypot(b.position.x-p.x,b.position.z-p.z)<(drive?2.45:1.28)){b.visible=false;music.note(540,.23,.14,"sine",2);jobs.earn(50);$('count').textContent=++score===12?'BAY CHAMP!':score+' / 12'}}
 // Look at the lift from the street side when the default camera would be inside it.
@@ -705,6 +720,10 @@ let focus=p.clone();focus.y=!riding&&rail.near(p)?1.86:boating?1.18:drive?(vehic
 if(!riding&&distance()<3.65)focus.lerp(new V(car.position.x,1,car.position.z),C.aspect<.8?.76:.59)
 let d=(!riding&&rail.near(p)?6.2:boating?8.6+abs(speed)*.067:drive?(vehicles.bike?5.25:6.85)+abs(v)*.062:distance()<3.65?5.68:4.2)*((drive?view===1:zoom)?1.47:1)*max(1,1.23/C.aspect)
 let goal=focus.clone().add(new V(sin(cam)*d,d*(boating?.45:drive?.391:.285),cos(cam)*d))
+if(shot.mix){
+ const angle=h+1.12*shot.mix
+ goal.lerp(new V(focus.x+sin(angle)*d*1.16,focus.y+.64,focus.z+cos(angle)*d*1.16),shot.mix)
+}
 if(drive&&view===2){
  goal.copy(p).add(new V(-sin(h)*1.18,vehicles.rider?1.9:vehicles.model.name==='Bigfoot'?2.17:1.69,-cos(h)*1.18))
  focus.copy(p).add(new V(-sin(h)*14,1.25,-cos(h)*14))
@@ -734,7 +753,11 @@ const venue=!riding&&rooms.near(p)
 let msg=!riding&&rail.near(p)?'<kbd>E</kbd> '+rail.label(p):venue?'<kbd>E</kbd> Enter '+venue.name:!riding&&don.near(p)?'<kbd>E</kbd> '+(jobs.returning?'Collect pay':'Talk to Don'):!riding&&sceneEvents.prompt?'<kbd>E</kbd> '+sceneEvents.prompt:boating?(boat.label?'<kbd>E</kbd> '+boat.label:''):!drive&&boat.ready()?(boat.jet?'<kbd>E</kbd> Ride jet ski':'<kbd>E</kbd> Board speedboat'):!drive&&air.ready()?(air.plane?'<kbd>E</kbd> Fly Skylark':'<kbd>E</kbd> Fly helicopter'):drive?abs(v)<2&&!tricks.flying?'<kbd>E</kbd> '+(vehicles.rider?'Dismount':'Exit car'):'':nearby?'<kbd>E</kbd> '+(nearby.route?'Hijack':nearby.k===5?'Ride bike':nearby.k===6?'Steal cruiser':'Take car'):distance()<3.65?'<kbd>E</kbd> '+(vehicles.rider?'Ride bike':'Enter car'):''
 if(msg!==lastPrompt){lastPrompt=msg;$('promptBox').style.display=msg?'flex':'none';$('promptBox').innerHTML=msg}
 if(lastHint!==drive+2*help+4*boating+8*vehicles.cruiser){lastHint=drive+2*help+4*boating+8*vehicles.cruiser;$('hint').innerHTML=(boating?'W A S D　 Steer & throttle<br>Space　 Brake　 ·　 E　 Dock':drive?'W A S D　 Drive<br>Space　 Handbrake' + (vehicles.cruiser?'<br>L　 Siren':''):'W A S D　 Move<br>F　 Punch　 ·　 G　 Shoot<br>Q　 Weapons　 ·　 1–4　 Swap')+'<br>O　 Photo mode<br>M　 Map & jobs<br>C　 Camera　 ·　 H　 Help'+(help?'<br>Drag　 Look around<br>Shift　 Run　 ·　 R　 Reset<br>Stop to exit with E<br>Collect 12 golden bones':'')}
-lighting.rider=vehicles.rider;lighting(time,p,drive);drawScene();if($('loading')){$('loading').remove();$('opening').classList.add('play')}requestAnimationFrame(frame)}
+lighting.rider=vehicles.rider;lighting(time,p,drive)
+const wet=drive&&qualityMode!=='Low'?lighting.rain:0
+reflected(car.position,car.rotation.y,wet,lighting.night,braking,vehicles.bike,time)
+spray(dt,car.position,car.rotation.y,v,slide,wet,lighting.night,R.domElement.height,vehicles.bike)
+drawScene();if($('loading')){$('loading').remove();$('opening').classList.add('play')}requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
 
 function terrainMap(m){

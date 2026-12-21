@@ -60,6 +60,11 @@
 - [x] Civilian evacuation, ambulance pickup and fire containment
 - [x] Dispatch notices, radar markers and distance-based sirens
 
+## 4.3 · Cinematic jumps
+
+- [x] Optional slow-motion camera for free-roam jumps
+- [x] Tyre spray, wet brake-light reflections, suspension damping and expressive reactions
+
 ## Release process
 
 1. Preserve existing save keys and append new job and vehicle indices. Add migration tests when schemas change.

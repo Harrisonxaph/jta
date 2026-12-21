@@ -116,23 +116,27 @@ export function dogStyle({body,head,group,ball,box,rod,cyl,batch,white,tan,black
  preference(style,'outfit',outfits,v=>clothes.forEach((g,i)=>g.visible=v===outfits[i]))
  preference(style,'accessory',accessories,v=>extras.forEach((g,i)=>g.visible=v===accessories[i]))
  const last=new T.Vector3()
- let prev=0,wind=0
- style.update=(t,p,drive)=>{
+ let prev=0,wind=0,alert=0,startle=0
+ style.update=(t,p,drive,wanted=0,flash=0,rain=0)=>{
   const dt=t-prev
   const speed=prev&&dt>0?p.distanceTo(last)/dt:0
   last.copy(p);prev=t
   wind+=(Math.min(speed/(drive?24:7),1)-wind)*(1-Math.exp(-dt*7))
+  startle=Math.max(flash,startle*Math.exp(-dt*5))
+  alert+=(Math.min(1,wanted*.6+startle)-alert)*(1-Math.exp(-dt*6))
+  const glance=Math.sin(t*4.2)*alert
   const blink=Math.min(Math.abs(t%4.31-2.1),Math.abs(t%7.83-3.9))
-  eyes.scale.y=.07+.93*T.MathUtils.smoothstep(blink,.013,.097)
-  eyes.position.x=.009*Math.sin(t*2.8)
-  tongue.scale.y=.77+.29*wind+.16*Math.sin(t*9+wind)
+  eyes.scale.y=.07+(.93-.22*rain-.5*startle+.08*alert)*T.MathUtils.smoothstep(blink,.013,.097)
+  eyes.position.x=.009*Math.sin(t*2.8)+.019*glance
+  tongue.scale.y=(.77+.29*wind+.16*Math.sin(t*9+wind))*(1-.64*alert)
   tongue.rotation.x=.14*Math.sin(t*9.1)
-  head.rotation.x=.032*Math.sin(t*3.12)-wind*.082
+  head.rotation.y=(style.look||0)+glance*.24
+  head.rotation.x=.12*startle+.032*Math.sin(t*3.12)-wind*.082
   ears.forEach((ear,k)=>{
    const side=k*2-1,twitch=Math.max(0,Math.sin(t*2.17+side))**12
-   ear.rotation.z=side*(.41+.061*Math.sin(t*4)+.15*twitch+wind*(.27+.23*Math.sin(t*15)))
+   ear.rotation.z=side*(.41+.34*alert+.061*Math.sin(t*4)+.15*twitch+wind*(.27+.23*Math.sin(t*15)))
    ear.rotation.x=-wind*(.98+.15*Math.sin(t*17+side*.25))
-   brows[k].rotation.z=side*(.07+.28*wind+.22*twitch)
+   brows[k].rotation.z=side*(.07-.48*alert+.28*wind+.22*twitch)
    brows[k].position.y=.311+.031*twitch+.011*Math.sin(t*3)
   })
  }

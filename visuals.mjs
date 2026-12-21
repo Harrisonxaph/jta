@@ -40,3 +40,26 @@ assert(!head.getObjectByName('Short coat').visible)
 const shade=corners(S,[[1,2,3,4]])
 assert.equal(shade.geometry.attributes.position.count,24)
 console.log('Adaptive resolution limits and recovery, gait, fur, outfits and occlusion passed')
+
+import {spring,roadMist,stuntShot} from './cinema.js'
+for(const rate of [15,30,60,120]){
+ const damp=spring(),shot=stuntShot()
+ let angle,mix
+ for(let i=0;i<rate;i++){
+  angle=damp(.05,1/rate)
+  mix=shot(1/rate,true,true)
+ }
+ assert(Math.abs(angle-.05)<.00001)
+ assert(mix.scale>.45&&mix.scale<.46)
+ assert.equal(shot(1/rate,false,true).scale,1)
+ assert(damp(0,1/rate,14,-2)<.05)
+}
+const mist=roadMist(S)
+const spray=S.getObjectByName('Tyre spray')
+mist(.05,car.position,0,20,0,0,0,500,false)
+assert(!spray.visible)
+mist(.05,car.position,0,20,0,1,0,500,false)
+assert(spray.visible)
+for(let i=0;i<15;i++)mist(.05,car.position,0,0,0,0,0,500,false)
+assert(!spray.visible)
+console.log('Suspension damping, cinematic time scale and tyre spray passed')
