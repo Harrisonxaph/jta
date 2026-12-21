@@ -22,3 +22,21 @@ for(const model of models){
  }
 }
 console.log('All vehicle models passed acceleration, slalom, drift and reverse at 15–120 fps')
+
+import {axes} from './controls.js'
+for(const feel of ['Fine','Normal','Quick']){
+ assert.deepEqual(axes(3,2,false,feel),[0,0])
+ assert.deepEqual(axes(5,95,true,feel),[0,0])
+ const [x,y]=axes(60,80,false,feel)
+ assert(Math.abs(x-.6)<1e-8&&Math.abs(y-.8)<1e-8)
+ let last=0
+ for(let d=0;d<=100;d++){
+  const [a,b]=axes(d,60,true,feel)
+  assert(a>=last-1e-10&&a<=1.00001&&b===0)
+  assert.equal(axes(-d,0,true,feel)[0],a===0?0:-a)
+  last=a
+ }
+}
+assert(axes(21,0,true,'Fine')[0]<axes(21,0,true,'Normal')[0])
+assert(axes(21,0,true,'Normal')[0]<axes(21,0,true,'Quick')[0])
+console.log('Touch dead zones, full travel, monotonic and symmetric steering passed')

@@ -1,3 +1,4 @@
+import {axes} from './controls.js'
 import {obstacles} from './spatial.js'
 import {footprint} from './bumpers.js'
 import {railway,railStops} from './railway.js'
@@ -43,9 +44,10 @@ import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeomet
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 const S=new T.Scene,C=new T.PerspectiveCamera(54,1,.04,460),R=new T.WebGLRenderer({antialias:true}),V=T.Vector3,P=Math.PI,{sin,cos,abs,min,max}=Math
 document.body.append(R.domElement)
-const pixelCap=matchMedia('(any-pointer:coarse)').matches?1.15:1.6
+const touchDevice=matchMedia('(any-pointer:coarse)').matches
+const pixelCap=touchDevice?1.15:1.6
 let resolution=pixelCap,qualityMode='Balanced',tune=governor()
-onresize=()=>{C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);R.setPixelRatio(min(devicePixelRatio,resolution))};onresize()
+onresize=()=>{C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.setDrawingBufferSize(innerWidth,innerHeight,min(devicePixelRatio,resolution));R.domElement.style.width=innerWidth+"px";R.domElement.style.height=innerHeight+"px"};onresize()
 S.fog=new T.FogExp2(0xffeed9,.009)
 S.background=new T.Color(0x71d7ff)
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap
@@ -340,6 +342,7 @@ const phone=mobile({sagaUI,photo:photos.open,patrol,surrender(){
  if(air.active||boat.active||drive&&abs(v)>1||tricks.flying)return false
  surrendered=true;return true
 },boat,renderer:R,pack,city,$,clearInput,jobs,vehicles,arms,style,lighting,rooms,quality(level){
+ if(level===qualityMode)return
  qualityMode=level;tune=governor();occlusion.visible=level!=='Low';lighting.low=level==='Low'
  resolution=level==='High'?2:level==='Low'?.78:pixelCap
  R.shadowMap.enabled=level!=='Low';onresize()
@@ -405,27 +408,24 @@ if(!drive&&distance()<3.65){fx.open(Math.sign(car.worldToLocal(dog.position.clon
 else if(drive&&abs(v)<2){
 for(let i of [1,-1]){
 let p=car.localToWorld(new V(i*2,0,0))
-if(!blocked(p.x,p.z,.37)&&!vehicles.hit(p.x,p.z,.37)){fx.open(i);releaseStick();keys.Space=keys.KeyW=keys.KeyS=0;drive=false;S.add(dog);dog.position.set(p.x,0,p.z);dog.rotation.y=car.rotation.y;turn=v=slide=0;break}}}
+if(!ruins.blocks(p.x,p.z,.37)&&!blocked(p.x,p.z,.37)&&!vehicles.hit(p.x,p.z,.37)){fx.open(i);releaseStick();keys.Space=keys.KeyW=keys.KeyS=0;drive=false;S.add(dog);dog.position.set(p.x,0,p.z);dog.rotation.y=car.rotation.y;turn=v=slide=0;break}}}
 }}
-onkeyup=e=>keys[e.code]=0
+const held=new Map()
+onkeyup=e=>{if(!held.has(e.code))keys[e.code]=0}
 let stickX=0,stickY=0,stickId=null,lookId,lastX,centerX,centerY
 const stick=$('stick'),knob=stick.firstElementChild
 function releaseStick(){
  const id=stickId
  stickX=stickY=0
  stickId=null
+ stick.style.transform=''
  knob.style.transform=''
  if(id!==null&&stick.hasPointerCapture(id))stick.releasePointerCapture(id)
 }
 function steer(e){
  if(stickId!==e.pointerId)return
- const x=centerX-e.clientX,y=drive||boat.active?0:centerY-e.clientY
- // Ramp from the neutral zone to full travel, even outside the ring.
- const radius=Math.hypot(x,y)
- const strength=min(1,max(0,(radius-4)/29))
- const scale=strength/max(1,radius)
- stickX=x*scale
- stickY=y*scale
+ const input=axes(centerX-e.clientX,centerY-e.clientY,drive||boat.active,phone.stickFeel)
+ stickX=input[0];stickY=input[1]
  knob.style.transform='translate('+(-36*stickX)+'px,'+(-36*stickY)+'px)'
 }
 stick.onpointerdown=e=>{
@@ -434,6 +434,10 @@ stick.onpointerdown=e=>{
  const b=stick.getBoundingClientRect()
  centerX=b.left+b.width/2
  centerY=b.top+b.height/2
+ if(phone.floating){
+  stick.style.transform='translate('+(e.clientX-centerX)+'px,'+(e.clientY-centerY)+'px)'
+  centerX=e.clientX;centerY=e.clientY
+ }
  stickId=e.pointerId
  stick.setPointerCapture(stickId)
  steer(e)
@@ -444,19 +448,39 @@ stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{
 }
 for(let button of document.querySelectorAll('#pad button,footer')){
  const code=button.dataset.key||'KeyE'
- button.onpointerdown=e=>{button.setPointerCapture(e.pointerId);onkeydown({code})}
- button.onlostpointercapture=()=>keys[code]=0
+ button.onpointerdown=e=>{
+  if(held.has(code))return
+  held.set(code,e.pointerId)
+  button.setPointerCapture(e.pointerId)
+  onkeydown({code})
+ }
+ button.onpointerup=button.onpointercancel=button.onlostpointercapture=e=>{
+  if(held.get(code)!==e.pointerId)return
+  held.delete(code);keys[code]=0
+ }
 }
-function clearInput(){attacks.clear();keys={};drag=false;releaseStick()}
+function clearInput(){attacks.clear();held.clear();keys={};drag=false;releaseStick()}
 onblur=clearInput
 addEventListener('pagehide',clearInput)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()})
-addEventListener('resize',releaseStick)
-R.domElement.onpointerdown=e=>{R.domElement.setPointerCapture(lookId=e.pointerId);lastX=e.clientX;drag=true}
-R.domElement.onlostpointercapture=e=>{if(lookId===e.pointerId)drag=false}
+addEventListener('orientationchange',clearInput)
+R.domElement.onpointerdown=e=>{if(drag)return;R.domElement.setPointerCapture(lookId=e.pointerId);lastX=e.clientX;drag=true}
+R.domElement.onpointerup=R.domElement.onpointercancel=R.domElement.onlostpointercapture=e=>{if(lookId===e.pointerId)drag=false}
 R.domElement.onpointermove=e=>{if(drag&&e.pointerId===lookId){orbit-=(e.clientX-lastX)*.009*phone.sensitivity;lastX=e.clientX}}
 let ctx=$('map').getContext('2d')
+// The rotated radar spans up to 272 world units from its centre in flight.
+const terrain=document.createElement('canvas')
+terrain.width=terrain.height=768
+const base=terrain.getContext('2d')
+let tileX=Infinity,tileZ=Infinity,lastRadar=-Infinity
 function map(p){
+ if(prev-lastRadar<(qualityMode==='Low'?65:32)&&abs(p.x-tileX)<96&&abs(p.z-tileZ)<96)return
+ lastRadar=prev
+ if(abs(p.x-tileX)>=96||abs(p.z-tileZ)>=96){
+  tileX=Math.round(p.x);tileZ=Math.round(p.z)
+  base.fillStyle='#34bed4';base.fillRect(0,0,768,768)
+  base.save();base.translate(384-tileX,384-tileZ);terrainMap(base);base.restore()
+ }
 let m=ctx;m.save();m.translate(150,150);m.rotate(cam);const scale=air.active||boat.active?.78:2;m.scale(scale,scale);m.translate(-p.x,-p.z)
 land(m);jobs.draw(m,true)
 for(let b of bones)if(b.visible){m.fillStyle='#ffc329';m.strokeStyle='#995808';m.beginPath();m.arc(b.position.x,b.position.z,2.9,0,7);m.fill();m.stroke()}
@@ -466,7 +490,13 @@ let lastHint,lastPrompt,lastSpeed,lastStreet
 let intro=!matchMedia('(prefers-reduced-motion: reduce)').matches
 for(const type of ['pointerdown','keydown'])addEventListener(type,()=>{intro=false},{once:true,capture:true})
 let diff=a=>Math.atan2(sin(a),cos(a)),prev=performance.now()
+let lastShadow=-Infinity
 function drawScene(){
+ // Limit extra shadow passes on high refresh touch displays.
+ R.shadowMap.autoUpdate=!touchDevice||qualityMode!=='Balanced'||photos.active
+ if(!R.shadowMap.autoUpdate&&prev-lastShadow>=32){
+  lastShadow=prev;R.shadowMap.needsUpdate=true
+ }
  // Keep the streets readable from the helicopter.
  S.fog.density=(.009-.0028*min(1,max(0,(C.position.y-12)/46)))*lighting.fog
  // Exponential fog hides objects beyond 240 m at road level. Cull by the closest
@@ -530,7 +560,8 @@ $('siren').classList.toggle('active',vehicles.siren)
 let f=+(keys.KeyW||keys.ArrowUp||0)-(keys.KeyS||keys.ArrowDown||0),s=+(keys.KeyA||keys.ArrowLeft||0)-(keys.KeyD||keys.ArrowRight||0),a=boating?boat.craft:drive?car:dog,p=a.position,h=a.rotation.y,oldH=h,dx=0,dz=0
 let burnout=false
 const boost=vehicles.nitro(dt,drive&&!!(keys.ShiftLeft||keys.ShiftRight)&&f>0&&!keys.Space)
-$('nitro').textContent='N₂O '+Math.round(vehicles.charge)
+const charge='N₂O '+Math.round(vehicles.charge)
+if($('nitro').textContent!==charge)$('nitro').textContent=charge
 s=s||stickX
 if(!riding)f=f||stickY
 if(drive){
@@ -704,10 +735,14 @@ if(lastHint!==drive+2*help+4*boating+8*vehicles.cruiser){lastHint=drive+2*help+4
 lighting.rider=vehicles.rider;lighting(time,p,drive);drawScene();if($('loading')){$('loading').remove();$('opening').classList.add('play')}requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
 
-function land(m){
+function terrainMap(m){
 m.fillStyle='#34bed4';m.fillRect(-300,-600,1900,1100);m.fillStyle="#fff5df";m.fillRect(-8,-306,364,100);m.fillRect(344,-206,12,50);for(let z=-206;z<-106;z++)m.fillRect(causeway(z)-6,z,12,1.7);m.fillStyle="#aec7cb";m.fillRect(0,-299,350,26);m.fillStyle='#f6d990';m.fillRect(-24,-114,136,228);m.fillStyle='#fff5df';m.fillRect(-6,-106,112,212);m.fillRect(144,-156,412,312);for(const z of [-100,0,100])m.fillRect(106,z-6,38,12)
 districtMap(m);regionalMap(m);m.fillStyle='#f07723'
 for(const [x,z,side] of jumps)m.fillRect(x-(side?5:2),z-(side?2:5),side?10:4,side?4:10)
 m.fillStyle='#859fa6';m.fillRect(-45,-3,40,6);for(let [x,z,w,d] of blocks){m.fillStyle=w===6.5?"#6fb970":"#859fa6";m.fillRect(x-w,z-d,w*2,d*2)}
+}
+function land(m){
+if(m===ctx)m.drawImage(terrain,tileX-384,tileZ-384)
+else terrainMap(m)
 rail.draw(m);ruins.draw(m);city.draw(m);air.draw(m);boat.draw(m);sceneEvents.draw(m);rooms.draw(m);rescue.draw(m);arms.draw(m);if(m!==ctx)don.draw(m)
 }
