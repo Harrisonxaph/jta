@@ -101,6 +101,7 @@ export function mobile({crews,sagaUI,photo,surrender,patrol,boat,renderer,pack,r
     item('➤',v.name,owned[v.name]?'Owned · Visit':v.kind+' · Visit',()=>route([v.x,v.z]),'GPS')
     if(!owned[v.name])item('＋','Buy '+v.name,rent?'Earn $'+rent+' per payout':'Safehouse with private garage',()=>buy(v.name,price,()=>{data.rent=(data.rent||0)+rent}),'$'+price)
     else if(!rent){
+     if(v.name==='Dock 9')label('HQ gallery · '+gallery().join(' / ')+' · Assign your favourite to the first bay')
      item('⌂','Return home','Travel to '+v.name+' on foot while clear of police',()=>{if(recall(v))close();else $('phoneMsg').textContent='Free roam on foot only'})
      item('⚑','Assign '+vehicles.model.name,'Use a car saved in Garage',()=>{
       if(!jobs.collection.includes(vehicles.model.name)){$('phoneMsg').textContent='Keep this car first';return}
@@ -162,6 +163,11 @@ export function mobile({crews,sagaUI,photo,surrender,patrol,boat,renderer,pack,r
  $('phone').onclick=()=>{clearInput();show('Home');panel.showModal()}
  for(const v of venues)for(const name of ['Velvet lounge','Arcade cabinet'])if(owned[v.name+' · '+name])rooms.furnish(v,name)
  apply()
- return {get stuntCam(){return data.jumpCamera==='Cinematic'},get floating(){return data.origin==='Floating'},get stickFeel(){return data.feel},get paused(){return panel.open},get sensitivity(){return {Fast:1.5,Slow:.56}[data.sensitivity]||1},
+ function gallery(){
+  if(!owned['Dock 9'])return []
+  const names=jobs.collection
+  return [...new Set([storage['Dock 9'],...names.reverse()])].filter(name=>names.includes(name)).slice(0,2)
+ }
+ return {gallery,get stuntCam(){return data.jumpCamera==='Cinematic'},get floating(){return data.origin==='Floating'},get stickFeel(){return data.feel},get paused(){return panel.open},get sensitivity(){return {Fast:1.5,Slow:.56}[data.sensitivity]||1},
   tick(dt){if(data.rent&&(elapsed+=dt)>=120){elapsed-=120;jobs.earn(data.rent)}}}
 }

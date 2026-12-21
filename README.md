@@ -8,6 +8,16 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 4.4 · Open Coast and the Pack
+
+Walk west from Ocean Drive on either side of Ferry Pier. Both beaches are open on foot. The terrier leaves pawprints in the sand. Explore the lawns around Fountain Park and Clock Square, cut between cottages and market stalls, or follow the dirt paths at Windmill Farms. Cars keep the existing road boundaries. The radar is larger, includes a north marker and zooms closer on foot. Tap it for the full map.
+
+In Phone → Empire, hire Ivy ($1,400) to cover the pack against rival crews. Hire the Ranger escort ($1,850) and drive eight metres to bring it into formation. It follows the route you drove and withdraws in tight spaces. The escort is a support vehicle and has no physical collisions. Toggle Ivy or park the escort in Empire. Hire Luna to enable automatic Court watch.
+
+Ferry Pier Charters and Eastport Marina pay $160 and $345 respectively every two minutes of play. Buy Dock 9 through Property and visit the two display bays inside. Assign your favourite saved car to the first bay. The newest other car in your collection fills the second.
+
+Run `node coast-test.cjs` for the walking, HUD, escort and headquarters checks.
+
 ### 4.3 · Cinematic jumps
 
 Open Phone → Settings → Jump camera and select Cinematic. Approach the yellow arrows on East Quay at speed using the default chase view. The camera swings out and time slows in the air. Drag to take control. Jobs, police pursuits, alternate camera views and devices requesting reduced motion keep normal gameplay. Standard is the default.

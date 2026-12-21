@@ -13,7 +13,7 @@ const {sin,cos,abs,min,max,PI}=Math
 const glow=color=>new MeshBasicMaterial({color})
 const sides=[-1,1]
 
-export function interiors({S,R,C,dog,body,legs,head,tail,group,box,cyl,ball,sign,batch,white,dark}){
+export function interiors({gallery=()=>[],S,R,C,dog,body,legs,head,tail,group,box,cyl,ball,sign,batch,white,dark}){
  const rooms=new Map()
  let current=null,streetPosition,streetRotation,streetEye,streetView,clock=0,steps=0
  const mint=glow(0x53ffda),entryRing=new RingGeometry(.96,1.08,36)
@@ -328,12 +328,40 @@ export function interiors({S,R,C,dog,body,legs,head,tail,group,box,cyl,ball,sign
   return {room,solids,animate}
  }
 
+ function displayCars(space){
+  const cars=gallery()
+  const key=cars.map(v=>v.name+v.paint).join('/')
+  if(!cars.length||key===space.key)return
+  if(!space.display){
+   const deck=group(space.room)
+   space.display=group(space.room)
+   for(const side of sides){
+    const x=side*2.52
+    box(deck,dark,x,.063,0,2.95,.11,5.46)
+    for(const edge of sides){
+     box(deck,mint,x+edge*1.43,.13,0,.052,.04,5.36)
+     box(deck,mint,x,.13,edge*2.66,2.9,.04,.05)
+    }
+    space.solids.push([x,0,1.56,2.88])
+   }
+   sign(deck,'DOCK 9   /   THE PACK',0,3.54,-6.8,5.7,.76,'#53ffda','#142637')
+   batch(deck,true)
+  }
+  space.display.traverse(o=>o.geometry?.dispose())
+  space.display.clear();space.key=key
+  cars.forEach(({name,build},i)=>{
+   const model=build()
+   model.name=name;model.position.set(i?2.52:-2.52,.13,0);model.rotation.y=PI
+   space.display.add(model)
+  })
+ }
  function enter(venue){
   if(current||!venues.includes(venue))return false
   if(!rooms.has(venue)){
    rooms.set(venue,build(venue))
    for(const name of decor.get(venue)||[])addPiece(rooms.get(venue),name)
   }
+  if(venue.kind==='hideout')displayCars(rooms.get(venue))
   streetPosition=dog.position.clone();streetRotation=dog.rotation.clone()
   streetEye=C.position.clone();streetView=C.quaternion.clone()
   current=venue
@@ -383,6 +411,7 @@ export function interiors({S,R,C,dog,body,legs,head,tail,group,box,cyl,ball,sign
   }
   C.position.set(p.x+x*d,min(4.52,2.55+.48*(pull-d)+(zoom?.55:0)),p.z+z*d)
   C.lookAt(p.x-x*.72,1.02,p.z-z*.72)
+  R.shadowMap.needsUpdate=true
   R.render(room,C)
  }
  function near(p){

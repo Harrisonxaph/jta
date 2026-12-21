@@ -438,7 +438,7 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
    m.fillRect(o.g.position.x-1.6,o.g.position.z-1.6,3.2,3.2)
   }
  }
- return {blast,paintMaterial:body,display:model=>addCar(0,0,0,models.indexOf(model),null,0,model.color,true),contact,push,get period(){return period},get trafficCount(){return others.filter(o=>o.route&&!o.away&&!o.rebuild).length},destroy,shoot,seat,animate,mod,nitro,race:race.race,drawRace:race.drawRace,get rank(){return race.rank},
+ return {blast,paintMaterial:body,display:(model,color=model.color)=>addCar(0,0,0,models.indexOf(model),null,0,color,true),contact,push,get period(){return period},get trafficCount(){return others.filter(o=>o.route&&!o.away&&!o.rebuild).length},destroy,shoot,seat,animate,mod,nitro,race:race.race,drawRace:race.drawRace,get rank(){return race.rank},
   get adjustable(){return current>=APEX&&!rider(current)},get suspension(){return mode},get mods(){return kit.labels(models[current].name)},get boosting(){return boost.visible},get charge(){return charge},
   get bike(){return bike(current)},get rider(){return rider(current)},get closed(){return closed()},get cruiser(){return current===CRUISER||current===12},
   get siren(){return siren},toggleSiren(){if(current===CRUISER||current===12)siren=!siren},

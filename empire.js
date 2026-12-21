@@ -1,3 +1,4 @@
+import {escort} from './escort.js'
 import {Vector3} from 'three'
 
 export const plans=[
@@ -10,7 +11,8 @@ export const plans=[
 export const roster=[
  {id:'bruno',name:'Bruno',breed:'Rottweiler',cost:0,role:'Bodyguard · Tackles nearby rivals',coat:0x362b36,mask:0xc57139,band:0xff5652},
  {id:'pip',name:'Pip',breed:'Corgi',cost:650,role:'Driver · Takes the wheel on the westbound heist leg',coat:0xd77932,mask:0xffedd5,band:0x0dddbf},
- {id:'luna',name:'Luna',breed:'Husky',cost:950,role:'Scout · Fights alongside Bruno or defends a court remotely',coat:0x61758b,mask:0xfff6df,band:0x67c7ff}
+ {id:'luna',name:'Luna',breed:'Husky',cost:950,role:'Scout · Fights alongside Bruno or defends a court remotely',coat:0x61758b,mask:0xfff6df,band:0x67c7ff},
+ {id:'ivy',name:'Ivy',breed:'Shepherd',cost:1400,role:'Guard · Fires at rivals within 14 m on foot or in the escort',coat:0x98562b,mask:0x362b36,band:0xffba24}
 ]
 
 export function crewBook(store){
@@ -26,7 +28,8 @@ export function crewBook(store){
   data[plan.ending]=true
   save()
  }
- return {hire,finish,has:key=>!!data[key],get ending(){return data.ending}}
+ function toggle(key){data[key]=!data[key];save()}
+ return {hire,finish,toggle,has:key=>!!data[key],get ending(){return data.ending}}
 }
 
 function companion({S,group,box,ball,cyl,batch},member){
@@ -57,6 +60,12 @@ function companion({S,group,box,ball,cyl,batch},member){
    batch(l,true);legs.push(l)
   }
  }
+ if(id==='ivy'){
+  box(fur,ink,0,.73,-.03,.7,.39,.61,.09)
+  for(const side of [-1,1])box(fur,band,side*.35,.8,0,.04,.09,.45)
+  box(fur,ink,.38,.85,.39,.16,.17,.86)
+  box(fur,band,.38,.85,.83,.14,.12,.08)
+ }
  batch(fur,true)
  root.scale.setScalar(id==='pip'?.76:id==='luna'?.91:1.04)
  root.visible=false
@@ -84,21 +93,27 @@ export function empire(options){
  jobs.onHeist=plan=>{book.finish(plan);streets.partners=book.has('Partners');scene(plan,true)}
  streets.partners=book.has('Partners')
  const target=new Vector3()
- function tick(dt,p,foot){
+ const wing=escort(options)
+ function tick(dt,p,foot,driving){
+  if(streets.raid&&book.has('luna')&&book.has('watch')&&!streets.sent)streets.dispatch()
+  wing.tick(dt,p,driving&&book.has('convoy')&&!book.has('parked'),book.has('ivy')&&!book.has('resting'))
+
   for(const mate of team){
    const {member,root,legs}=mate
-   const show=foot&&book.has(member.id)&&!(member.id==='luna'&&streets.sent)
+   const show=foot&&book.has(member.id)&&!(member.id==='ivy'&&book.has('resting'))&&!(member.id==='luna'&&streets.sent)
    if(!show){root.visible=false;continue}
-   const side=member.id==='bruno'?-1:1
-   const offset=member.id==='pip'?0:side*1.12,z=member.id==='pip'?2.35:1.1
+   const side=member.id==='bruno'||member.id==='ivy'?-1:1
+   const offset=member.id==='pip'?0:side*1.12,z=member.id==='ivy'?2.7:member.id==='pip'?2.35:1.1
    target.set(offset,0,z).applyQuaternion(dog.quaternion).add(p)
    const pos=root.position
    if(!root.visible||pos.distanceTo(p)>16){
     pos.copy(p);pos.y=.1;root.visible=true
    }
+   pos.y=p.y+.1
    mate.rest-=dt
    let enemy=null,range=8
-   if(member.id!=='pip')for(const w of people.crowd){
+   if(member.id==='ivy')wing.guard(pos)
+   else if(member.id!=='pip')for(const w of people.crowd){
     if(!w.rival||w.lookout||w.down||w.defeated||w.retired)continue
     const d=p.distanceTo(w.root.position)
     if(d<range){range=d;enemy=w}
@@ -112,7 +127,7 @@ export function empire(options){
    if(step>0)for(const a of [angle,angle+.8,angle-.8,angle+1.4,angle-1.4]){
     const x=pos.x+Math.sin(a)*step,z=pos.z+Math.cos(a)*step
     if(blocked(x,z,.26)||vehicles.hit(x,z,.26)||Math.hypot(x-car.position.x,z-car.position.z)<1.6)continue
-    pos.set(x,.1,z);root.rotation.y=a;mate.steps+=step*3.4;break
+    pos.set(x,p.y+.1,z);root.rotation.y=a;mate.steps+=step*3.4;break
    }
    if(step<=0)root.rotation.y=dog.rotation.y+Math.PI
    legs.forEach((l,i)=>l.rotation.x=step>0?Math.sin(mate.steps)*(i===0||i===3?.56:-.56):0)
@@ -133,7 +148,7 @@ export function empire(options){
   return {f:v>19?0:1,s:Math.max(-1,Math.min(1,error*1.6))}
  }
  function menu({item,label,route,buy,close,show,owned,addRent}){
-  label('THE PACK · '+roster.filter(m=>book.has(m.id)).length+'/3')
+  label('THE PACK · '+roster.filter(m=>book.has(m.id)).length+'/'+roster.length)
   for(const m of roster){
    const hired=book.has(m.id)
    item('◆',m.name+' · '+m.breed,m.role,()=>{
@@ -142,6 +157,17 @@ export function empire(options){
     else $('phoneMsg').textContent='Need $'+(m.cost-jobs.cash)+' more'
    },hired?'✓':m.cost?'$'+m.cost:'Join free')
   }
+  function switchMode(key,title,desc,on,off){
+   item('◆',title,desc,()=>{book.toggle(key);show('Empire')},book.has(key)?on:off)
+  }
+  if(book.has('ivy'))switchMode('resting','Ivy orders','Toggle ranged protection','Off','On')
+  if(book.has('luna'))switchMode('watch','Court watch','Send Luna automatically when a raid starts','Auto','Manual')
+  if(book.has('convoy'))switchMode('parked','Escort orders','Follow your car after 8 m of clear road','Parked','Follow')
+  else item('◆','Hire escort','A Ranger follows your route. Ivy can fire from it.',()=>{
+   if(book.hire({id:'convoy',cost:1850},jobs.spend))show('Empire')
+   else $('phoneMsg').textContent='Need $'+(1850-jobs.cash)+' more'
+  },'$1850')
+  item('⌂','Dock 9 HQ',owned['Dock 9']?'Visit your two-car gallery':'Purchase Dock 9 in Property to display saved cars',()=>owned['Dock 9']?route([675,91]):show('Property'),owned['Dock 9']?'GPS':'Property')
   label('LUCKY STAR · '+(book.ending?'Last ending · '+book.ending:'Pick a plan'))
   for(const plan of plans)item('♠',plan.name,plan.brief,()=>{
    if(!book.has('bruno')){$('phoneMsg').textContent='Recruit Bruno first · Free';return}
@@ -155,9 +181,9 @@ export function empire(options){
   }
   for(const a of streets.turf)item('⚑',a.name,a.owned?'Owned · $'+(streets.partners?150:75)+' every 2 min':'Claim on foot · $'+a.cash,()=>route([a.x,a.z]),'GPS')
   label('BUSINESSES · Income every two minutes')
-  for(const [name,cost,rent,x,z] of [['Neon Club',2400,230,575,-9],['Motor Mile Motors',3600,390,250,50]]){
+  for(const [name,cost,rent,x,z] of [['Neon Club',2400,230,575,-9],['Motor Mile Motors',3600,390,250,50],['Ferry Pier Charters',1650,160,-29,1.8],['Eastport Marina',3100,345,800,153.6]]){
    item('◈',name,'$'+rent+' per payout',()=>owned[name]?route([x,z]):buy(name,cost,()=>addRent(rent)),owned[name]?'GPS':'$'+cost)
   }
  }
- return {tick,drive,menu,book,get paused(){return panel.open}}
+ return {tick,drive,menu,wing,book,get paused(){return panel.open}}
 }

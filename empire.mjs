@@ -71,3 +71,34 @@ tick(241)
 assert(city.raid)
 claim()
 console.log('Crew, endings, court income, raid persistence, dispatch, losses and defense passed')
+
+import {convoyPath} from './escort.js'
+const trail=convoyPath()
+let behind
+for(let z=20;z>=0;z--)behind=trail({x:0,z})
+assert.equal(behind.z,8)
+for(let x=1;x<=4;x++)behind=trail({x,z:0})
+assert.deepEqual([behind.x,behind.z],[0,4])
+assert.equal(trail({x:100,z:100}),undefined)
+restored.toggle('watch')
+assert.equal(crewBook(localStorage).has('watch'),true)
+console.log('Escort bends, relocation and court watch persistence passed')
+
+import {escort} from './escort.js'
+const rival={root:new Group(),rival:true}
+rival.root.position.set(0,0,10)
+let hits=0,wall=true
+const wing=escort({box:()=>new Group(),blocked:()=>wall,music:{note(){}},
+ people:{crowd:[rival],knock(){hits++}}})
+wing.guard(p)
+assert.equal(hits,0)
+wall=false
+p.set(0,0,0)
+wing.guard(p);wing.guard(p)
+assert.equal(hits,1)
+wing.tick(3,p,false,false)
+rival.root.position.z=16;wing.guard(p)
+assert.equal(hits,1)
+rival.root.position.z=10;wing.guard(p)
+assert.equal(hits,2)
+console.log('Ivy line of sight, firing interval and range passed')

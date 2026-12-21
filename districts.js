@@ -147,13 +147,24 @@ export function districts({S,G,box,cyl,rod,group,sign,batch,blocks,palm,white,st
   box(G,0x88ad55,x,.013,z,39,.1,39)
   if(!barn){
    box(G,0x9b6443,x,.078,z,35,.05,34)
-   for(let k=-7;k<=7;k++){
-    box(G,x===775?0x529447:0xe4bb54,x+k*2.25,.48,z,1.65,.86,33)
-    box(G,x===775?0x97c94c:0xffda69,x+k*2.25,.99,z,.74,.28,32.4)
+   // Leave a cross-shaped dirt trail between the crop beds.
+   const plot=[x,z,17,16.5]
+   plot.walkable=true
+   plot.beds=[]
+   blocks.push(plot)
+   for(const side of [-1,1]){
+    for(const end of [-1,1]){
+     plot.beds.push([x+side*9.1,z+end*8.95,7.7,7.55])
+     for(let k=1;k<=7;k++){
+      const a=x+side*k*2.25,b=z+end*8.95
+      box(G,x===775?0x529447:0xe4bb54,a,.48,b,1.65,.86,15.1)
+      box(G,x===775?0x97c94c:0xffda69,a,.99,b,.74,.28,14.7)
+     }
+     box(G,wood,x+end*8.75,.87,z+side*17.5,13.5,.25,.2)
+     plot.beds.push([x+end*8.75,z+side*17.5,6.75,.1])
+     for(let k=2;k<=15;k+=4.3)box(G,wood,x+end*k,.64,z+side*17.5,.22,1.28,.22)
+    }
    }
-   lot(x,z,34,33)
-   for(const i of [-1,1])for(let k=-3;k<=3;k++)box(G,wood,x+k*5,.64,z+i*17.5,.22,1.28,.22)
-   for(const i of [-1,1])box(G,wood,x,.87,z+i*17.5,31,.25,.2)
   }else{
    structure(0xb93327,x,z+1,17,24,6.44)
    box(G,wood,x,2.47,z+13.12,6.6,4.94,.32)

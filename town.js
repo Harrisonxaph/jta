@@ -1,4 +1,4 @@
-export function town({G,box,cyl,ball,rod,group,sign,posts,blocks,palm,white,stone,dark,gold,glass,red,P,colors}){
+export function town({footprints=[],G,box,cyl,ball,rod,group,sign,posts,blocks,palm,white,stone,dark,gold,glass,red,P,colors}){
  const green=0x70bd56,wood=0xb36a40
  function tree(x,z){
   posts.push([x,z]);cyl(G,wood,x,1.5,z,.23,3)
@@ -6,7 +6,7 @@ export function town({G,box,cyl,ball,rod,group,sign,posts,blocks,palm,white,ston
   cyl(G,0x58a640,x,4.2,z,1.3,1.7,.35,8)
  }
  function lot(x,z,w,d,c=stone){
-  blocks.push([x,z,w/2,d/2]);box(G,c,x,.01,z,w+.6,.24,d+.6)
+  const plot=[x,z,w/2,d/2];plot.walkable=true;blocks.push(plot);box(G,c,x,.01,z,w+.6,.24,d+.6)
  }
  for(let i of [-1,1]){
   box(G,white,i<0?56:49,.55,i*106,i<0?99:114,.25,.3)
@@ -31,6 +31,7 @@ export function town({G,box,cyl,ball,rod,group,sign,posts,blocks,palm,white,ston
   for(let i of [-1,1])for(let j of [-1,1]){
    let a=x+i*12,b=z+j*12
    lot(a,b,13,13,green)
+   footprints.push([a,b-j*6,2,.45],[a,b-j*4,4.7,.67])
    for(let k of [-1,1])tree(a+k*4,b+3*j)
    for(let k=-4;k<=4;k+=2)cyl(G,k%4?0xf66e92:gold,a+k,.46,b-j*4,.7,.62,.42,7)
    box(G,wood,a,.58,b-j*6,4,.25,.78)
@@ -60,6 +61,7 @@ export function town({G,box,cyl,ball,rod,group,sign,posts,blocks,palm,white,ston
   lot(75,z+j*12,36,13,green)
   for(let i=0;i<4;i++){
    let x=61.5+9*i,g=group(G,x,0,z+j*13)
+   footprints.push([x,z+j*13,3.54,4.18])
    if(j===1)g.rotation.y=P
    box(g,colors[(i+(j+1)*2)%6],0,2.2,0,7,4.4,8)
    for(let k of [-1,1]){
@@ -77,6 +79,7 @@ export function town({G,box,cyl,ball,rod,group,sign,posts,blocks,palm,white,ston
  for(let x of [12,25,38]){
   lot(x,75,6,34)
   for(let i=0;i<5;i++){
+   footprints.push([x,61+i*7,2.52,2.52])
    let g=group(G,x,0,61+i*7)
    box(g,wood,0,.68,0,5,1.28,5)
    for(let j of [-1,1])for(let k of [-1,1])cyl(g,white,2*j,2,2*k,.09,3)

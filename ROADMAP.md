@@ -65,6 +65,12 @@
 - [x] Optional slow-motion camera for free-roam jumps
 - [x] Tyre spray, wet brake-light reflections, suspension damping and expressive reactions
 
+## 4.4 · Open Coast and the Pack
+
+- [x] Ivy, Ranger convoy, automatic court defence, waterfront businesses and Dock 9 gallery
+- [x] Larger rotating radar, north marker and responsive HUD
+- [x] Beach exploration, sand tracks, garden paths, farm crossings and market shortcuts
+
 ## Release process
 
 1. Preserve existing save keys and append new job and vehicle indices. Add migration tests when schemas change.

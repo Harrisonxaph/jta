@@ -63,7 +63,6 @@ MENU_CSS
 @media(max-width:620px){
  #jobs{top:calc(3% + 37px);font-size:14px}
  #objective{top:calc(3% + 79px);max-width:52%;white-space:normal;text-align:center;padding:5px;font-size:14px}
- #ui.driving #heat,#heat{top:calc(4% + 136px);right:3%;font-size:15px}
  #street{font-size:14px}
 }
 #speed i{position:absolute;height:3px;border-radius:4px;background:#ffb635;bottom:2px;left:5%}

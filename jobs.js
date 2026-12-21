@@ -370,7 +370,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
   if(cash<n)return false
   cash-=n;save();return true
  }
- const api={spend,get current(){return active},get cash(){return cash},get rep(){return done.length},get collection(){return Object.keys(collection)},
+ const api={spend,paint:name=>collection[name],get current(){return active},get cash(){return cash},get rep(){return done.length},get collection(){return Object.keys(collection)},
   purchase(model,auctionId){
    if(!releases.includes(model)||Object.hasOwn(collection,model.name))return 'Already owned'
    if(!canSwap()||patrol.wanted||vehicles.damaged)return 'Stop, repair & lose police'

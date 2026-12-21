@@ -80,7 +80,7 @@ export function details({S,dog,car,body,head,white,tan,style,vehicles}){
   vehicles.paintMaterial.reflectivity=.18-.105*night
   vehicles.paintMaterial.shininess=104
  }
- return {update,indoors(){paws.visible=true;paws.position.y=.019},outdoors(){paws.position.y=dog.position.x< -8&&Math.abs(dog.position.z)<3.5?.15:.034}}
+ return {update,indoors(){paws.visible=true;paws.position.y=.019},outdoors(){paws.position.y=.034}}
 }
 
 // Limit changes to sustained slow or fast periods. Ignore menu pauses and tab switches.

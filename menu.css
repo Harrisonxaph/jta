@@ -328,3 +328,86 @@
 #familyFilm #familyPlay{background:#ffbf61;color:#171427;margin-right:10px}
 #familyCut[hidden]{display:none}
 @media(max-aspect-ratio:1/1){#familyFilm[open]{grid-template-columns:100%}#familyScene{height:min(38vh,82vw)}}
+
+/* Reserve the top corner for navigation and leave the lower corners for thumbs. */
+#ui #map{width:clamp(190px,21vw,310px);border:4px solid #14263a;outline:2px solid #fff9e7;box-shadow:0 4px 16px #0f172a55}
+@media(any-pointer:coarse),(max-width:780px){
+ #ui{--radar:min(34vh,20vw,190px);--edge:max(12px,2.4%)}
+ #ui #map{top:var(--edge);left:var(--edge);width:var(--radar);bottom:auto;border-width:3px}
+ #ui header,#ui #street,#ui #vitals{left:calc(var(--edge) + var(--radar) + 18px);top:3%;white-space:nowrap}
+ #ui header{font-size:clamp(18px,3vw,30px)}
+ #ui #street{top:calc(3% + 34px);font-size:18px}
+ #ui #vitals{top:calc(3% + 63px);flex-direction:row;gap:8px;font-size:16px;padding:4px 8px}
+ #ui #objective,#ui #event:not(:empty){width:max-content;max-width:34vw;white-space:normal;text-align:center;line-height:1.1}
+ #ui #objective{top:calc(4% + 43px)}
+ #ui #event:not(:empty){top:calc(4% + 97px)}
+ #ui #heat,#ui.driving #heat{right:calc(3% + 114px);top:4%}
+}
+@media(orientation:landscape) and (max-width:760px){
+ #ui header{display:none}
+ #ui #street{top:4%;font-size:16px}
+ #ui #vitals{top:calc(4% + 26px);font-size:14px}
+ #ui #jobs{top:4%;font-size:15px}
+ #ui #objective{top:calc(4% + 58px)}
+ #ui #phone{top:4%;left:calc(50% + 58px)}
+ #ui #heat,#ui.driving #heat{right:3%;top:calc(4% + 46px);font-size:15px}
+ #ui.driving #speed{right:calc(3% + 90px);top:calc(4% + 46px)}
+}
+@media(orientation:portrait) and (any-pointer:coarse),(orientation:portrait) and (max-width:780px){
+ #ui{--radar:min(36vw,22vh,212px)}
+ #ui header{font-size:clamp(19px,5.3vw,30px)}
+ #ui #street{top:calc(3% + 31px);font-size:16px;max-width:50%}
+ #ui #jobs{top:calc(3% + 61px);left:calc(var(--edge) + var(--radar) + 18px);transform:none;font-size:16px}
+ #ui #phone{left:auto;right:4%;top:calc(3% + 60px);height:35px}
+ #ui #vitals{top:calc(var(--edge) + var(--radar) + 15px);left:var(--edge);width:var(--radar);justify-content:space-around;box-sizing:border-box}
+ #ui aside{font-size:16px;padding:4px 6px;gap:4px;top:3%}
+ #ui aside svg{width:23px;height:23px}
+ #ui #heat,#ui.driving #heat{top:calc(3% + 106px);left:calc(var(--edge) + var(--radar) + 18px);right:auto;font-size:15px}
+ #ui #speed{top:calc(3% + 143px);right:4%;font-size:18px}
+ #ui #pad .tool{top:calc(3% + 106px);width:39px;height:39px;font-size:13px}
+ #ui #pad .reset{right:calc(4% + 45px)}
+ #ui #objective,#ui #event:not(:empty){max-width:87vw;font-size:16px;top:max(calc(3% + 184px),calc(var(--edge) + var(--radar) + 54px))}
+ #ui #event:not(:empty){margin-top:52px}
+}
+#ui.indoors :is(#aim,#impact,#cover,#heat,#pickup){display:none}
+@media(any-pointer:coarse),(max-width:780px){
+ #ui #heat,#ui.driving #heat{font-size:15px;line-height:1.08;max-width:145px;text-align:center;letter-spacing:0}
+ #ui #street{text-shadow:0 1px 3px #081529,0 0 7px #081529}
+}
+@media(orientation:portrait) and (any-pointer:coarse),(orientation:portrait) and (max-width:780px){
+ #ui #heat,#ui.driving #heat{max-width:calc(58vw - 120px);padding:4px 5px}
+ #ui #pad .tool{width:37px;height:37px}
+ #ui #speed{top:calc(3% + 148px)}
+}
+@media(orientation:portrait) and (max-width:370px){
+ #ui header{display:none}
+ #ui #street{top:3%;font-size:15px;max-width:30%;white-space:normal}
+ #ui #jobs,#ui #phone{top:calc(3% + 42px)}
+ #ui #heat,#ui.driving #heat,#ui #pad .tool{top:calc(3% + 85px)}
+ #ui #speed{top:calc(3% + 129px)}
+ #ui #pad #lock{right:calc(4% + 130px);width:40px;height:40px}
+ #ui #stick{width:102px;height:102px}
+}
+@media(orientation:landscape) and (max-width:900px){
+ #ui #heat,#ui.driving #heat{right:3%;top:calc(4% + 44px);max-width:121px}
+ #ui.driving #speed{right:calc(3% + 147px);top:calc(4% + 44px);font-size:16px}
+ #ui #objective,#ui #event:not(:empty){max-width:27vw}
+}
+@media(orientation:landscape) and (max-height:370px){
+ #ui #pad .tool{top:calc(4% + 86px);right:4%;width:36px;height:36px;font-size:12px}
+ #ui #pad .reset{right:calc(4% + 42px)}
+ #ui #pad #stick{width:100px;height:100px}
+ #ui #map{width:min(32vh,18vw)}
+ #ui.driving #speed{top:calc(4% + 88px);right:calc(4% + 86px)}
+ #ui #phone{left:calc(50% + 50px)}
+}
+@media(orientation:landscape) and (max-width:620px){
+ #ui #pad #nitro,#ui #pad #lock{right:calc(4% + 132px);bottom:6%}
+ #ui #pad #nitro{bottom:calc(6% + 70px)}
+ #ui #objective{font-size:14px;top:calc(4% + 58px)}
+}
+@media(orientation:portrait) and (max-width:370px){
+ #ui #promptBox{bottom:calc(6% + 187px);padding:8px 13px;font-size:18px}
+ #ui #pad.arrows.driving :is(.left,.right){width:58px;height:68px}
+ #ui #pad.arrows.driving .right{left:calc(4% + 63px)}
+}

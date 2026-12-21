@@ -1,3 +1,4 @@
+import {walking,beach,elevation,tracks} from './walking.js'
 import {spring,roadMist,stuntShot,wetLights} from './cinema.js'
 import {responders} from './emergency.js'
 import {axes} from './controls.js'
@@ -35,7 +36,7 @@ import {jumps,stunts} from './stunts.js'
 import {soundtrack} from './audio.js'
 import {coast} from './coast.js'
 import {activities} from './jobs.js'
-import {fleet} from './fleet.js'
+import {fleet,models} from './fleet.js'
 import {island,outside,district} from './island.js'
 import {police} from './police.js'
 import {combat} from './combat.js'
@@ -170,6 +171,7 @@ signs.set(key,new T.MeshBasicMaterial({map}))
 }
 mesh(g,new T.PlaneGeometry(w,h),signs.get(key),x,y,z).rotation.y=angle}
 sign(car,'WOOF',0,.714,2.227,.611,.241,'#122333','#ffcf33')
+const footprints=[],pawTrail=tracks(S)
 let G=group(S),blocks=[],posts=[],bones=[]
 const sand=0xffd88b,stone=0xe6cfb2
 box(G,0x535566,50,-.22,0,120,.44,230)
@@ -202,6 +204,7 @@ for(let z=-105;z<=105;z+=15){
 palm(-7.6,z-4,5+rand()*2)
 if(z%45!==0)palm(6.6,z,6)
 let x=-14-rand()*6
+if(z)footprints.push([x,z,.09,.09])
 cyl(G,white,x,1,z,.049,2.52)
 cyl(G,z%2?0xff5842:gold,x,2.22,z,1.68,.68,.1,10)
 box(G,white,x+1,-.216,z,1.18,.08,2.6)
@@ -234,7 +237,7 @@ for(let i=0;i<5;i++)cyl(G,i%2?red:white,-24,3.55+i*2.75,z,2.63-i*.21,2.77,2.42-i
 cyl(G,dark,-24,16,z,2.2,.46);cyl(G,gold,-24,17,z,1.31,2);cyl(G,red,-24,18.75,z,2,1.6,.01)}
 batch(G)
 let names=['SURF CLUB','GELATO','CAFE','MARINA','PIZZA','PALMS'],colors=[0x52cec0,0xff937c,0xffcf73,0x87c9eb,0xffaf92,0xffe6ad]
-town({G,box,cyl,ball,rod,group,sign,posts,blocks,palm,white,stone,dark,gold,glass,red,P,colors})
+town({footprints,G,box,cyl,ball,rod,group,sign,posts,blocks,palm,white,stone,dark,gold,glass,red,P,colors})
 batch(G)
 for(let x of [25,75])for(let z of [-75,-25,25,75]){
 if(z!==-75&&!(x===25&&z===25))continue
@@ -280,7 +283,7 @@ for(let i of [-1,1])for(let j of [-1,1])ball(b,gold,.64*i,.142*j,0,.218)
 batch(b,true);b.rotation.z=.38}
 const fly=airport({G,S,box,cyl,ball,rod,group,batch,blocks,sign,white,red,dark,glass,gold,stone,palm,P})
 const spin=island({S,G,box,ball,cyl,rod,group,sign,batch,blocks,palm,white,stone,dark,gold,glass,red,P,colors,rand})
-downtown({G,box,cyl,sign,glass,blocks,white,dark,batch,palm})
+downtown({footprints,G,box,cyl,sign,glass,blocks,white,dark,batch,palm})
 const streamEast=beyond({G,box,cyl,rod,palm,sign,batch,blocks,white,dark,gold})
 const updatePeople=pedestrians({batch,S,group,box,cyl,white,dark,colors,P,car})
 let keys={},drive=false,v=0,slide=0,turn=0,cam=.52,orbit=.52,drag=false,help=false,time=0,steps=0,score=0,zoom=0
@@ -308,7 +311,7 @@ updatePeople.onDrop=arms.drop
 const panels=barriers({S,group,box,blocked,white,dark,note:music.note})
 import {destruction} from './destruction.js'
 import {family} from './dogfather.js'
-const attacks=combat({arms,shootVehicle:(x,z)=>ruins.shoot(x,z)||panels.shoot(x,z)||vehicles.shoot(x,z),note:music.note,report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked:(x,z,r)=>blocked(x,z,r)||ruins.blocks(x,z,r)||panels.blocks(x,z,r)||vehicles.hit(x,z,r),group,box,ball,$})
+const attacks=combat({arms,shootVehicle:(x,z)=>ruins.shoot(x,z)||panels.shoot(x,z)||vehicles.shoot(x,z),note:music.note,report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked:(x,z,r)=>footBlocked(x,z,r)||ruins.blocks(x,z,r)||panels.blocks(x,z,r)||vehicles.hit(x,z,r),group,box,ball,$})
 const jobs=activities({arms,dog,canSwap:()=>!air.active&&!boat.active&&(!drive||abs(v)<1&&!tricks.flying),aircraft:()=>air,boat:()=>boat,note:music.note,S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land})
 const smoke=Array.from({length:6},()=>ball(car,new T.MeshBasicMaterial({color:0x555565,transparent:true,opacity:.35,depthWrite:false}),0,0,0,.1))
 const fx=driveFX({S,car,vehicles,group,box,ball,dark,$})
@@ -324,13 +327,17 @@ const ruins=destruction({S,group,box,cyl,ball,batch,sign,vehicles,patrol,jobs,re
 const crews=responders({S,group,box,ball,vehicles,people:updatePeople,ruins,jobs,blocked,music})
 const sagaUI=family({jobs,city:ruins,store:cityStore,$,clearInput,car,dog})
 debris.onBlast=(p,bike)=>{ruins.explosion(p);updatePeople.scatter(p);if(!drive&&!air.active&&!boat.active&&dog.position.distanceTo(p)<(bike?3:5))rescue.hurt(45)}
-const rooms=interiors({S,R,C,dog,body,head,tail,legs,group,box,cyl,ball,sign,batch,blocked,white,dark,glass})
+const rooms=interiors({gallery:()=>phone.gallery().map(name=>({name,build:()=>vehicles.display(models.find(m=>m.name===name),jobs.paint(name)),paint:jobs.paint(name)})),S,R,C,dog,body,head,tail,legs,group,box,cyl,ball,sign,batch,blocked,white,dark,glass})
 const rail=railway({S,C,dog,group,box,cyl,sign,batch,white,dark,gold,glass})
 for(const stop of railStops)blocks.push([stop.x,stop.z+1.1,1.8,.74])
 const lightsAt=signals({S,group,box,batch,white,dark})
 const wildlife=marine({S,group,box,ball,cyl,rod,batch,white,dark,gold})
 const city=streetLife({S,group,box,ball,cyl,batch,white,dark,people:updatePeople,blocked,jobs,vehicles,music})
-const pack=empire({S,group,box,cyl,ball,batch,dog,car,people:updatePeople,blocked,vehicles,jobs,$,clearInput,streets:sceneEvents})
+const lawns=blocks.filter(b=>b.walkable)
+for(const plot of lawns)if(plot.beds)footprints.push(...plot.beds)
+const footBlocked=walking(blocks,posts,footprints)
+const cameraBlocks=blocks.filter(b=>!b.walkable).concat(footprints.filter(b=>b[2]>2))
+const pack=empire({music,S,group,box,cyl,ball,batch,dog,car,people:updatePeople,blocked:(x,z,r)=>footBlocked(x,z,r)||ruins.blocks(x,z,r),vehicles,jobs,$,clearInput,streets:sceneEvents})
 const shiftScene=scenes({S,group,box,ball,cyl,car,white,dark})
 let surrendered=false
 const jail=custody({$,clearInput,release(escaped){
@@ -415,7 +422,7 @@ if(!drive&&distance()<3.65){fx.open(Math.sign(car.worldToLocal(dog.position.clon
 else if(drive&&abs(v)<2){
 for(let i of [1,-1]){
 let p=car.localToWorld(new V(i*2,0,0))
-if(!ruins.blocks(p.x,p.z,.37)&&!blocked(p.x,p.z,.37)&&!vehicles.hit(p.x,p.z,.37)){fx.open(i);releaseStick();keys.Space=keys.KeyW=keys.KeyS=0;drive=false;S.add(dog);dog.position.set(p.x,0,p.z);dog.rotation.y=car.rotation.y;turn=v=slide=0;break}}}
+if(!ruins.blocks(p.x,p.z,.37)&&!footBlocked(p.x,p.z,.37)&&!vehicles.hit(p.x,p.z,.37)){fx.open(i);releaseStick();keys.Space=keys.KeyW=keys.KeyS=0;drive=false;S.add(dog);dog.position.set(p.x,0,p.z);dog.rotation.y=car.rotation.y;turn=v=slide=0;break}}}
 }}
 const held=new Map()
 onkeyup=e=>{if(!held.has(e.code))keys[e.code]=0}
@@ -488,11 +495,14 @@ function map(p){
   base.fillStyle='#34bed4';base.fillRect(0,0,768,768)
   base.save();base.translate(384-tileX,384-tileZ);terrainMap(base);base.restore()
  }
-let m=ctx;m.save();m.translate(150,150);m.rotate(cam);const scale=air.active||boat.active?.78:2;m.scale(scale,scale);m.translate(-p.x,-p.z)
+let m=ctx;m.save();m.translate(150,150);m.rotate(cam);const scale=air.active||boat.active?.78:drive||rail.active?2:2.75;m.scale(scale,scale);m.translate(-p.x,-p.z)
 land(m);jobs.draw(m,true)
 for(let b of bones)if(b.visible){m.fillStyle='#ffc329';m.strokeStyle='#995808';m.beginPath();m.arc(b.position.x,b.position.z,2.9,0,7);m.fill();m.stroke()}
 if(!drive){m.fillStyle='#e32e31';m.fillRect(car.position.x-2,car.position.z-2,4,4)}
-vehicles.draw(m,p);patrol.draw(m);don.draw(m,cam);m.restore();m.save();m.translate(150,150);m.rotate(cam-(air.active?air.craft:boat.active?boat.craft:drive?car:dog).rotation.y);m.fillStyle='white';m.strokeStyle='#17263b';m.lineWidth=5;m.beginPath();m.moveTo(0,-21);m.lineTo(15,16);m.lineTo(0,10);m.lineTo(-15,16);m.closePath();m.fill();m.stroke();m.restore()}
+vehicles.draw(m,p);patrol.draw(m);don.draw(m,cam);m.restore();m.save();m.translate(150,150);m.rotate(cam-(air.active?air.craft:boat.active?boat.craft:drive?car:dog).rotation.y);m.fillStyle='white';m.strokeStyle='#17263b';m.lineWidth=5;m.beginPath();m.moveTo(0,-21);m.lineTo(15,16);m.lineTo(0,10);m.lineTo(-15,16);m.closePath();m.fill();m.stroke();m.restore()
+m.save();m.translate(150+Math.sin(cam)*127,150-Math.cos(cam)*127)
+m.beginPath();m.arc(0,0,17,0,P*2);m.fillStyle='#13283d';m.fill()
+m.fillStyle='white';m.font='bold 22px sans-serif';m.textAlign='center';m.fillText('N',0,8);m.restore()}
 let lastHint,lastPrompt,lastSpeed,lastStreet
 let intro=!matchMedia('(prefers-reduced-motion: reduce)').matches
 for(const type of ['pointerdown','keydown'])addEventListener(type,()=>{intro=false},{once:true,capture:true})
@@ -546,7 +556,7 @@ rail.tick(dt)
 $('ui').classList.toggle('onrail',rail.active)
 const hero=air.active?air.craft.position:boating?boat.craft.position:drive?car.position:dog.position
 ruins.tick(dt,hero,drive,v);crews.tick(dt,hero);sagaUI.tick(dt)
-pack.tick(dt,hero,!rail.active&&!riding&&!air.active)
+pack.tick(dt,hero,!rail.active&&!riding&&!air.active,drive)
 lightsAt(time,hero);wildlife(time,hero)
 if(rail.active){
  vehicles.tick(dt,hero,true,lighting.night)
@@ -646,7 +656,7 @@ function impact(){
 function hit(x,z){
 if(drive)return ruins.contact(x,z,v)||footprint(x,z,h,vehicles.bike,blocked)||vehicles.contact(x,z,h,vehicles.bike,p)
 let d=new V(x,0,z).sub(car.position).applyAxisAngle(new V(0,1,0),-car.rotation.y)
-return ruins.blocks(x,z,.35)||panels.blocks(x,z,.35)||vehicles.hit(x,z,.32)||blocked(x,z,.37)||abs(d.x)<(vehicles.bike?.83:1.36)&&abs(d.z)<(vehicles.bike?1.58:2.52)}
+return ruins.blocks(x,z,.35)||panels.blocks(x,z,.35)||vehicles.hit(x,z,.32)||footBlocked(x,z,.37)||abs(d.x)<(vehicles.bike?.83:1.36)&&abs(d.z)<(vehicles.bike?1.58:2.52)}
 if(drive&&hit(p.x,p.z))a.rotation.y=h=oldH
 for(let k=0;!boating&&k<4;k++){
  if(drive&&vehicles.contact(p.x+dx*dt/4,p.z+dz*dt/4,h,vehicles.bike)){
@@ -660,6 +670,8 @@ for(let k=0;!boating&&k<4;k++){
  }
 if(!hit(p.x+dx*dt/4,p.z))p.x+=dx*dt/4;else if(drive&&abs(dx)>abs(dz)){impact();break}
 if(!hit(p.x,p.z+dz*dt/4))p.z+=dz*dt/4;else if(drive&&abs(dz)>=abs(dx)){impact();break}}
+if(!riding)p.y=elevation(p.x,p.z,lawns)
+pawTrail(p,h,!riding&&(s||f))
 fx.tick(dt,drive,v,slide,burnout,view)
 const airborne=tricks.flying
 tricks.update(dt,drive,v,slide)
@@ -716,7 +728,7 @@ if(!riding&&rail.near(p)&&cos(orbit)>.1&&!drag){
  cam=orbit=P;C.position.set(0,0,0)
 }
 cam+=diff(orbit+(riding?h:0)-cam)*(1-Math.exp(-dt*5))
-let focus=p.clone();focus.y=!riding&&rail.near(p)?1.86:boating?1.18:drive?(vehicles.bike?1.26:1.12)+car.position.y*.7:.9
+let focus=p.clone();focus.y=!riding&&rail.near(p)?1.86:boating?1.18:drive?(vehicles.bike?1.26:1.12)+car.position.y*.7:.9+p.y
 if(!riding&&distance()<3.65)focus.lerp(new V(car.position.x,1,car.position.z),C.aspect<.8?.76:.59)
 let d=(!riding&&rail.near(p)?6.2:boating?8.6+abs(speed)*.067:drive?(vehicles.bike?5.25:6.85)+abs(v)*.062:distance()<3.65?5.68:4.2)*((drive?view===1:zoom)?1.47:1)*max(1,1.23/C.aspect)
 let goal=focus.clone().add(new V(sin(cam)*d,d*(boating?.45:drive?.391:.285),cos(cam)*d))
@@ -729,7 +741,7 @@ if(drive&&view===2){
  focus.copy(p).add(new V(-sin(h)*14,1.25,-cos(h)*14))
  C.position.copy(goal)
 }else if(drive&&view===3)goal.copy(focus).add(new V(sin(h+.95)*d*1.46,d*.44,cos(h+.95)*d*1.46))
-if(!drive||view!==2)for(let k=1;k<=20;k++){let q=focus.clone().lerp(goal,k/20);if(blocks.some(([x,z,w,d])=>abs(q.x-x)<w+.3&&abs(q.z-z)<d+.3)){goal.lerpVectors(focus,goal,max(.18,(k-1)/20));break}}
+if(!drive||view!==2)for(let k=1;k<=20;k++){let q=focus.clone().lerp(goal,k/20);if(cameraBlocks.some(([x,z,w,d])=>abs(q.x-x)<w+.3&&abs(q.z-z)<d+.3)){goal.lerpVectors(focus,goal,max(.18,(k-1)/20));break}}
 if(intro&&time<3.25&&!walk&&!riding&&!drag){
  const sweep=(1-time/3.25)**2
  goal.lerp(new V(.7,5.3,car.position.z+9.5),sweep)
@@ -740,7 +752,7 @@ C.updateMatrixWorld();attacks.update(dt,riding,keys)
 sun.position.copy(focus).add(new V(-32,46,19));sun.target.position.copy(focus)
 sceneEvents.tick(dt,p,!riding);jobs.update(dt,p,drive,time,speed);map(p)
 let {x,z}=p
-const street=boating?(boat.jet?'Ripple · Jet ski':'Salty · Speedboat'):district(x,z)||(x<-8?'Ferry Pier':x<6?'Ocean Drive':abs(x-50)<5?'Palm Avenue':x>95?'East Quay':abs(z+100)<6?'Lighthouse Road':abs(z+50)<6?'Coral Street':abs(z)<6?'Pier Street':abs(z-50)<6?'Market Street':z>94?'South Beach':z<-55?'Old Port':x<50?(z<0?'Fountain Park':'Fish Market'):z>55?'Clock Square':z<0?'Rose Lane':'Shell Lane')
+const street=boating?(boat.jet?'Ripple · Jet ski':'Salty · Speedboat'):beach(x,z)?(z<0?'Lighthouse Beach':'South Sands'):district(x,z)||(x<-8?'Ferry Pier':x<6?'Ocean Drive':abs(x-50)<5?'Palm Avenue':x>95?'East Quay':abs(z+100)<6?'Lighthouse Road':abs(z+50)<6?'Coral Street':abs(z)<6?'Pier Street':abs(z-50)<6?'Market Street':z>94?'South Beach':z<-55?'Old Port':x<50?(z<0?'Fountain Park':'Fish Market'):z>55?'Clock Square':z<0?'Rose Lane':'Shell Lane')
 if(street!==lastStreet){$('street').textContent=street;lastStreet=street}
 $("speed").style.bottom=help?"auto":"";$("speed").style.top=help?"18%":"";$("speed").hidden=!riding;const kmh=Math.round(abs(speed)*3.6)
 const damage=drive?vehicles.damaged:0
@@ -764,7 +776,20 @@ function terrainMap(m){
 m.fillStyle='#34bed4';m.fillRect(-300,-600,1900,1100);m.fillStyle="#fff5df";m.fillRect(-8,-306,364,100);m.fillRect(344,-206,12,50);for(let z=-206;z<-106;z++)m.fillRect(causeway(z)-6,z,12,1.7);m.fillStyle="#aec7cb";m.fillRect(0,-299,350,26);m.fillStyle='#f6d990';m.fillRect(-24,-114,136,228);m.fillStyle='#fff5df';m.fillRect(-6,-106,112,212);m.fillRect(144,-156,412,312);for(const z of [-100,0,100])m.fillRect(106,z-6,38,12)
 districtMap(m);regionalMap(m);m.fillStyle='#f07723'
 for(const [x,z,side] of jumps)m.fillRect(x-(side?5:2),z-(side?2:5),side?10:4,side?4:10)
-m.fillStyle='#859fa6';m.fillRect(-45,-3,40,6);for(let [x,z,w,d] of blocks){m.fillStyle=w===6.5?"#6fb970":"#859fa6";m.fillRect(x-w,z-d,w*2,d*2)}
+m.fillStyle='#859fa6';m.fillRect(-45,-3,40,6);for(const plot of blocks){
+ const [x,z,w,d]=plot
+ m.fillStyle=plot.walkable?'#a2d993':'#859fa6'
+ m.fillRect(x-w,z-d,w*2,d*2)
+}
+for(const [x,z,w,d] of footprints){
+ m.fillStyle=x>700?'#b49a47':'#708395'
+ m.fillRect(x-w,z-d,w*2,d*2)
+}
+for(const z of [-82,79]){
+ m.fillStyle='#968a78';m.beginPath();m.arc(-24,z,11,0,2*P);m.fill()
+ m.fillStyle='#faf3db';m.beginPath();m.arc(-24,z,4,0,2*P);m.fill()
+ m.fillStyle='#ee5443';m.beginPath();m.arc(-24,z,2,0,2*P);m.fill()
+}
 }
 function land(m){
 if(m===ctx)m.drawImage(terrain,tileX-384,tileZ-384)
