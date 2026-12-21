@@ -65,12 +65,13 @@ export function details({S,dog,car,body,head,white,tan,style,vehicles}){
   face.visible=!low
   back.visible=!low&&style.outfit==='Classic'
   paws.visible=!riding
+  chassis.visible=car.position.y>-.45
   chassis.position.set(car.position.x,.057,car.position.z)
   chassis.rotation.z=car.rotation.y
   chassis.scale.set(vehicles.bike?.42:1,vehicles.rider?.6:1,1)
   chassis.material.opacity=.65/(1+Math.max(0,car.position.y)*2)
   tires.forEach((g,i)=>{
-   g.visible=!low&&!vehicles.rider&&car.position.y<.15
+   g.visible=!low&&!vehicles.rider&&chassis.visible&&car.position.y<.15
    if(!g.visible)return
    const x=i<2?-.96:.96,z=i%2?1.4:-1.4,h=car.rotation.y
    g.position.x=car.position.x+Math.cos(h)*x+Math.sin(h)*z

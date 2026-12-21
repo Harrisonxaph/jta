@@ -74,3 +74,18 @@ for(const fps of [15,30,60,120]){
  assert(!air.active&&dog.parent===S&&!outside(dog.position.x,dog.position.z,.4))
 }
 console.log('Jet ski acceleration, runway launch, banking, descent and disembarkation passed')
+
+import {afloat,freeTravel} from './roam.js'
+import {footprint} from './bumpers.js'
+const lawn=[25,-25,17,17]
+lawn.walkable=true
+const hit=freeTravel([lawn,[25,-25,2.8,2.8]],[[13,-15]],[[13,-8,2,.45],[25,61,2.52,2.52]],sails)
+for(let x=0;x>=-180;x--)assert(!footprint(x,16,Math.PI/2,false,hit))
+assert(!hit(13,-8,1))
+assert(hit(25,61,1)&&hit(25,-25,1)&&hit(13,-15,1))
+assert(hit(-24,79,1)&&hit(-206,0,1))
+assert(afloat(-28,16)&&!afloat(-18,16)&&!afloat(-28,0))
+for(const point of [[-170,30],[350,275],[120,-400],[1460,61]]){
+ assert(openWater(...point)&&afloat(...point))
+}
+console.log('Open park terrain, shore transitions, expanded sea and solid obstacles passed')

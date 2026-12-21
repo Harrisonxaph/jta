@@ -85,6 +85,8 @@ export function mobile({crews,sagaUI,photo,surrender,patrol,boat,renderer,pack,r
    label('Emergency services · '+crews.news)
    if(city.location)item('!',city.type,'Last reported position',()=>route(city.location),'GPS')
    else label('No active street incidents. Look for an orange ! while exploring in free roam.')
+   item('⚑','Sunset Commons','Six park blocks and a waterfront pitch',()=>route([425,125]),'GPS')
+   item('≈','South Sands crossing','Drive across the sand. Floats deploy automatically. Stop and exit to swim.',()=>route([-19,16]),'GPS')
    label('Beyond the Bay · Eastport Bridge')
    for(const [name,x,z] of regions)item('➤',name,'Set destination',()=>route([x,z]),'GPS')
    label('Bay Metro · Choose a station for directions. Use the illuminated entrance in free roam, without stars. Press E or tap Board, then request your stop.')

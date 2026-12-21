@@ -29,9 +29,12 @@ export function throughArch(i,p){
 }
 
 // Clearance around the hull, moored sailboats, bridge decks and seawalls.
+export function seaEdge(x,z,r=0){
+ return x< -205+r||x>1510-r||z< -425+r||z>310-r
+}
 export function openWater(x,z,sails=[]){
  const r=2.7
- if(x< -91||x>1414||z< -359||z>211)return false
+ if(seaEdge(x,z,r))return false
  if(x>=944-r&&x<=1356+r&&abs(z)<=156+r||x>=856&&x<=944&&abs(z)<=6+r)return false
  if(x>=-24.5-r&&x<=110+r&&abs(z)<=115+r)return false
  if(x>=144-r&&x<=856+r&&abs(z)<=156+r)return false
@@ -140,7 +143,7 @@ function speedboat({S,group,box,cyl,rod,sign,white,dark,gold,batch}){
 }
 
 // Recycle a single instanced mesh of foam streaks fixed to the water as the hull turns.
-function wake(S){
+export function wake(S){
  const count=140,foam=new InstancedMesh(new PlaneGeometry(1,1),new MeshBasicMaterial({color:0xe6ffff,transparent:true,opacity:.78,depthWrite:false}),count)
  const mark=new Object3D(),drops=Array.from({length:count},()=>({age:2}))
  foam.frustumCulled=false;foam.visible=false;S.add(foam)

@@ -100,7 +100,7 @@ MENU_CSS
   <div id="mapInfo">
    <h2>Bay map</h2>
    <div class="key"><i></i>You<i></i>Car<i></i>Ramp<i></i>Route</div>
-   <p>Tap a road to replace your route. Drag to pan when zoomed in.</p>
+   <p>Tap land or sea to set a waypoint. Drag to pan when zoomed in.</p>
    <div id="mapTools"><button id="less" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="more" aria-label="Zoom in">+</button></div>
   </div>
  </section>

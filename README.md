@@ -8,9 +8,17 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 4.5 · Open Bay
+
+Choose Phone → City → Sunset Commons to visit six new waterfront lawns and the football pitch. You can drive across the park, beach, gardens and fields. Buildings, trees, fixed poles, rocks and moored sailboats still block travel. Light scenery such as flowers and benches can be passed through. Traffic stays on its usual routes.
+
+For an easy sea crossing, choose Phone → City → South Sands crossing and drive west between the palms. Every player vehicle has automatic floats. Stop in the bay and press E or tap Exit car to swim. Return to the side of your vehicle to get back in. The orange buoy line marks the outer edge. The sea covers a wider area for boats and jet skis too. Tap the map to set an offshore waypoint. Offshore routes show a direct bearing.
+
+Run `node roam-test.cjs` to test the park, shore, swimming, reboarding and GPS buttons.
+
 ### 4.4 · Open Coast and the Pack
 
-Walk west from Ocean Drive on either side of Ferry Pier. Both beaches are open on foot. The terrier leaves pawprints in the sand. Explore the lawns around Fountain Park and Clock Square, cut between cottages and market stalls, or follow the dirt paths at Windmill Farms. Cars keep the existing road boundaries. The radar is larger, includes a north marker and zooms closer on foot. Tap it for the full map.
+Walk west from Ocean Drive on either side of Ferry Pier. Both beaches are open on foot. The terrier leaves pawprints in the sand. Explore the lawns around Fountain Park and Clock Square, cut between cottages and market stalls, or follow the dirt paths at Windmill Farms. The radar is larger, includes a north marker and zooms closer on foot. Tap it for the full map.
 
 In Phone → Empire, hire Ivy ($1,400) to cover the pack against rival crews. Hire the Ranger escort ($1,850) and drive eight metres to bring it into formation. It follows the route you drove and withdraws in tight spaces. The escort is a support vehicle and has no physical collisions. Toggle Ivy or park the escort in Empire. Hire Luna to enable automatic Court watch.
 

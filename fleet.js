@@ -27,7 +27,7 @@ function along(route,d){
  d-=h
  return d<w?[x+w-d,z+h]:[x,z+h-(d-w)]
 }
-export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,sign,blocked,report,explode}){
+export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,sign,blocked,pushBlocked=blocked,report,explode}){
  const others=[],body=finish(red),tint=finish(0x103248,true)
  car.traverse(o=>{if(o.material?.color.getHex()===red)o.material=body})
  const parts={group,box,cyl,white,dark,glass,sign,batch}
@@ -296,7 +296,7 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
  }
  const up=new Vector3(0,1,0)
  function hit(x,z,r){return others.some(o=>inside(o,x,z,r))}
- const {contact,push}=bumpers(others,inside,blocked)
+ const {contact,push}=bumpers(others,inside,pushBlocked)
  function spawn(){
   for(let i=0;i<30;i++){
    const z=14+6*(i%2?1:-1)*Math.ceil(i/2)

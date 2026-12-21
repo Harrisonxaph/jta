@@ -1,3 +1,4 @@
+import {channel,afloat,freeTravel,buoyancy} from './roam.js'
 import {walking,beach,elevation,tracks} from './walking.js'
 import {spring,roadMist,stuntShot,wetLights} from './cinema.js'
 import {responders} from './emergency.js'
@@ -223,10 +224,10 @@ for(let i=0;i<50;i++){
 let a=i*2.4,r=sin(a)<0?407+rand()*50:266+rand()*50
 // Leave a navigable channel between the offshore cliffs and the two islands.
 let x=153+r*cos(a),z=r*sin(a)
-if(x< -80)x=min(-133,x)
-else if(x>350)x=max(1480,x)
-else if(z>155)z=max(253,z)
-else if(z< -300)z=min(-401,z)
+if(x< -80)x=min(-251,x)
+else if(x>350)x=max(1556,x)
+else if(z>155)z=max(356,z)
+else if(z< -300)z=min(-471,z)
 cyl(G,0x538793,x,0,z,42,15+rand()*48,4,8)
 let g=group(G,227+305*cos(a),32+rand()*25,203*sin(a))
 for(let j=-1;j<=1;j++)mesh(g,new T.SphereGeometry(1,10,6),white,j*6,0,0).scale.set(8,j?2:4,6)
@@ -283,7 +284,7 @@ for(let i of [-1,1])for(let j of [-1,1])ball(b,gold,.64*i,.142*j,0,.218)
 batch(b,true);b.rotation.z=.38}
 const fly=airport({G,S,box,cyl,ball,rod,group,batch,blocks,sign,white,red,dark,glass,gold,stone,palm,P})
 const spin=island({S,G,box,ball,cyl,rod,group,sign,batch,blocks,palm,white,stone,dark,gold,glass,red,P,colors,rand})
-downtown({footprints,G,box,cyl,sign,glass,blocks,white,dark,batch,palm})
+downtown({G,box,cyl,sign,glass,blocks,white,dark,batch,palm})
 const streamEast=beyond({G,box,cyl,rod,palm,sign,batch,blocks,white,dark,gold})
 const updatePeople=pedestrians({batch,S,group,box,cyl,white,dark,colors,P,car})
 let keys={},drive=false,v=0,slide=0,turn=0,cam=.52,orbit=.52,drag=false,help=false,time=0,steps=0,score=0,zoom=0
@@ -302,7 +303,7 @@ function spike(){
 const patrol=police({people:updatePeople,spike,S,car,box,sign,blocked,$,red,white,dark})
 const music=soundtrack($)
 const debris=wrecks({S,box,cyl,batch,note:music.note})
-const vehicles=fleet({explode:debris.explode,batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,sign,blocked,report:patrol.report})
+const vehicles=fleet({explode:debris.explode,batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,sign,blocked,pushBlocked:(x,z,r)=>driveHit(x,z,r)||ruins.blocks(x,z,r),report:patrol.report})
 reset()
 updatePeople.onCollision=patrol.report
 const lighting=coast({style,batch,S,C,sun,sea,car,mats,glass,$,group,box,cyl,ball,patrol})
@@ -312,7 +313,7 @@ const panels=barriers({S,group,box,blocked,white,dark,note:music.note})
 import {destruction} from './destruction.js'
 import {family} from './dogfather.js'
 const attacks=combat({arms,shootVehicle:(x,z)=>ruins.shoot(x,z)||panels.shoot(x,z)||vehicles.shoot(x,z),note:music.note,report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked:(x,z,r)=>footBlocked(x,z,r)||ruins.blocks(x,z,r)||panels.blocks(x,z,r)||vehicles.hit(x,z,r),group,box,ball,$})
-const jobs=activities({arms,dog,canSwap:()=>!air.active&&!boat.active&&(!drive||abs(v)<1&&!tricks.flying),aircraft:()=>air,boat:()=>boat,note:music.note,S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land})
+const jobs=activities({arms,dog,travel:(x,z,r)=>driveHit(x,z,r)||ruins.blocks(x,z,r),canSwap:()=>!air.active&&!boat.active&&(!drive||abs(v)<1&&!tricks.flying),aircraft:()=>air,boat:()=>boat,note:music.note,S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land})
 const smoke=Array.from({length:6},()=>ball(car,new T.MeshBasicMaterial({color:0x555565,transparent:true,opacity:.35,depthWrite:false}),0,0,0,.1))
 const fx=driveFX({S,car,vehicles,group,box,ball,dark,$})
 const tricks=stunts({S,G,box,group,batch,car,jobs,music,$})
@@ -335,7 +336,15 @@ const wildlife=marine({S,group,box,ball,cyl,rod,batch,white,dark,gold})
 const city=streetLife({S,group,box,ball,cyl,batch,white,dark,people:updatePeople,blocked,jobs,vehicles,music})
 const lawns=blocks.filter(b=>b.walkable)
 for(const plot of lawns)if(plot.beds)footprints.push(...plot.beds)
-const footBlocked=walking(blocks,posts,footprints)
+const landHit=walking(blocks,posts,footprints)
+const driveHit=freeTravel(blocks,posts,footprints,sails)
+const showChannel=channel({S,group,cyl,batch})
+const buoy=buoyancy({S,group,box,batch,car,vehicles,lawns})
+function footBlocked(x,z,r){
+ if(afloat(x,z)||x< -7&&Math.abs(z)>106)return driveHit(x,z,r)
+ // Test the centre at the shore so a swimmer can cross both ways.
+ return outside(x,z,r)?driveHit(x,z,r):landHit(x,z,r)
+}
 const cameraBlocks=blocks.filter(b=>!b.walkable).concat(footprints.filter(b=>b[2]>2))
 const pack=empire({music,S,group,box,cyl,ball,batch,dog,car,people:updatePeople,blocked:(x,z,r)=>footBlocked(x,z,r)||ruins.blocks(x,z,r),vehicles,jobs,$,clearInput,streets:sceneEvents})
 const shiftScene=scenes({S,group,box,ball,cyl,car,white,dark})
@@ -495,8 +504,8 @@ function map(p){
   base.fillStyle='#34bed4';base.fillRect(0,0,768,768)
   base.save();base.translate(384-tileX,384-tileZ);terrainMap(base);base.restore()
  }
-let m=ctx;m.save();m.translate(150,150);m.rotate(cam);const scale=air.active||boat.active?.78:drive||rail.active?2:2.75;m.scale(scale,scale);m.translate(-p.x,-p.z)
-land(m);jobs.draw(m,true)
+let m=ctx;m.save();m.translate(150,150);m.rotate(cam);const scale=air.active||boat.active?.78:afloat(p.x,p.z)?.78:drive||rail.active?2:2.75;m.scale(scale,scale);m.translate(-p.x,-p.z)
+land(m);jobs.draw(m,true,scale)
 for(let b of bones)if(b.visible){m.fillStyle='#ffc329';m.strokeStyle='#995808';m.beginPath();m.arc(b.position.x,b.position.z,2.9,0,7);m.fill();m.stroke()}
 if(!drive){m.fillStyle='#e32e31';m.fillRect(car.position.x-2,car.position.z-2,4,4)}
 vehicles.draw(m,p);patrol.draw(m);don.draw(m,cam);m.restore();m.save();m.translate(150,150);m.rotate(cam-(air.active?air.craft:boat.active?boat.craft:drive?car:dog).rotation.y);m.fillStyle='white';m.strokeStyle='#17263b';m.lineWidth=5;m.beginPath();m.moveTo(0,-21);m.lineTo(15,16);m.lineTo(0,10);m.lineTo(-15,16);m.closePath();m.fill();m.stroke();m.restore()
@@ -555,8 +564,9 @@ time+=dt;phone.tick(dt);shiftScene(jobs.current,time)
 rail.tick(dt)
 $('ui').classList.toggle('onrail',rail.active)
 const hero=air.active?air.craft.position:boating?boat.craft.position:drive?car.position:dog.position
+showChannel(hero)
 ruins.tick(dt,hero,drive,v);crews.tick(dt,hero);sagaUI.tick(dt)
-pack.tick(dt,hero,!rail.active&&!riding&&!air.active,drive)
+pack.tick(dt,hero,!rail.active&&!riding&&!air.active&&!afloat(hero.x,hero.z),drive&&!afloat(hero.x,hero.z))
 lightsAt(time,hero);wildlife(time,hero)
 if(rail.active){
  vehicles.tick(dt,hero,true,lighting.night)
@@ -626,6 +636,8 @@ if(boating){
 }else if(drive){
 burnout=!vehicles.rider&&keys.Space&&f>0&&abs(v)<1.5&&!tricks.flying
 if(burnout){v=slide=0}
+const afloatNow=afloat(p.x,p.z)
+if(afloatNow){v*=Math.exp(-dt*.52);slide*=Math.exp(-dt*3)}
 const motion=handle(dt,vehicles.model,jobs.boost*boost*(1-vehicles.damaged*.0035),burnout?0:f,s,keys.Space,v,turn,slide,h,vehicles.suspension)
 const {brake,yaw}=motion
 braking=brake||keys.Space
@@ -642,7 +654,7 @@ for(let l of lights)l.material.color.set(brake||keys.Space?0xff9871:0xef1a0b)
 if(!drag&&abs(v)>1)orbit*=Math.exp(-dt*3)
 }else if(s||f){
 let angle=cam+Math.atan2(s,f);a.rotation.y+=diff(angle-h)*(1-Math.exp(-13*dt))
-let speed=(keys.ShiftLeft?8:4.7)*min(1,Math.hypot(s,f));dx=-sin(angle)*speed;dz=-cos(angle)*speed;steps+=dt*speed*3
+let speed=(afloat(p.x,p.z)?keys.ShiftLeft?5:3.2:keys.ShiftLeft?8:4.7)*min(1,Math.hypot(s,f));dx=-sin(angle)*speed;dz=-cos(angle)*speed;steps+=dt*speed*3
 }
 function damageCar(){
  if(vehicles.crash(v)){
@@ -654,7 +666,7 @@ function impact(){
  damageCar();v*=-.23;slide=0
 }
 function hit(x,z){
-if(drive)return ruins.contact(x,z,v)||footprint(x,z,h,vehicles.bike,blocked)||vehicles.contact(x,z,h,vehicles.bike,p)
+if(drive)return ruins.contact(x,z,v)||footprint(x,z,h,vehicles.bike,driveHit)||vehicles.contact(x,z,h,vehicles.bike,p)
 let d=new V(x,0,z).sub(car.position).applyAxisAngle(new V(0,1,0),-car.rotation.y)
 return ruins.blocks(x,z,.35)||panels.blocks(x,z,.35)||vehicles.hit(x,z,.32)||footBlocked(x,z,.37)||abs(d.x)<(vehicles.bike?.83:1.36)&&abs(d.z)<(vehicles.bike?1.58:2.52)}
 if(drive&&hit(p.x,p.z))a.rotation.y=h=oldH
@@ -670,11 +682,13 @@ for(let k=0;!boating&&k<4;k++){
  }
 if(!hit(p.x+dx*dt/4,p.z))p.x+=dx*dt/4;else if(drive&&abs(dx)>abs(dz)){impact();break}
 if(!hit(p.x,p.z+dz*dt/4))p.z+=dz*dt/4;else if(drive&&abs(dz)>=abs(dx)){impact();break}}
-if(!riding)p.y=elevation(p.x,p.z,lawns)
+const swimming=!riding&&afloat(p.x,p.z)
+if(!riding)p.y=swimming?-.95+.04*sin(time*6):elevation(p.x,p.z,lawns)
 pawTrail(p,h,!riding&&(s||f))
 fx.tick(dt,drive,v,slide,burnout,view)
 const airborne=tricks.flying
 tricks.update(dt,drive,v,slide)
+buoy(dt,time,drive,v,tricks.flying)
 if(airborne&&!tricks.flying&&drive)landing=-Math.sign(v)*min(2,abs(v)*.085)
 spin(time);fly(time);updatePeople(dt,p,drive,v,!boating&&patrol.wanted)
 const speed=boating?boat.speed:v
@@ -701,7 +715,7 @@ if(drive&&vehicles.damaged>=100){
  const exit=p.clone()
  outer:for(let radius of [3,5,2,7])for(let i=0;i<16;i++){
   const x=p.x+radius*sin(i*P/8),z=p.z+radius*cos(i*P/8)
-  if(!blocked(x,z,.37)&&!vehicles.hit(x,z,.37)){exit.set(x,0,z);break outer}
+  if(!footBlocked(x,z,.37)&&!vehicles.hit(x,z,.37)){exit.set(x,0,z);break outer}
  }
  clearInput();drive=false;v=turn=slide=0
  S.add(dog);dog.position.copy(exit);dog.rotation.y=h
@@ -713,7 +727,7 @@ let walk=!riding&&(s||f)
 const onBike=drive&&vehicles.rider
 body.scale.y+=( (covered?.76:1)-body.scale.y)*(1-Math.exp(-dt*17))
 body.rotation.z=drive&&vehicles.closed?.39:0
-stride(legs,steps,walk,!!keys.ShiftLeft)
+stride(legs,swimming?time*10:steps,walk||swimming,!!keys.ShiftLeft)
 legs.forEach((l,i)=>{
  const front=i%2===0
  if(onBike&&front)l.rotation.x=.96
@@ -752,7 +766,7 @@ C.updateMatrixWorld();attacks.update(dt,riding,keys)
 sun.position.copy(focus).add(new V(-32,46,19));sun.target.position.copy(focus)
 sceneEvents.tick(dt,p,!riding);jobs.update(dt,p,drive,time,speed);map(p)
 let {x,z}=p
-const street=boating?(boat.jet?'Ripple · Jet ski':'Salty · Speedboat'):beach(x,z)?(z<0?'Lighthouse Beach':'South Sands'):district(x,z)||(x<-8?'Ferry Pier':x<6?'Ocean Drive':abs(x-50)<5?'Palm Avenue':x>95?'East Quay':abs(z+100)<6?'Lighthouse Road':abs(z+50)<6?'Coral Street':abs(z)<6?'Pier Street':abs(z-50)<6?'Market Street':z>94?'South Beach':z<-55?'Old Port':x<50?(z<0?'Fountain Park':'Fish Market'):z>55?'Clock Square':z<0?'Rose Lane':'Shell Lane')
+const street=!boating&&afloat(x,z)?(drive?'Bay crossing':'Swimming'):(x>355&&x<550&&z>105||x>405&&x<495&&z>55)?'Sunset Commons':boating?(boat.jet?'Ripple · Jet ski':'Salty · Speedboat'):beach(x,z)?(z<0?'Lighthouse Beach':'South Sands'):district(x,z)||(x<-8?'Ferry Pier':x<6?'Ocean Drive':abs(x-50)<5?'Palm Avenue':x>95?'East Quay':abs(z+100)<6?'Lighthouse Road':abs(z+50)<6?'Coral Street':abs(z)<6?'Pier Street':abs(z-50)<6?'Market Street':z>94?'South Beach':z<-55?'Old Port':x<50?(z<0?'Fountain Park':'Fish Market'):z>55?'Clock Square':z<0?'Rose Lane':'Shell Lane')
 if(street!==lastStreet){$('street').textContent=street;lastStreet=street}
 $("speed").style.bottom=help?"auto":"";$("speed").style.top=help?"18%":"";$("speed").hidden=!riding;const kmh=Math.round(abs(speed)*3.6)
 const damage=drive?vehicles.damaged:0
@@ -766,14 +780,14 @@ let msg=!riding&&rail.near(p)?'<kbd>E</kbd> '+rail.label(p):venue?'<kbd>E</kbd> 
 if(msg!==lastPrompt){lastPrompt=msg;$('promptBox').style.display=msg?'flex':'none';$('promptBox').innerHTML=msg}
 if(lastHint!==drive+2*help+4*boating+8*vehicles.cruiser){lastHint=drive+2*help+4*boating+8*vehicles.cruiser;$('hint').innerHTML=(boating?'W A S D　 Steer & throttle<br>Space　 Brake　 ·　 E　 Dock':drive?'W A S D　 Drive<br>Space　 Handbrake' + (vehicles.cruiser?'<br>L　 Siren':''):'W A S D　 Move<br>F　 Punch　 ·　 G　 Shoot<br>Q　 Weapons　 ·　 1–4　 Swap')+'<br>O　 Photo mode<br>M　 Map & jobs<br>C　 Camera　 ·　 H　 Help'+(help?'<br>Drag　 Look around<br>Shift　 Run　 ·　 R　 Reset<br>Stop to exit with E<br>Collect 12 golden bones':'')}
 lighting.rider=vehicles.rider;lighting(time,p,drive)
-const wet=drive&&qualityMode!=='Low'?lighting.rain:0
+const wet=drive&&!afloat(p.x,p.z)&&qualityMode!=='Low'?lighting.rain:0
 reflected(car.position,car.rotation.y,wet,lighting.night,braking,vehicles.bike,time)
 spray(dt,car.position,car.rotation.y,v,slide,wet,lighting.night,R.domElement.height,vehicles.bike)
 drawScene();if($('loading')){$('loading').remove();$('opening').classList.add('play')}requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
 
 function terrainMap(m){
-m.fillStyle='#34bed4';m.fillRect(-300,-600,1900,1100);m.fillStyle="#fff5df";m.fillRect(-8,-306,364,100);m.fillRect(344,-206,12,50);for(let z=-206;z<-106;z++)m.fillRect(causeway(z)-6,z,12,1.7);m.fillStyle="#aec7cb";m.fillRect(0,-299,350,26);m.fillStyle='#f6d990';m.fillRect(-24,-114,136,228);m.fillStyle='#fff5df';m.fillRect(-6,-106,112,212);m.fillRect(144,-156,412,312);for(const z of [-100,0,100])m.fillRect(106,z-6,38,12)
+m.fillStyle='#34bed4';m.fillRect(-600,-800,2600,1500);m.strokeStyle='#ffae52';m.lineWidth=2;m.strokeRect(-205,-425,1715,735);m.lineWidth=1;m.fillStyle="#fff5df";m.fillRect(-8,-306,364,100);m.fillRect(344,-206,12,50);for(let z=-206;z<-106;z++)m.fillRect(causeway(z)-6,z,12,1.7);m.fillStyle="#aec7cb";m.fillRect(0,-299,350,26);m.fillStyle='#f6d990';m.fillRect(-24,-114,136,228);m.fillStyle='#fff5df';m.fillRect(-6,-106,112,212);m.fillRect(144,-156,412,312);for(const z of [-100,0,100])m.fillRect(106,z-6,38,12)
 districtMap(m);regionalMap(m);m.fillStyle='#f07723'
 for(const [x,z,side] of jumps)m.fillRect(x-(side?5:2),z-(side?2:5),side?10:4,side?4:10)
 m.fillStyle='#859fa6';m.fillRect(-45,-3,40,6);for(const plot of blocks){

@@ -16,7 +16,12 @@ export function downtown({G,box,cyl,sign,glass,blocks,white,dark,batch,palm}){
  const colors=[0xdf927a,0x578899,0x9dbdca,0x656495,0xf0c485,0x72969e]
  const asphalt=0x42495a
  box(G,asphalt,456,-.24,0,200,.48,312)
- for(const side of [-1,1])box(G,white,456,.35,side*156,200,.7,.45)
+ box(G,white,456,.35,-156,200,.7,.45)
+ // Low launch aprons leave the southern lawns open to the sea.
+ for(let x=375;x<=525;x+=50){
+  box(G,0xecc17e,x,.012,154,26,.046,4)
+  for(const side of [-1,1])box(G,white,x+side*9,.042,154,.25,.02,3.8)
+ }
  for(let x=350;x<=550;x+=50)for(let z=-150;z<=150;z+=50){
   if(x<550)for(let k=9;k<45;k+=6)box(G,z===0?0xffcb37:white,x+k,.022,z,3,.015,.15)
   if(x>350&&z<150)for(let k=9;k<45;k+=6)box(G,white,x,.022,z+k,.15,.015,3)
@@ -49,6 +54,42 @@ export function downtown({G,box,cyl,sign,glass,blocks,white,dark,batch,palm}){
    const q=x+a*18
    box(G,dark,q,2.3,z+18,.13,4.6,.13)
    box(G,glow,q,4.63,z+18,1.32,.19,.63)
+  }
+  if(z===125||z===75&&(x===425||x===475)){
+   const meadow=[x,z,19.5,19.5]
+   meadow.walkable=true;blocks.push(meadow)
+   box(G,0x76bd61,x,.107,z,39,.047,39)
+   for(let i=-3;i<=3;i++)box(G,i%2?0x79c460:0x84cd6a,x+i*5,.134,z,5,.008,38)
+   if(x===425&&z===125){
+    // Full pitch markings with open goals at each end.
+    for(const side of [-1,1]){
+     box(G,white,x+side*11,.15,z,.14,.02,31)
+     box(G,white,x,.15,z+side*15.5,22,.02,.14)
+     for(const edge of [-1,1]){
+      box(G,white,x+edge*3,1.28,z+side*15.5,.15,2.56,.15)
+      block(x+edge*3,z+side*15.5,.15,.15)
+     }
+     box(G,white,x,2.56,z+side*15.5,6.14,.15,.15)
+    }
+    cyl(G,white,x,.147,z,4.4,.015,4.4,40)
+    cyl(G,0x7ac45d,x,.157,z,4.22,.012,4.22,40)
+    box(G,white,x,.17,z,22,.01,.14)
+   }else{
+    for(const side of [-1,1]){
+     palm(x+side*15,z+side*14,6.7)
+     for(let k=0;k<8;k++)cyl(G,k%2?0xffdb56:0xfff0f3,x+side*16,.24,z+k*.65-4,.19,.25,.27,6)
+    }
+    box(G,0xf1cd92,x,.15,z,38,.016,3.8)
+    box(G,0xf1cd92,x,.152,z,3.8,.019,38)
+   }
+   if(x===475&&z===125){
+    for(const side of [-1,1]){
+     box(G,dark,x+side*6,2.6,z-18,.33,5.2,.33)
+     block(x+side*6,z-18,.33,.33)
+     sign(G,'SUNSET COMMONS',x,4.58,z-18+side*.1,13,1.65,'#ffe473','#154957',side===1?0:Math.PI)
+    }
+   }
+   continue
   }
   if(area){
    box(G,0x304e5e,x,.11,z,30,.05,30)

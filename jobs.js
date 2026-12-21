@@ -1,3 +1,4 @@
+import {afloat} from './roam.js'
 import {saga} from './dogfather.js'
 import {shifts,shift} from './dispatch.js'
 import {lot,releases} from './showroom.js'
@@ -68,7 +69,7 @@ export function contract(index){
   }
  }
 }
-export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land,aircraft,boat,note}){
+export function activities({arms,dog,canSwap,S,group,box,blocked,travel=blocked,blocks,vehicles,car,patrol,$,clearInput,land,aircraft,boat,note}){
  const showLoot=loot({S,group,box,dog,car})
  const passenger=group(S)
  passenger.visible=false
@@ -123,7 +124,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
   active=null;preview.visible=false;setGoal(null)
  }
  function updatePath(p){
-  if(aircraft().active||boat().active){path=[[p.x,p.z],dest];return}
+  if(aircraft().active||boat().active||afloat(p.x,p.z)||afloat(...dest)){path=[[p.x,p.z],dest];return}
   if(!tree)return
   let first=null,best=Infinity
   for(const n of tree){
@@ -134,7 +135,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
   for(let n=first;n;n=n.next)path.push([n.x,n.z])
   path.push(dest)
  }
- function draw(m,radar=false){
+ function draw(m,radar=false,zoom){
   vehicles.drawRace(m)
   if(!dest)return
   m.save()
@@ -150,7 +151,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
   m.beginPath();m.arc(...dest,5,0,7);m.fillStyle='#ffdc21';m.fill()
   m.lineWidth=1.5;m.strokeStyle='#2e1d45';m.stroke()
   if(radar){
-   const scale=wide?.78:2
+   const scale=zoom??(wide?.78:2)
    const aim=path.find(([x,z])=>Math.hypot(x-pos.x,z-pos.z)*scale>77)||dest
    const dx=aim[0]-pos.x,dz=aim[1]-pos.z
    if(Math.hypot(dx,dz)*scale>48){
@@ -176,11 +177,11 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
  }
  let pos=car.position
  function atlas(){
-  const m=ctx;m.save();m.scale(1685/1536,976/890);m.translate(100,510)
+  const m=ctx;m.save();m.scale(1685/1760,976/1020);m.translate(225,565)
   land(m)
   draw(m)
   m.textAlign='center';m.font='bold 14px sans-serif'
-  for(const [name,x,z] of [...regions.map(([name,x,z])=>[name.toUpperCase(),x,z]),['CASINO STRIP',625,25],['RIVIERA',625,-125],['WINDMILL FARMS',775,25],['TIMBER PASS',775,-100],['EASTPORT',725,125],['AIRPORT',221,-245],['HANGARS',76,-246],['OLD PORT',49,-77],['BARKSIDE',47,24],['MARKET',25,78],['PIER',174,-27],['STUDIOS',248,-75],['HEIGHTS',250,-124],['BAY BANK',275,25],['CUSTOMS',225,76],['DOCKS',279,125],['DOWNTOWN',452,-22],['HEIGHTS',417,-125],['GARDENS',452,125]]){
+  for(const [name,x,z] of [...regions.map(([name,x,z])=>[name.toUpperCase(),x,z]),['CASINO STRIP',625,25],['RIVIERA',625,-125],['WINDMILL FARMS',775,25],['TIMBER PASS',775,-100],['EASTPORT',725,125],['AIRPORT',221,-245],['HANGARS',76,-246],['OLD PORT',49,-77],['BARKSIDE',47,24],['MARKET',25,78],['PIER',174,-27],['STUDIOS',248,-75],['HEIGHTS',250,-124],['BAY BANK',275,25],['CUSTOMS',225,76],['DOCKS',279,125],['DOWNTOWN',452,-22],['HEIGHTS',417,-125],['SUNSET COMMONS',452,125]]){
    m.lineWidth=3;m.strokeStyle='#163a52';m.strokeText(name,x,z);m.fillStyle='white';m.fillText(name,x,z)
   }
   m.fillStyle='#ed392c';m.fillRect(car.position.x-4,car.position.z-4,8,8)
@@ -258,11 +259,11 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
  $('jobs').onclick=toggle
  canvas.onclick=e=>{
   const b=canvas.getBoundingClientRect()
-  const x=(e.clientX-b.left)/b.width*1536-100,z=(e.clientY-b.top)/b.height*890-510
+  const x=(e.clientX-b.left)/b.width*1760-225,z=(e.clientY-b.top)/b.height*1020-565
   let best=Infinity,point
   for(let i=-16;i<=16;i+=2)for(let j=-16;j<=16;j+=2){
    const d=i*i+j*j
-   if(d<best&&!blocked(x+i,z+j,1.6)){best=d;point=[x+i,z+j]}
+   if(d<best&&!travel(x+i,z+j,1.6)){best=d;point=[x+i,z+j]}
   }
   if(point)navigate(point)
  }

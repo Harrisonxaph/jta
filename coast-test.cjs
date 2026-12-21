@@ -82,7 +82,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
   await p.evaluate(()=>bay.step())
   await snap('hq')
   assert(pos[0]<-16&&pos[1]===-.24)
-  assert.deepEqual(await p.evaluate(()=>bay.check()),[false,true,true,false,true,false,false,true,false,true,false])
+  assert.deepEqual(await p.evaluate(()=>bay.check()),[false,false,true,false,true,false,false,true,false,true,false])
   assert.deepEqual(errors,[])
  }finally{await browser.close()}
 })()

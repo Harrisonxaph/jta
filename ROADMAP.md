@@ -71,6 +71,11 @@
 - [x] Larger rotating radar, north marker and responsive HUD
 - [x] Beach exploration, sand tracks, garden paths, farm crossings and market shortcuts
 
+## 4.5 · Open Bay
+
+- [x] Drive across beaches, fields, lawns and six new blocks of Sunset Commons
+- [x] Expanded sea, automatic floats, swimming, offshore waypoints and buoy lines
+
 ## Release process
 
 1. Preserve existing save keys and append new job and vehicle indices. Add migration tests when schemas change.
