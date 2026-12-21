@@ -8,6 +8,16 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 5.7 · Trophy Cabinet
+
+Thirty trophies are read straight from your rap sheet, so a save that has already driven 50 km or escaped ten pursuits has those waiting. They cover getting around, trouble, money, side hustles and collecting, from Walkies for 5 km on foot to Deep Pockets for $100,000 earned.
+
+Meeting a goal never interrupts play. A gold dot appears on the phone button and the phone's first screen shows how many trophies are waiting. Open Phone → Stats to collect them one at a time or all together. Each pays between $100 and $2,000 and adds 50 points to your criminal rating. The cabinet below the checklist lists every open trophy with your progress, nearest first, and collected ones at the bottom.
+
+Trophies count toward completion.
+
+Run `node awards-test.cjs` for the badge, phone list, single and bulk collection and saved-shelf checks.
+
 ### 5.6 · Tin Can Alley
 
 A fairground shooting row stands on the lawn in Sunset Commons, shown as a teal dot on the radar. Step on the yellow pad on foot and a 30-second round starts. Targets pop up along the counter a few at a time. A tin can is worth 1 point, a gold can 3, and the squeaky duck takes 3 away. Gold cans drop again quickly.
@@ -361,5 +371,6 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | `bounty-test.cjs` | Bounty board entry, mark spawn and road-following, drive-by dents, rams, blast claims, rising purses, dropped and timed-out hunts, solid treat carts, treat sales and saved totals |
 | `traps-test.cjs` | Speed trap gantries on dry roads, HORN button layout, scattering pedestrians, slow, resting, Bronze and Gold readings, tier payouts, the all-gold jackpot, the completion row and saved records |
 | `alley-test.cjs` | Tin Can Alley on dry lawn, a solid counter that shots cross, pad start on foot only, aim by position, can, gold and duck scoring, bystanders out of the sights, the rope rule, cannon clears, medal bonuses paid once, abandoned rounds and saved records |
+| `awards-test.cjs` | An empty cabinet on a new save, the phone badge, no pay or banner until collected, the first-screen shortcut, single and bulk collection, rating points, the completion row and a shelf that survives a reload |
 
 Browser checks for missions and Crime & Chaos use shortcuts for travel, timers and encounter setup. The simulation tests separately check rival attacks, shop interruptions, spike avoidance, road access, sailing and vehicle handling.

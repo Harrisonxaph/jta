@@ -51,6 +51,7 @@ import {bountyHunt,purse,wanted,rides} from './bounty.js'
 import {traps,tiers,jackpot,grade,medal,cameras} from './traps.js'
 import {carts,price as treatPrice,rest as treatRest,order,facing,half,hit as cartHit} from './treats.js'
 import {site as lane,round as canRound,stands as canCount,spacing as canGap,seconds as canSeconds,tiers as canTiers,kinds as canKinds,medal as canMedal,grade as canGrade,standX,rowZ,inLane,settle} from './alley.js'
+import {cabinet,purse as trophyPurse} from './awards.js'
 import {combat} from './combat.js'
 import {pedestrians} from "./people.js"
 import {town} from './town.js'
@@ -553,6 +554,7 @@ function noseTick(dt,p){
  if((blastClock-=dt)<=0)blasts=0
  if((rankClock-=dt)<=0){
   rankClock=4
+  trophyTick()
   const rank=stats.rating(jobs.rep)
   if(stats.peak('rank',rank.index)&&!stage.busy)stage.card(rank.title,'Criminal rating up · '+rank.points+' points',4)
  }
@@ -920,6 +922,7 @@ const completion=()=>progress([
  ['Lost balls',stats.count('balls'),balls.length,8],
  ['Speed traps',stats.count('golds'),traps.length,6],
  ['Tin Can Alley medals',canGrade(stats.get('canBest')),canTiers.length,3],
+ ['Trophies',shelf.won(),shelf.total,8],
  ['Places discovered',stats.count('places'),atlasNames().length,10],
  ['Car collection',jobs.collection.length,models.length,12],
  ['Property',phone.properties,phone.estate,8],
@@ -959,7 +962,28 @@ function applyCheat({code,on,ride}){
  else if(word==='SQUIRREL')updatePeople.scatter(drive?car.position:dog.position)
  return code.name+(code.toggle?on?' · On':' · Off':'')
 }
-const phone=mobile({radio,news,hustles,stats,completion,applyCheat,crews,sagaUI,photo:photos.open,patrol,surrender(){
+// Trophies: goals read from the rap sheet. A ready one waits on the phone until it is collected.
+const shelf=cabinet({has:id=>stats.has('trophies',id),mark:id=>stats.mark('trophies',id)})
+const trophyFacts=()=>({get:stats.get,count:stats.count,jobs:jobs.rep,cars:jobs.collection.length,property:phone.properties,rank:stats.rating(jobs.rep).index})
+let trophyReady=-1
+function trophyTick(){
+ const waiting=shelf.ready(trophyFacts()).length
+ if(waiting>trophyReady&&trophyReady>=0){music.note(988,.1,.08,'sine',1.2);music.note(1319,.18,.08,'sine',1.2)}
+ trophyReady=waiting
+ $('phone').classList.toggle('ready',waiting>0)
+}
+const trophyCase={
+ view:()=>{const facts=trophyFacts();return {won:shelf.won(),total:shelf.total,ready:shelf.ready(facts),rows:shelf.rows(facts)}},
+ collect(id){
+  const taken=shelf.collect(trophyFacts(),id),cash=trophyPurse(taken)
+  if(!taken.length)return null
+  jobs.earn(cash);stats.save();trophyTick()
+  music.note(784,.1,.1,'triangle',1);music.note(1175,.22,.1,'triangle',1)
+  if(taken.length>2||shelf.won()===shelf.total)news.report('trophy',{count:shelf.won()})
+  return {taken,cash}
+ }
+}
+const phone=mobile({radio,news,hustles,trophies:trophyCase,stats,completion,applyCheat,crews,sagaUI,photo:photos.open,patrol,surrender(){
  if(air.active||boat.active||drive&&abs(v)>1||tricks.flying)return false
  surrendered=true;return true
 },boat,renderer:R,pack,city,$,clearInput,jobs,vehicles,arms,style,lighting,rooms,quality(level){

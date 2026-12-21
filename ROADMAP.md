@@ -120,6 +120,12 @@
 - [x] Aim by sliding along the rope, a round camera that looks past the dog, and no police for target practice
 - [x] Bronze, Silver and Gold bonuses paid once, a saved best card, a completion row and three rap sheet lines
 
+## 5.7 · Trophy Cabinet
+
+- [x] Thirty trophies read from the rap sheet, so old saves are credited for what they already did
+- [x] A quiet badge on the phone button and collection from Phone → Stats, one at a time or all together
+- [x] Cash rewards, rating points, a completion row and a progress list sorted nearest first
+
 ## Release process
 
 1. Preserve existing save keys and append new job and vehicle indices. Add migration tests when schemas change.

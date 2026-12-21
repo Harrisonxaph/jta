@@ -10,7 +10,7 @@ import {regions,sprint} from './beyond.js'
 import {streetRace} from './motor.js'
 import {codes,cheatBook} from './cheats.js'
 import {sheet,format} from './record.js'
-export function mobile({radio,news,hustles,stats,completion,applyCheat,crews,sagaUI,photo,surrender,patrol,boat,renderer,pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
+export function mobile({radio,news,hustles,trophies,stats,completion,applyCheat,crews,sagaUI,photo,surrender,patrol,boat,renderer,pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
  let data={}
  try{data=JSON.parse(localStorage.getItem('bay-phone'))||{}}catch{}
  const owned=data.owned ??= {},storage=data.storage ??= {}
@@ -78,6 +78,8 @@ export function mobile({radio,news,hustles,stats,completion,applyCheat,crews,sag
      else show(title)
     })
    }
+   const waiting=trophies.view().ready
+   if(waiting.length)item('✪','Trophies',waiting.length+(waiting.length===1?' trophy':' trophies')+' to collect',()=>show('Stats'),'+$'+waiting.reduce((sum,t)=>sum+t.cash,0))
    label(['Rookie','Runner','Operator','Boss','Kingpin'][Math.min(4,Math.floor(jobs.rep/4))]+' · '+jobs.rep+' jobs cleared'+(jobs.rep>=4?' · Bounty active':''))
   }else if(tab==='Stats'){
    const {percent,rows}=completion()
@@ -92,7 +94,18 @@ export function mobile({radio,news,hustles,stats,completion,applyCheat,crews,sag
     box.innerHTML='<dt>'+title+'</dt>'+entries.map(([name,value])=>'<div><span>'+name+'</span><b>'+value+'</b></div>').join('')
     list.append(box)
    }
+   // Trophies waiting to be collected come first; the full cabinet follows the checklist.
+   const cab=trophies.view()
+   const take=id=>{
+    const got=trophies.collect(id)
+    show('Stats')
+    if(got)$('phoneMsg').textContent=(got.taken.length===1?got.taken[0].name:got.taken.length+' trophies')+' · +$'+got.cash
+   }
+   label('Trophies · '+cab.won+' of '+cab.total+' collected'+(cab.ready.length?' · '+cab.ready.length+' ready':''))
+   if(cab.ready.length>1)item('✪','Collect all',cab.ready.length+' trophies',()=>take(),'+$'+cab.ready.reduce((sum,t)=>sum+t.cash,0))
+   for(const t of cab.ready)item('✪',t.name,t.desc,()=>take(t.id),'+$'+t.cash)
    table('Checklist',rows.map(r=>[r.label,r.done+' / '+r.total]))
+   table('Trophy cabinet',cab.rows.map(r=>[r.name+' · '+r.desc,r.text]))
    let title='',entries=[]
    for(const [key,name,unit] of [...sheet,[]]){
     if(name===undefined){

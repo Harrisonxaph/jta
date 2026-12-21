@@ -442,3 +442,4 @@
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
 #flash.on{animation:snap .5s ease-out}
 @keyframes snap{from{opacity:.6}to{opacity:0}}
+#phone.ready::after{content:'';position:absolute;top:-5px;right:-5px;width:11px;height:11px;border-radius:50%;background:#ffd23c;border:2px solid #15181f}

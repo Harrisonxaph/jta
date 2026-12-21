@@ -13,6 +13,7 @@ export const wires={
  balls:['Lost tennis balls are turning up across the Bay. {count} so far','Mystery finder returns ball number {count}'],
  trap:['Speed camera in {place} clocks a terrier at {speed} km/h','{place} camera needs a new lens after a {speed} km/h pass'],
  alley:['{medal} medal at Tin Can Alley for a terrier with {score} points','Tin Can Alley runs short of cans after a {score}-point round'],
+ trophy:['Terrier’s trophy cabinet now holds {count}. Shelf space running out','{count} trophies and counting for the Bay’s busiest dog'],
  bounty:['{name} taken off the road in {place}. Reward paid in cash','Bounty hunter catches up with {name} near {place}'],
  bribe:['Doughnut sales near {place} "suspiciously strong"','Desk sergeant praises "generous public" after box arrives']
 }
