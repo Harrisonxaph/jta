@@ -8,7 +8,7 @@ import {weapons} from './arsenal.js'
 import {weatherOptions,outfits,accessories} from './atmosphere.js'
 import {regions,sprint} from './beyond.js'
 import {streetRace} from './motor.js'
-export function mobile({sagaUI,photo,surrender,patrol,boat,renderer,pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
+export function mobile({crews,sagaUI,photo,surrender,patrol,boat,renderer,pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
  let data={}
  try{data=JSON.parse(localStorage.getItem('bay-phone'))||{}}catch{}
  const owned=data.owned ??= {},storage=data.storage ??= {}
@@ -82,6 +82,7 @@ export function mobile({sagaUI,photo,surrender,patrol,boat,renderer,pack,rooms,c
    empireScreen()
   }else if(tab==='City'){
    label('Barkside Live · '+vehicles.period+' · '+vehicles.trafficCount+' vehicles in traffic')
+   label('Emergency services · '+crews.news)
    if(city.location)item('!',city.type,'Last reported position',()=>route(city.location),'GPS')
    else label('No active street incidents. Look for an orange ! while exploring in free roam.')
    label('Beyond the Bay · Eastport Bridge')

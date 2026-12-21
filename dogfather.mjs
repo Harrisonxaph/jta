@@ -49,3 +49,20 @@ for(const ending of [1,0,2]){
 assert.deepEqual(chronicle(store).data.endings,[1,0,2])
 assert.equal(chronicle(store).data.repairs,5)
 console.log('Dogfather campaign branches, rewards and destruction passed')
+
+import {approach} from './emergency.js'
+for(const row of city.rows){
+ const lane=approach(row[1],()=>false)
+ assert(lane&&lane.length>=16)
+ assert(Math.hypot(lane.x-row[1].x,lane.z-row[1].z)<10)
+}
+assert.equal(approach(centre,()=>true),undefined)
+assert.equal(approach(centre,()=>false,()=>true),undefined)
+city.restore(0)
+city.hit(centre,true)
+for(let i=0;i<140;i++){
+ city.tick(.1)
+ for(const shop of city.rows[0])if(shop!==centre)city.suppress(shop,.1)
+}
+assert.deepEqual(cityDamage(store).rows[0].map(b=>b.state),[4,3,4])
+console.log('Responder approach, blocked streets and persistent fire containment passed')

@@ -1,3 +1,4 @@
+import {responders} from './emergency.js'
 import {axes} from './controls.js'
 import {obstacles} from './spatial.js'
 import {footprint} from './bumpers.js'
@@ -317,8 +318,9 @@ const rescue=response({S,group,box,cyl,batch,sign,people:updatePeople,patrol,blo
 let cityStore
 try{cityStore=localStorage}catch{}
 const ruins=destruction({S,group,box,cyl,ball,batch,sign,vehicles,patrol,jobs,rescue,car,music,store:cityStore})
+const crews=responders({S,group,box,ball,vehicles,people:updatePeople,ruins,jobs,blocked,music})
 const sagaUI=family({jobs,city:ruins,store:cityStore,$,clearInput,car,dog})
-debris.onBlast=(p,bike)=>{ruins.explosion(p);if(!drive&&!air.active&&!boat.active&&dog.position.distanceTo(p)<(bike?3:5))rescue.hurt(45)}
+debris.onBlast=(p,bike)=>{ruins.explosion(p);updatePeople.scatter(p);if(!drive&&!air.active&&!boat.active&&dog.position.distanceTo(p)<(bike?3:5))rescue.hurt(45)}
 const rooms=interiors({S,R,C,dog,body,head,tail,legs,group,box,cyl,ball,sign,batch,blocked,white,dark,glass})
 const rail=railway({S,C,dog,group,box,cyl,sign,batch,white,dark,gold,glass})
 for(const stop of railStops)blocks.push([stop.x,stop.z+1.1,1.8,.74])
@@ -338,7 +340,7 @@ const photos=photography({$,R,C,dog,head,car,rooms,blocks,drawScene,clearInput,
  subject:()=>air.active?air.craft:boat.active?boat.craft:drive?car:dog,
  atmosphere:()=>lighting.positionSky()})
 $('indoorPhoto').onclick=photos.open
-const phone=mobile({sagaUI,photo:photos.open,patrol,surrender(){
+const phone=mobile({crews,sagaUI,photo:photos.open,patrol,surrender(){
  if(air.active||boat.active||drive&&abs(v)>1||tricks.flying)return false
  surrendered=true;return true
 },boat,renderer:R,pack,city,$,clearInput,jobs,vehicles,arms,style,lighting,rooms,quality(level){
@@ -536,7 +538,7 @@ time+=dt;phone.tick(dt);shiftScene(jobs.current,time)
 rail.tick(dt)
 $('ui').classList.toggle('onrail',rail.active)
 const hero=air.active?air.craft.position:boating?boat.craft.position:drive?car.position:dog.position
-ruins.tick(dt,hero,drive,v);sagaUI.tick(dt)
+ruins.tick(dt,hero,drive,v);crews.tick(dt,hero);sagaUI.tick(dt)
 pack.tick(dt,hero,!rail.active&&!riding&&!air.active)
 lightsAt(time,hero);wildlife(time,hero)
 if(rail.active){
@@ -744,5 +746,5 @@ m.fillStyle='#859fa6';m.fillRect(-45,-3,40,6);for(let [x,z,w,d] of blocks){m.fil
 function land(m){
 if(m===ctx)m.drawImage(terrain,tileX-384,tileZ-384)
 else terrainMap(m)
-rail.draw(m);ruins.draw(m);city.draw(m);air.draw(m);boat.draw(m);sceneEvents.draw(m);rooms.draw(m);rescue.draw(m);arms.draw(m);if(m!==ctx)don.draw(m)
+rail.draw(m);ruins.draw(m);crews.draw(m);city.draw(m);air.draw(m);boat.draw(m);sceneEvents.draw(m);rooms.draw(m);rescue.draw(m);arms.draw(m);if(m!==ctx)don.draw(m)
 }

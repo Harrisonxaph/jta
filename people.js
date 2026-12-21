@@ -108,6 +108,7 @@ export function pedestrians({batch,S,group,box,cyl,white,dark,colors,P,car}){
   if(w.shield&&force<4){w.shield=false;w.stun=.35;return}
   if(w.weapon)update.onDrop?.(w)
   w.down=2.8
+  update.onInjury?.(w)
   w.spin=Math.sin(heading*3+w.x)*Math.min(1,force*.29)
   w.joints=w.limbs.map((limb,i)=>({
    angle:limb.rotation.x,velocity:(i%2?-1:1)*force*(2.5+i*.4),
@@ -124,6 +125,12 @@ export function pedestrians({batch,S,group,box,cyl,white,dark,colors,P,car}){
   const h=car.rotation.y,s=Math.sin(h),c=Math.cos(h)
   for(let w of crowd){
    const {root,body,limbs,x,z,horizontal,range}=w,p=root.position
+   if(w.transit>0){
+    w.transit=Math.max(0,w.transit-dt)
+    root.visible=false
+    if(!w.transit&&p.distanceTo(player)<43)w.transit=1
+    continue
+   }
    if(w.defeated||w.inside){root.visible=false;continue}
    let dx=p.x-car.position.x,dz=p.z-car.position.z
    const near=Math.abs(c*dx-s*dz)<1.29&&Math.abs(s*dx+c*dz)<2.49
@@ -132,7 +139,7 @@ export function pedestrians({batch,S,group,box,cyl,white,dark,colors,P,car}){
     knock(w,h+(speed>0?P:0),Math.min(5,Math.abs(speed)*.35))
    }
    if(w.down){
-    w.down=Math.max(0,w.down-dt)
+    w.down=Math.max(w.waiting?1:0,w.down-dt)
     const age=2.8-w.down,u=Math.min(1,age/.56),tilt=Math.min(u,w.down/.55)
     body.rotation.x=tilt*P/2
     const tumble=(w.spin||0)*tilt*Math.exp(-age*2.7)
@@ -209,5 +216,15 @@ export function pedestrians({batch,S,group,box,cyl,white,dark,colors,P,car}){
   w.limbs.forEach((l,i)=>l.rotation.x=stride>0?Math.sin(w.t*4)*(i===0||i===3?.65:-.65):0)
   return d
  }
- return Object.assign(update,{crowd,knock,deploy,retire,chase,recruit:(x,z,color)=>walker(x,z,true,1,0,color)})
+ function scatter(origin){
+  for(const w of crowd){
+   const p=w.root.position
+   if(w.weapon||w.role||w.rival||w.down||w.inside||(p.x-origin.x)**2+(p.z-origin.z)**2>18**2)continue
+   const offset=w.horizontal?p.x-w.x:p.z-w.z
+   const away=w.horizontal?p.x-origin.x:p.z-origin.z
+   w.t=away<0?3*w.range-offset:w.range+offset
+   w.panic=3
+  }
+ }
+ return Object.assign(update,{scatter,crowd,knock,deploy,retire,chase,recruit:(x,z,color)=>walker(x,z,true,1,0,color)})
 }

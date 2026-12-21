@@ -51,6 +51,15 @@
 - [x] Eight chapters, illustrated scenes, three endings and replay rewards
 - [x] 33 destructible shops, fire spread, rescues, persistent rubble and rebuilding
 
+## 4.1 · Performance and controls
+
+- [x] Floating stick, selectable steering response, cached radar and mobile shadow limits
+
+## 4.2 · Emergency response
+
+- [x] Civilian evacuation, ambulance pickup and fire containment
+- [x] Dispatch notices, radar markers and distance-based sirens
+
 ## Release process
 
 1. Preserve existing save keys and append new job and vehicle indices. Add migration tests when schemas change.

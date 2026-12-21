@@ -8,6 +8,14 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 4.2 · Emergency response
+
+Set a shop alight at Salt Market and watch from across the road. Bystanders run from fires and explosions. A Ridgeline crew approaches with flashing lights and a siren, then sprays neighbouring shops. Save the original building yourself. Fire and medical crews never complete the centre-shop rescue or demolition for you.
+
+An ambulance can pick up an injured civilian on a reachable street. Follow the red and blue crosses on the radar and open Phone → City for the latest dispatch. One crew of each type can respond at once. These vehicles follow short scripted routes and cannot be driven or rammed.
+
+Run `node emergency-test.cjs` to simulate both calls at the waterfront.
+
 ### 4.1 · Mobile controls and performance
 
 Open Phone → Settings. Stick origin defaults to Fixed. Floating centres the stick at first contact inside the control area. Choose Fine for a longer steering throw, Normal for everyday driving or Quick for short swipes. Keep holding Gas while steering. Steering arrows remain available. The settings persist in this browser.

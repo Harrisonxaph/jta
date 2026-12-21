@@ -23,7 +23,7 @@ export function cityDamage(store,blast=()=>{}){
   dirty=false
  }
  function change(b,state){
-  b.spread=false;b.state=state;b.age=0;b.water=0;dirty=true
+  b.crew=0;b.spread=false;b.state=state;b.age=0;b.water=0;dirty=true
  }
  function ignite(b){
   if(b.state===2||b.state===3)return
@@ -63,7 +63,12 @@ export function cityDamage(store,blast=()=>{}){
   for(const b of rows[i])change(b,0)
   save()
  }
- return {rows,buildings,restore,save,hit,tick,explosion,ignite}
+ function suppress(b,dt){
+  if(b.state!==2)return
+  b.crew=(b.crew||0)+dt
+  if(b.crew>=2.4){change(b,4);save()}
+ }
+ return {rows,buildings,restore,save,hit,tick,explosion,ignite,suppress}
 }
 
 export function destruction({S,group,box,cyl,ball,batch,sign,vehicles,patrol,jobs,rescue,car,music,store}){
@@ -187,5 +192,5 @@ export function destruction({S,group,box,cyl,ball,batch,sign,vehicles,patrol,job
    m.fillRect(b.x-2,b.z-3,4,6)
   }
  }
- return {contact,tick,draw,shoot,rows,restore:state.restore,explosion:state.explosion,blocks:(x,z,r)=>!!find(x,z,r)}
+ return {suppress:state.suppress,contact,tick,draw,shoot,rows,restore:state.restore,explosion:state.explosion,blocks:(x,z,r)=>!!find(x,z,r)}
 }
