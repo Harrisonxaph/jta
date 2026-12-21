@@ -8,6 +8,16 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 5.4 · Bounty Board
+
+Phone → Hustles → Take a bounty puts a marked red car on a road a few blocks away. It cruises until you get close, then runs for whichever street puts the most road between you. Ram it at speed, shoot it from the driving seat or land a Fetch cannon round on it before the 160-second clock runs out. Three rams, four bullets or one blast wreck it. The first purse is $600 and each claim adds $150, up to $3,000. Twelve named marks take turns in four different cars. A red diamond tracks the mark on the radar, and a job, a cab shift or a frenzy has to wait until the hunt is over.
+
+Eleven treat carts stand on kerbs across the bay, shown as pink dots on the radar. Walk up hurt with $25 and your health is filled. Armour is not included, and nobody serves a car.
+
+Bounties claimed and treats bought are on the rap sheet. Each bounty adds 80 points to your criminal rating, and Bay News reports every claim.
+
+Run `node bounty-test.cjs` for the bounty board, chase, damage, purse and treat cart checks.
+
 ### 5.3 · Bark and Bite
 
 Shoot from the driving seat. In a car or on a bike, tap FIRE or press G to fire at whoever the sight has picked out, up to 22 m away. Only the Sidearm and the Street SMG fire from a vehicle. With anything heavier equipped, the Sidearm fires and your ammo is kept. Boats and aircraft stay unarmed.
@@ -326,5 +336,6 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | `hustle-test.cjs` | Touch cab shift, fare payout, vehicle and foot frenzies, loose cash, doughnut bribes and the Hustles list |
 | `secrets-test.cjs` | Scent meter, lost-ball rewards and saves, Bay News timing, the phone radio list and the N key |
 | `bite-test.cjs` | FIRE button layout, drive-by hits, cannon purchase, flight and blast damage, the five-slot weapon wheel and rating announcements |
+| `bounty-test.cjs` | Bounty board entry, mark spawn and road-following, drive-by dents, rams, blast claims, rising purses, dropped and timed-out hunts, solid treat carts, treat sales and saved totals |
 
 Browser checks for missions and Crime & Chaos use shortcuts for travel, timers and encounter setup. The simulation tests separately check rival attacks, shop interruptions, spike avoidance, road access, sailing and vehicle handling.

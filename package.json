@@ -7,9 +7,9 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node collision.mjs && node attacks.mjs && node pursuit.mjs && node expansion.mjs && node boat.mjs && node handling.mjs && node streets.mjs && node biscuit.mjs && node motor.mjs && node living.mjs && node bumpers.mjs && node empire.mjs && node dispatch.mjs && node visuals.mjs && node dogfather.mjs && node legend.mjs && node hustle.mjs && node secrets.mjs && node bite.mjs"
+    "test": "node collision.mjs && node attacks.mjs && node pursuit.mjs && node expansion.mjs && node boat.mjs && node handling.mjs && node streets.mjs && node biscuit.mjs && node motor.mjs && node living.mjs && node bumpers.mjs && node empire.mjs && node dispatch.mjs && node visuals.mjs && node dogfather.mjs && node legend.mjs && node hustle.mjs && node secrets.mjs && node bite.mjs && node bounty.mjs"
   },
   "name": "jta",
   "type": "module",
-  "version": "5.3.0"
+  "version": "5.4.0"
 }

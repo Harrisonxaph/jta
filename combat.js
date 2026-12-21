@@ -1,7 +1,8 @@
 import {weapons,weaponModel} from './arsenal.js'
 import {Vector3,MeshBasicMaterial} from 'three'
 
-export function combat({arms,S,C,dog,body,legs,car,shootVehicle=()=>false,explode=()=>{},report=()=>{},note=()=>{},people,blocked,group,box,ball,$}){
+const none=[]
+export function combat({arms,S,C,dog,body,legs,car,shootVehicle=()=>false,explode=()=>{},marks=()=>none,strike=()=>{},report=()=>{},note=()=>{},people,blocked,group,box,ball,$}){
  const gun=group(body,.36,.78,-.18)
  const models=weapons.map((_,i)=>weaponModel(gun,i,{group,box}))
  let fired=0,locked=null,current=null
@@ -40,13 +41,16 @@ export function combat({arms,S,C,dog,body,legs,car,shootVehicle=()=>false,explod
  }
  function target(melee,range=25,cone){
   let best=null,score=Infinity
-  for(const w of people.crowd){
+  // Marked vehicles can be shot like anyone else, but never punched.
+  const crowd=people.crowd,extra=melee?none:marks()
+  for(let i=0;i<crowd.length+extra.length;i++){
+   const w=i<crowd.length?crowd[i]:extra[i-crowd.length]
    if(w.down||w.defeated||w.inside)continue
    const p=w.root.position,x=p.x-origin.x,z=p.z-origin.z,d=Math.hypot(x,z)
    if(d>(melee?1.85:range)||d<.001)continue
    if(cone!==undefined&&(-x*Math.sin(cone)-z*Math.cos(cone))/d<.9)continue
    if(!project(p,1.15)&&!melee)continue
-   const cost=(melee?d:d*.045+Math.abs(point.x)+.25*Math.abs(point.y))-(w.rival?1:0)
+   const cost=(melee?d:d*.045+Math.abs(point.x)+.25*Math.abs(point.y))-(w.rival?1:w.vehicle?1.5:0)
    if((cost>=score&&(w!==locked||melee||cone!==undefined))||trace(x/d,z/d,d)<d)continue
    best=w;score=cost
    if(w===locked&&!melee&&cone===undefined)return w
@@ -114,14 +118,15 @@ export function combat({arms,S,C,dog,body,legs,car,shootVehicle=()=>false,explod
    }else if(victim){
     end.copy(victim.root.position);end.y=1.14
     heading=Math.atan2(origin.x-end.x,origin.z-end.z)
-    people.knock(victim,heading+Math.PI,shoot?weapon.kick:1.55)
+    if(victim.vehicle)strike(victim,'shot')
+    else people.knock(victim,heading+Math.PI,shoot?weapon.kick:1.55)
     if(shoot&&fired===2)for(let i=0;i<2;i++){
      const extra=target(false,weapon.range,heading)
-     if(!extra)break
+     if(!extra||extra.vehicle)break
      people.knock(extra,heading+Math.PI,weapon.kick)
     }
     report()
-    impact.textContent=shoot?'POW!':'WHAM!'
+    impact.textContent=victim.vehicle?'CLANG!':shoot?'POW!':'WHAM!'
     hitTime=.42
    }else{
     if(shoot)heading=Math.atan2(C.position.x-origin.x,C.position.z-origin.z)

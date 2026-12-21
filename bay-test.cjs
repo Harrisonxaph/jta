@@ -58,6 +58,8 @@ const assert=require('node:assert/strict')
  await p.locator('#list button').filter({hasText:'Export order'}).tap()
  await p.evaluate(()=>deliver())
  await p.waitForFunction(()=>document.querySelector('#objective').textContent.includes('+$'))
+ // Loose cash can also print a payout, so wait for the sale itself.
+ await p.waitForFunction(()=>state()[0]==='Roadster')
  assert.equal(await p.evaluate(()=>state()[0]),'Roadster')
  assert.deepEqual(errors,[])
  console.log('Job start, car theft and island views passed')

@@ -46,7 +46,9 @@ import {cabShift,frenzies,frenzy,reward,boxes,wad,pickups} from './hustle.js'
 import {chatter} from './chatter.js'
 import {fleet,models} from './fleet.js'
 import {island,outside,district} from './island.js'
-import {police} from './police.js'
+import {police,roads} from './police.js'
+import {bountyHunt,purse,wanted,rides} from './bounty.js'
+import {carts,price as treatPrice,rest as treatRest,order,facing,half,hit as cartHit} from './treats.js'
 import {combat} from './combat.js'
 import {pedestrians} from "./people.js"
 import {town} from './town.js'
@@ -319,7 +321,7 @@ updatePeople.onDrop=arms.drop
 const panels=barriers({S,group,box,blocked,white,dark,note:music.note})
 import {destruction} from './destruction.js'
 import {family} from './dogfather.js'
-const attacks=combat({arms,explode:boom,shootVehicle:(x,z)=>ruins.shoot(x,z)||panels.shoot(x,z)||vehicles.shoot(x,z),note:music.note,report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked:(x,z,r)=>footBlocked(x,z,r)||ruins.blocks(x,z,r)||panels.blocks(x,z,r)||vehicles.hit(x,z,r),group,box,ball,$})
+const attacks=combat({arms,explode:boom,marks:()=>chase.state==='hunt'?markList:noMarks,strike:(w,kind)=>strike(kind),shootVehicle:(x,z)=>ruins.shoot(x,z)||panels.shoot(x,z)||vehicles.shoot(x,z),note:music.note,report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked:(x,z,r)=>footBlocked(x,z,r)||ruins.blocks(x,z,r)||panels.blocks(x,z,r)||vehicles.hit(x,z,r),group,box,ball,$})
 const jobs=activities({arms,dog,travel:(x,z,r)=>driveHit(x,z,r)||ruins.blocks(x,z,r),canSwap:()=>!air.active&&!boat.active&&(!drive||abs(v)<1&&!tricks.flying),aircraft:()=>air,boat:()=>boat,note:music.note,S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land})
 const smoke=Array.from({length:6},()=>ball(car,new T.MeshBasicMaterial({color:0x555565,transparent:true,opacity:.35,depthWrite:false}),0,0,0,.1))
 const fx=driveFX({S,car,vehicles,group,box,ball,dark,$})
@@ -335,7 +337,7 @@ const stats=ledger(cityStore),stage=fanfare($,music.note)
 addEventListener('pagehide',stats.save)
 jobs.onMoney=amount=>stats.add(amount>0?'earned':'spent',abs(amount))
 jobs.onResult=(kind,name,detail)=>{if(kind==='passed')news.report('job',{name});stage.show(kind,kind==='passed'?'JOB DONE':'JOB FAILED',name+' · '+detail+(kind==='failed'?touchDevice?' · Retry on the phone':' · J to retry':''))}
-jobs.onAccept=job=>{endFares();failRush();stage.card(job.name,job.who?'Call from '+job.who:job.duty?'Dispatch shift':'New job')}
+jobs.onAccept=job=>{endFares();failRush();endBounty();stage.card(job.name,job.who?'Call from '+job.who:job.duty?'Dispatch shift':'New job')}
 tricks.onJump=(metres,launch)=>{
  stats.add('jumps');stats.peak('jump',metres);rush?.add('air')
  if(metres>=24)news.report('stunt',{metres:Math.round(metres),place:hereName()})
@@ -383,7 +385,7 @@ function endFares(reason){
 function toggleFares(){
  if(cab.state!=='idle'){endFares('Off the clock');return}
  if(!inCab()){jobs.toast('Fares need a Cab');return}
- if(jobs.onJob||rush){jobs.toast('Finish your current job first');return}
+ if(jobs.onJob||rush||chase.state!=='idle'){jobs.toast('Finish your current job first');return}
  if(!cab.start(car.position.x,car.position.z)){jobs.toast('No fares nearby');return}
  placeRider(cab.goal);jobs.guide(cab.goal,cabLabel)
  stage.card('Bay Cabs','Stop beside the passenger');music.note(660,.2,.12)
@@ -404,7 +406,7 @@ function takePickup(item){
   return true
  }
  const c=item.challenge
- if(rush||jobs.onJob||cab.state!=='idle')return false
+ if(rush||jobs.onJob||cab.state!=='idle'||chase.state!=='idle')return false
  if(!!c.foot===drive){
   if(hintCool<=0){hintCool=6;jobs.toast(c.name+(c.foot?' · Collect on foot':' · Collect in a vehicle'))}
   return false
@@ -465,7 +467,7 @@ function hustleTick(dt,elapsed,p){
    rush=null;pill.textContent=''
   }
  }
- $('ui').classList.toggle('hustling',!!rush)
+ $('ui').classList.toggle('hustling',!!rush||chase.state==='hunt')
  loot.tick(dt,time,p,drive?2.7:1.5,takePickup)
  talk.tick(elapsed)
  if((chat-=dt)<=0){
@@ -489,6 +491,13 @@ const hustles={menu({item,label,route,close}){
   const q=vehicles.locate('Cab')
   if(q)route([q.x,q.z]);else $('phoneMsg').textContent='No cabs nearby'
  },'GPS')
+ const claimed=stats.get('bounties')
+ label('Bounty board · '+claimed+' claimed · Ram, shoot or blast the red car')
+ if(chase.state==='hunt')item('■','Drop bounty',chase.mark.name+' · '+Math.ceil(chase.left)+' s left',()=>{close();endBounty('Bounty dropped')})
+ else item('◎','Take a bounty',wanted[claimed%wanted.length]+' · Red '+rides[claimed%rides.length],()=>{
+  const problem=startBounty()
+  if(problem)$('phoneMsg').textContent=problem;else close()
+ },'$'+purse(claimed))
  const beaten=stats.count('frenzies')
  label('Frenzies · '+beaten+' of '+frenzies.length+' beaten'+(beaten<frenzies.length?' · Next pays $'+reward(beaten):''))
  for(const c of frenzies){
@@ -543,6 +552,120 @@ const radio={dial:music.dial,blurb:i=>i>1?airwaves[i-2].blurb:i?'Effects only':'
 const ruins=destruction({S,group,box,cyl,ball,batch,sign,vehicles,patrol,jobs,rescue,car,music,store:cityStore})
 const crews=responders({S,group,box,ball,vehicles,people:updatePeople,ruins,jobs,blocked,music})
 const sagaUI=family({jobs,city:ruins,store:cityStore,$,clearInput,car,dog})
+// Treat carts: walk up hungry with a few dollars and the health bar fills.
+const cartModel=group(S)
+box(cartModel,0xfff4e2,0,.78,0,1.6,.72,.9,.06)
+box(cartModel,0xff5f9e,0,1.17,0,1.68,.08,.98,.03)
+box(cartModel,0xffe14d,0,.8,.46,.62,.2,.04)
+for(const i of [-1,1]){
+ box(cartModel,dark,i*.52,.3,.47,.5,.5,.1,.24)
+ box(cartModel,dark,i*.52,.3,-.47,.5,.5,.1,.24)
+ box(cartModel,white,i*.74,1.72,0,.06,1.06,.06)
+}
+for(let i=0;i<5;i++)box(cartModel,i%2?0xffffff:0xff5f9e,-.68+i*.34,2.28,0,.34,.1,1.2)
+box(cartModel,0xd9964a,0,1.3,-.2,.34,.16,.24,.06);box(cartModel,0xc98a45,.42,1.28,.12,.3,.12,.22,.05);box(cartModel,0xe8b06a,-.42,1.28,.1,.26,.12,.26,.05)
+batch(cartModel,true);S.remove(cartModel)
+const stalls=carts.map(([x,z])=>{
+ const turned=facing(x,z,(a,b)=>!blocked(a,b,.3)),[w,d]=half(turned),g=cartModel.clone()
+ g.position.set(x,0,z);g.rotation.y=turned?P/2:0;S.add(g)
+ return {x,z,w,d,g}
+})
+let treatWait=0,treatHint=0,treatWhy=''
+function treatTick(dt,p){
+ treatWait-=dt;treatHint-=dt
+ for(const s of stalls)s.g.visible=(s.x-p.x)**2+(s.z-p.z)**2<170*170
+ if(drive||treatWait>0)return
+ const stall=stalls.find(s=>abs(s.x-p.x)<s.w+1.5&&abs(s.z-p.z)<s.d+1.5)
+ if(!stall)return
+ const why=order(rescue.health,jobs.cash)
+ if(why){
+  if(why!=='out'&&(treatHint<=0||why!==treatWhy)){treatHint=14;treatWhy=why;jobs.toast(why==='full'?'Treat cart · Come back hungry':'Treat cart · A treat costs $'+treatPrice)}
+  return
+ }
+ jobs.spend(treatPrice);rescue.feed();stats.add('treats');treatWait=treatRest
+ jobs.toast('Treat · −$'+treatPrice+' · Health full');music.note(660,.16,.12,'sine',1.4);music.note(880,.2,.1,'sine',1.4)
+ talk.react('treat',stall.g.position,2.6,2.4)
+}
+function drawStalls(m){
+ for(const {x,z} of stalls){
+  m.fillStyle='#ff5f9e';m.beginPath();m.arc(x,z,2.6,0,7);m.fill()
+  m.strokeStyle='white';m.lineWidth=1;m.stroke()
+ }
+}
+// Bounty hunts: a marked car flees along the roads until it is wrecked or the clock runs out.
+const fleeField=roads(blocked)
+function fleeRoute(from,to){
+ const cells=fleeField({x:to[0],z:to[1]})
+ let start=null,best=100
+ for(const n of cells){const d=(n.x-from[0])**2+(n.z-from[1])**2;if(d<best){best=d;start=n}}
+ if(!start)return null
+ const points=[]
+ for(let n=start,k=0;n;n=n.next,k++)if(k%3===2||!n.next)points.push([n.x,n.z])
+ return points
+}
+const chase=bountyHunt({stops:cabStops,route:fleeRoute})
+const markRoot=group(S),markCars=new Map(),markList=[{root:markRoot,vehicle:true}],noMarks=[],wreckSpot=new V()
+const beacon=new T.Mesh(new T.ConeGeometry(.6,1.2,4),new T.MeshBasicMaterial({color:0xff3b3b}))
+beacon.rotation.x=P;markRoot.add(beacon);markRoot.visible=false
+let markCar=null,ramCool=0,guideClock=0
+function clearMark(){markRoot.visible=false;jobs.guide(null);pill.textContent=''}
+function strike(kind){
+ const result=chase.hit(kind)
+ if(!result)return
+ music.note(210,.16,.14,'square',.5)
+ if(result.event!=='wrecked')return
+ clearMark()
+ wreckSpot.set(result.x,0,result.z);debris.explode(wreckSpot,result.heading,false)
+ jobs.earn(result.pay);stats.add('bounties')
+ stage.show('passed','BOUNTY CLAIMED',result.name+' · +$'+result.pay,2.8)
+ news.report('bounty',{name:result.name,place:placeName(result.x,result.z)})
+}
+// Returns a reason when a hunt cannot start.
+function startBounty(){
+ if(chase.state!=='idle')return 'A bounty is already running'
+ if(jobs.onJob||rush||cab.state!=='idle')return 'Finish your current job first'
+ if(air.active||boat.active||rooms.active||rail.active||tricks.flying)return 'Try again on the street'
+ const q=drive?car.position:dog.position
+ if(!chase.start(q.x,q.z,stats.get('bounties')))return 'No marks nearby'
+ const m=chase.mark
+ if(markCar)markRoot.remove(markCar)
+ markCar=markCars.get(m.ride)
+ if(!markCar)markCars.set(m.ride,markCar=vehicles.display(models.find(k=>k.name===m.ride),0x8a1423))
+ markRoot.add(markCar);markRoot.position.set(m.x,0,m.z);markRoot.visible=true
+ guideClock=ramCool=0
+ stage.show('bonus','BOUNTY',m.name+' · Red '+m.ride+' · $'+m.pay,2.6)
+ return ''
+}
+function endBounty(reason){
+ if(!chase.stop())return
+ clearMark()
+ if(reason)jobs.toast(reason)
+}
+function bountyTick(dt,p){
+ if(chase.state!=='hunt')return
+ ramCool-=dt
+ const result=chase.step(dt,p)
+ if(result){
+  clearMark()
+  stage.show('failed','GOT AWAY',result.name+' slipped the net',2.6)
+  return
+ }
+ const m=chase.mark
+ markRoot.position.set(m.x,0,m.z);markRoot.rotation.y=m.heading
+ beacon.position.y=3.5+.25*sin(time*5);beacon.rotation.y=time*2
+ if((guideClock-=dt)<=0){guideClock=1.5;jobs.guide([m.x,m.z],()=>'Chase the red '+m.ride)}
+ // A ram counts when the hunter arrives fast enough to dent it.
+ if(drive&&ramCool<=0&&abs(v)>7&&chase.near(p.x,p.z,3.2)){ramCool=.9;v*=-.35;strike('ram')}
+ if(chase.state==='hunt'&&pill.textContent!==chase.text)pill.textContent=chase.text
+}
+function drawMark(m){
+ if(chase.state!=='hunt')return
+ const {x,z}=chase.mark
+ m.save();m.translate(x,z);m.rotate(P/4)
+ m.fillStyle='#ff3b3b';m.strokeStyle='white';m.lineWidth=1.4
+ m.fillRect(-3.6,-3.6,7.2,7.2);m.strokeRect(-3.6,-3.6,7.2,7.2)
+ m.restore()
+}
 // An explosive round lands: fireball, wrecked traffic, burning buildings and flying bystanders.
 const blastSpot=new V()
 function boom(x,z,radius){
@@ -554,6 +677,7 @@ function boom(x,z,radius){
   if(d<radius&&!w.inside)updatePeople.knock(w,Math.atan2(x-q.x,z-q.z)+P,5)
  }
  stats.add('blasts');patrol.report();patrol.report()
+ if(chase.near(x,z,radius))strike('blast')
 }
 const injured=updatePeople.onInjury
 updatePeople.onInjury=w=>{
@@ -573,10 +697,11 @@ const city=streetLife({S,group,box,ball,cyl,batch,white,dark,people:updatePeople
 const lawns=blocks.filter(b=>b.walkable)
 for(const plot of lawns)if(plot.beds)footprints.push(...plot.beds)
 const landHit=walking(blocks,posts,footprints)
-const driveHit=freeTravel(blocks,posts,footprints,sails)
+const roamHit=freeTravel(blocks,posts,footprints,sails),driveHit=(x,z,r)=>cartHit(stalls,x,z,r)||roamHit(x,z,r)
 const showChannel=channel({S,group,cyl,batch})
 const buoy=buoyancy({S,group,box,batch,car,vehicles,lawns})
 function footBlocked(x,z,r){
+ if(cartHit(stalls,x,z,r))return true
  if(afloat(x,z)||x< -7&&Math.abs(z)>106)return driveHit(x,z,r)
  // Test the centre at the shore so a swimmer can cross both ways.
  return outside(x,z,r)?driveHit(x,z,r):landHit(x,z,r)
@@ -693,7 +818,7 @@ if(e.code==='KeyB'&&!e.repeat){if(drive||cab.state!=='idle')toggleFares();return
 if(e.code==='KeyN'&&!e.repeat){music.tune(music.mode+1);return}
 if((!drive||e.code==='KeyG')&&!air.active&&!boat.active&&!e.repeat)attacks.press(e.code)
 keys[e.code]=1;if(e.repeat)return
-if(e.code==='KeyR'){endFares();failRush();city.clear();rescue.reset();sceneEvents.reset();clearInput();jobs.cancel('Free roam');patrol.stop();air.reset();boat.reset();reset();tricks.clear()}
+if(e.code==='KeyR'){endFares();failRush();endBounty();city.clear();rescue.reset();sceneEvents.reset();clearInput();jobs.cancel('Free roam');patrol.stop();air.reset();boat.reset();reset();tricks.clear()}
 if(e.code==='KeyC'){if(drive)view=(view+1)%4;else zoom=1-zoom}
 if(e.code==='KeyL'&&drive)vehicles.toggleSiren()
 if(e.code==='KeyH')help=!help
@@ -1031,7 +1156,7 @@ if(fall&&(fall.left-=elapsed)<=0){
  fall=null;R.domElement.style.filter='';$('ui').classList.remove('fallen')
  if(dead||surrendered)patrol.stop()
  surrendered=false
- endFares();failRush()
+ endFares();failRush();endBounty()
  rescue.reset();sceneEvents.reset();clearInput();jobs.cancel('Job failed');drive=false;S.add(dog);reset();tricks.clear()
  dog.position.set(x,0,z);C.position.set(0,0,0)
  if(!vehicles.hit(x+2.6,z,1.6))car.position.set(x+2.6,0,z)
@@ -1103,7 +1228,7 @@ C.position.lerp(goal,now<100||!C.position.length()?1:1-Math.exp(-dt*10));C.lookA
 visuals.update(qualityMode==='Low',lighting.night||0)
 C.updateMatrixWorld();attacks.update(dt,riding,keys,drive&&!boating)
 sun.position.copy(focus).add(new V(-32,46,19));sun.target.position.copy(focus)
-sceneEvents.tick(dt,p,!riding);jobs.update(dt,p,drive,time,speed);hustleTick(dt,elapsed,p);noseTick(dt,p);map(p)
+sceneEvents.tick(dt,p,!riding);jobs.update(dt,p,drive,time,speed);hustleTick(dt,elapsed,p);noseTick(dt,p);bountyTick(dt,p);treatTick(dt,p);map(p)
 let {x,z}=p
 const ashore=!boating&&!afloat(x,z)
 const street=!boating&&afloat(x,z)?(drive?'Bay crossing':'Swimming'):boating&&!(x>355&&x<550&&z>105||x>405&&x<495&&z>55)?(boat.jet?'Ripple · Jet ski':'Salty · Speedboat'):placeName(x,z)
@@ -1152,5 +1277,5 @@ for(const z of [-82,79]){
 function land(m){
 if(m===ctx)m.drawImage(terrain,tileX-384,tileZ-384)
 else terrainMap(m)
-rail.draw(m);wash.draw(m);loot.draw(m);ruins.draw(m);crews.draw(m);city.draw(m);air.draw(m);boat.draw(m);sceneEvents.draw(m);rooms.draw(m);rescue.draw(m);arms.draw(m);if(m!==ctx)don.draw(m)
+rail.draw(m);wash.draw(m);loot.draw(m);drawStalls(m);drawMark(m);ruins.draw(m);crews.draw(m);city.draw(m);air.draw(m);boat.draw(m);sceneEvents.draw(m);rooms.draw(m);rescue.draw(m);arms.draw(m);if(m!==ctx)don.draw(m)
 }

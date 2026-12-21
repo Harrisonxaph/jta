@@ -102,6 +102,12 @@
 - [x] Fetch cannon with lobbed explosive rounds, blast damage and a five-slot weapon wheel
 - [x] Criminal rating with eight ranks on the rap sheet and rank-up announcements
 
+## 5.4 · Bounty Board
+
+- [x] Bounty hunts from the phone: a marked car that flees along the road network, with rising purses
+- [x] Marks take damage from rams, drive-by shots and cannon blasts, with a radar blip and a countdown
+- [x] Eleven solid treat carts that trade $25 for a full health bar
+
 ## Release process
 
 1. Preserve existing save keys and append new job and vehicle indices. Add migration tests when schemas change.

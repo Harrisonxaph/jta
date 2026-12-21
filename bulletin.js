@@ -11,6 +11,7 @@ export const wires={
  wrecks:['{count} vehicles wrecked in {place}. Insurers howl','Smoke over {place} as {count} vehicles burn'],
  job:['"{name}": police say they have no leads','Barkside whispers about a job called "{name}"'],
  balls:['Lost tennis balls are turning up across the Bay. {count} so far','Mystery finder returns ball number {count}'],
+ bounty:['{name} taken off the road in {place}. Reward paid in cash','Bounty hunter catches up with {name} near {place}'],
  bribe:['Doughnut sales near {place} "suspiciously strong"','Desk sergeant praises "generous public" after box arrives']
 }
 export function fill(text,details={}){return text.replace(/\{(\w+)\}/g,(all,key)=>details[key]??'the Bay')}
