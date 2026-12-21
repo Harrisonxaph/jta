@@ -144,6 +144,12 @@
 - [x] A fixed paytable with a house edge of about seven per cent, checked over every combination
 - [x] One free spin a day, a Hustles pointer, rap-sheet tallies and a jackpot news wire
 
+## 5.11 · Dog Dash
+
+- [x] Five on-foot sprint courses with paw-pad starts, gate rings, a pointer arrow and the course drawn on the radar
+- [x] Bronze, Silver and Gold times with one-off medal pay, saved best times and a clock that waits on the pad
+- [x] A Hustles list with waypoints, rap-sheet tallies, a rating bonus for each medal and a Gold news wire
+
 ## Release process
 
 1. Preserve existing save keys and append new job and vehicle indices. Add migration tests when schemas change.

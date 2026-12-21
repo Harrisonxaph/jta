@@ -55,6 +55,7 @@ import {site as lane,round as canRound,stands as canCount,spacing as canGap,seco
 import {cabinet,purse as trophyPurse} from './awards.js'
 import {sausageRun,pitches,footing,seconds as meatSeconds,heat as meatHeat} from './snatch.js'
 import {ranks,kerbs,board,refusal,trip} from './hail.js'
+import * as dashKit from './dash.js'
 import {combat} from './combat.js'
 import {pedestrians} from "./people.js"
 import {town} from './town.js'
@@ -343,7 +344,7 @@ const stats=ledger(cityStore),stage=fanfare($,music.note)
 addEventListener('pagehide',stats.save)
 jobs.onMoney=amount=>stats.add(amount>0?'earned':'spent',abs(amount))
 jobs.onResult=(kind,name,detail)=>{if(kind==='passed')news.report('job',{name});stage.show(kind,kind==='passed'?'JOB DONE':'JOB FAILED',name+' · '+detail+(kind==='failed'?touchDevice?' · Retry on the phone':' · J to retry':''))}
-jobs.onAccept=job=>{endFares();failRush();endBounty();endCans();endMeat();stage.card(job.name,job.who?'Call from '+job.who:job.duty?'Dispatch shift':'New job')}
+jobs.onAccept=job=>{endFares();failRush();endBounty();endCans();endMeat();endDash();stage.card(job.name,job.who?'Call from '+job.who:job.duty?'Dispatch shift':'New job')}
 tricks.onJump=(metres,launch)=>{
  stats.add('jumps');stats.peak('jump',metres);rush?.add('air')
  if(metres>=24)news.report('stunt',{metres:Math.round(metres),place:hereName()})
@@ -473,7 +474,7 @@ function hustleTick(dt,elapsed,p){
    rush=null;pill.textContent=''
   }
  }
- $('ui').classList.toggle('hustling',!!rush||chase.state==='hunt'||cans.state==='live'||meat.state==='run')
+ $('ui').classList.toggle('hustling',!!rush||chase.state==='hunt'||cans.state==='live'||meat.state==='run'||dashOn>=0)
  loot.tick(dt,time,p,drive?2.7:1.5,takePickup)
  talk.tick(elapsed)
  if((chat-=dt)<=0){
@@ -524,6 +525,12 @@ const hustles={menu({item,label,route,close}){
  const canBest=stats.get('canBest')
  label('Tin Can Alley · Best '+canBest+(canMedal(canBest)?' · '+canMedal(canBest):'')+' · '+canTiers.map(t=>t.name+' '+t.score).join(', '))
  item('➤','Tin Can Alley','Sunset Commons · Step on the pad, shoot cans, spare the duck',()=>route(canPad),'GPS')
+ label('Dog Dash · '+stats.count('dashMedals')+' of '+dashKit.courses.length*dashKit.tiers.length+' medals · Step on a paw pad, then sprint the gates on foot')
+ if(dashOn>=0)item('■','Stop the dash',dashRuns[dashOn].course.name+' · '+dashRuns[dashOn].time.toFixed(1)+' s',()=>{close();endDash('Dog Dash · Run abandoned')})
+ for(const c of dashKit.courses){
+  const best=dashBest(c),top=dashTop(c)
+  item(top==='Gold'?'★':'➤',c.name,c.place+' · '+(best?'Best '+best.toFixed(1)+' s · ':'')+'Gold '+dashKit.par(c,dashKit.tiers.length-1).toFixed(1)+' s',()=>route(c.points[0]),top||'GPS')
+ }
  const beaten=stats.count('frenzies')
  label('Frenzies · '+beaten+' of '+frenzies.length+' beaten'+(beaten<frenzies.length?' · Next pays $'+reward(beaten):''))
  for(const c of frenzies){
@@ -1004,11 +1011,113 @@ function drawMeat(m){
  const [x,z]=meat.goal
  m.strokeStyle='#ffb347';m.lineWidth=2.4;m.beginPath();m.arc(x,z,5,0,7);m.stroke()
 }
+// Dog Dash: step on a paw pad, then sprint through the gates on foot against three par times.
+const dashRuns=dashKit.courses.map(dashKit.sprint),dashPads=dashKit.courses.map(c=>c.points[0])
+const dashBest=c=>dashKit.recall(stats.get('dash-'+c.id)),dashHad=c=>dashKit.tiers.map((t,i)=>i).filter(i=>stats.has('dashMedals',c.id+':'+i))
+const dashTop=c=>dashKit.medal(Math.max(-1,...dashHad(c))),dashLevel=(x,z)=>elevation(x,z,lawns)
+for(const [x,z] of dashPads){
+ const g=group(S,x,dashLevel(x,z),z)
+ cyl(g,0x1f5fd0,0,.03,0,1.6,.05,1.6,28);cyl(g,0xffffff,0,.045,0,1.3,.05,1.3,28);cyl(g,0x1f5fd0,0,.06,.32,.5,.05,.42,18)
+ for(const [a,b] of [[-.6,-.16],[-.23,-.56],[.23,-.56],[.6,-.16]])cyl(g,0x1f5fd0,a,.06,b,.2,.05,.25,14)
+ // A chequered flag on a pole marks the pad from a distance.
+ box(g,dark,-1.9,1.5,0,.09,3,.09)
+ for(let i=0;i<4;i++)for(let j=0;j<3;j++)box(g,(i+j)%2?0xffffff:0x15181f,-1.74+i*.22,2.88-j*.22,0,.22,.22,.04)
+ batch(g,true)
+}
+const dashGlow=color=>new T.MeshBasicMaterial({color,transparent:true,opacity:.36,side:T.DoubleSide,depthWrite:false})
+const dashRing=new T.Mesh(new T.CylinderGeometry(dashKit.reach,dashKit.reach,2.6,30,1,true),dashGlow(0x4da3ff)),dashNext=new T.Mesh(dashRing.geometry,dashGlow(0x4da3ff))
+dashNext.material.opacity=.1
+// A tall beam shares the ring's colour so the next gate shows over walls and crowds.
+dashRing.add(new T.Mesh(new T.CylinderGeometry(.22,.22,26,8,1,true),dashRing.material)).position.y=11.7
+// A flat arrow on the ground ahead of the dog points at the next gate.
+const dashArrow=group(S),dashHead=new T.Mesh(new T.ConeGeometry(.42,1.1,3),new T.MeshBasicMaterial({color:0xffe14d}))
+dashHead.rotation.x=P/2;dashHead.scale.z=.18;dashArrow.add(dashHead)
+dashRing.visible=dashNext.visible=dashArrow.visible=false;S.add(dashRing,dashNext)
+let dashOn=-1,dashArmed=true,dashWhy=0,dashSaid='',dashHint=0
+function dashGates(){
+ const run=dashRuns[dashOn],gate=run?.gate,after=gate&&run.course.points[run.next+1]
+ dashRing.visible=!!gate;dashNext.visible=!!after
+ // The last gate glows gold.
+ if(gate){dashRing.position.set(gate[0],dashLevel(gate[0],gate[1])+1.3,gate[1]);dashRing.material.color.setHex(after?0x4da3ff:0xffd23c)}
+ if(after)dashNext.position.set(after[0],dashLevel(after[0],after[1])+1.3,after[1])
+}
+function clearDash(){dashOn=-1;dashRing.visible=dashNext.visible=dashArrow.visible=false;pill.textContent=''}
+function endDash(reason){
+ if(dashOn<0)return
+ dashRuns[dashOn].stop();clearDash()
+ if(reason)jobs.toast(reason)
+}
+const dashBusy=()=>jobs.onJob||rush||cab.state!=='idle'||chase.state!=='idle'||cans.state!=='idle'||meat.state!=='idle'
+// Returns a reason when a run cannot start.
+function startDash(i){
+ if(phone.cheat('ZOOMIES'))return 'Switch the ZOOMIES cheat off first'
+ if(dashBusy())return 'Finish your current job first'
+ const run=dashRuns[i],c=run.course
+ run.start();dashOn=i;dashGates()
+ stage.show('bonus',c.name.toUpperCase(),dashKit.tiers.map((t,k)=>t.name+' '+dashKit.par(c,k).toFixed(1)+' s').reverse().join(' · '),2.2)
+ music.note(660,.1,.12,'square',1);music.note(990,.18,.12,'square',1)
+ return ''
+}
+function finishDash(c,time){
+ const best=dashBest(c),out=dashKit.settle(c,time,dashHad(c),best),name=dashKit.medal(out.tier),seconds=time.toFixed(1)+' s'
+ clearDash()
+ stats.add('dashRuns');stats.peak('dash-'+c.id,dashKit.store(time))
+ for(const t of out.won)stats.mark('dashMedals',c.id+':'+t)
+ if(out.pay){jobs.earn(out.pay);stats.add('dashCash',out.pay)}
+ if(out.won.includes(dashKit.tiers.length-1))news.report('dash',{name:c.name,time:time.toFixed(1),place:c.place})
+ if(out.won.length)stage.show('passed',name.toUpperCase()+' MEDAL',c.name+' · '+seconds+' · +$'+out.pay,3)
+ else if(name)stage.show('passed','FINISHED',c.name+' · '+seconds+' · '+name+(out.record?' · New best':' · Best '+best.toFixed(1)+' s'),2.8)
+ else stage.show('failed','TOO SLOW',c.name+' · '+seconds+' · Bronze needs '+dashKit.par(c,0).toFixed(1)+' s',2.8)
+ music.note(name?880:330,.3,.13,'triangle',1)
+ stats.save()
+}
+function dashTick(dt,p){
+ dashWhy-=dt;dashHint-=dt
+ if(dashOn>=0){
+  const run=dashRuns[dashOn]
+  if(drive||dashBusy()){endDash('Dog Dash · Run abandoned');return}
+  const result=run.step(dt,p)
+  if(result?.event==='finish'){finishDash(run.course,result.time);return}
+  if(result?.event==='abandon'){clearDash();jobs.toast('Dog Dash · '+result.why);return}
+  if(result?.event==='gate'){dashGates();music.note(700+run.next*90,.08,.1,'square',1)}
+  if(pill.textContent!==run.text)pill.textContent=run.text
+  const [gx,gz]=run.gate,gap=Math.hypot(gx-p.x,gz-p.z)
+  dashRing.rotation.y=time;dashRing.scale.y=1+.1*sin(time*5)
+  dashArrow.visible=gap>6
+  if(gap>6){dashArrow.position.set(p.x+(gx-p.x)/gap*2.6,p.y+.3,p.z+(gz-p.z)/gap*2.6);dashArrow.rotation.y=Math.atan2(gx-p.x,gz-p.z)}
+  return
+ }
+ let near=-1,d=Infinity
+ for(let i=0;i<dashPads.length;i++){const g=Math.hypot(p.x-dashPads[i][0],p.z-dashPads[i][1]);if(g<d){d=g;near=i}}
+ if(drive||d>dashKit.rearm){
+  dashArmed=true
+  // A passer-by on foot is told how a run starts, once in a while.
+  if(!drive&&d<20&&dashHint<=0&&!dashBusy()){dashHint=60;jobs.toast('Dog Dash · '+dashKit.courses[near].name+' · Step on the paw pad to run')}
+ }else if(dashArmed&&d<1.6){
+  dashArmed=false
+  const why=startDash(near)
+  // The same refusal is not repeated for a while; a new one is said at once.
+  if(why&&(dashWhy<=0||why!==dashSaid)){dashWhy=8;dashSaid=why;jobs.toast('Dog Dash · '+why)}
+ }
+}
+function drawDash(m){
+ for(const [x,z] of dashPads){
+  m.fillStyle='#1f5fd0';m.strokeStyle='white';m.lineWidth=1
+  m.beginPath();m.arc(x,z,3.2,0,7);m.fill();m.stroke()
+  m.fillStyle='white';m.fillRect(x-1.7,z-1.7,1.7,1.7);m.fillRect(x,z,1.7,1.7)
+ }
+ if(dashOn<0)return
+ const run=dashRuns[dashOn],points=run.course.points
+ m.strokeStyle='#4da3ff';m.lineWidth=1.6;m.beginPath()
+ for(let i=run.next-1;i<points.length;i++)m[i<run.next?'moveTo':'lineTo'](points[i][0],points[i][1])
+ m.stroke()
+ m.strokeStyle='#ffe14d';m.lineWidth=2.2;m.beginPath();m.arc(run.gate[0],run.gate[1],4,0,7);m.stroke()
+}
 // Bay Cabs also carry passengers: a paid lift to a named rank, made in the dark.
 const cabRanks=kerbs(ranks,cabStops,(x,z)=>!footBlocked(x,z,.7)&&!afloat(x,z)),lift=trip(),shade=$('shade')
 let liftFare=0
 const liftWhy=()=>refusal({riding:drive||air.active||boat.active,street:!rooms.active&&!rail.active&&!tricks.flying&&!fall,wet:afloat(dog.position.x,dog.position.z),wanted:!!patrol.wanted,
- busy:!!jobs.onJob||!!rush||cab.state!=='idle'||chase.state!=='idle'||cans.state!=='idle'||meat.state!=='idle'})
+ busy:!!jobs.onJob||!!rush||cab.state!=='idle'||chase.state!=='idle'||cans.state!=='idle'||meat.state!=='idle'||dashOn>=0})
 const taxi={
  rows:()=>board(cabRanks,dog.position.x,dog.position.z,jobs.cash),
  get why(){return liftWhy()},
@@ -1185,7 +1294,7 @@ if(e.code==='KeyN'&&!e.repeat){music.tune(music.mode+1);return}
 if(e.code==='KeyF'&&!e.repeat&&!drive&&!air.active&&!boat.active)snatch()
 if((!drive||e.code==='KeyG')&&!air.active&&!boat.active&&!e.repeat)attacks.press(e.code)
 keys[e.code]=1;if(e.repeat)return
-if(e.code==='KeyR'){endFares();failRush();endBounty();endCans();endMeat();city.clear();rescue.reset();sceneEvents.reset();clearInput();jobs.cancel('Free roam');patrol.stop();air.reset();boat.reset();reset();tricks.clear()}
+if(e.code==='KeyR'){endFares();failRush();endBounty();endCans();endMeat();endDash();city.clear();rescue.reset();sceneEvents.reset();clearInput();jobs.cancel('Free roam');patrol.stop();air.reset();boat.reset();reset();tricks.clear()}
 if(e.code==='KeyC'){if(drive)view=(view+1)%4;else zoom=1-zoom}
 if(e.code==='KeyL'&&drive)vehicles.toggleSiren()
 if(e.code==='KeyX'&&!e.repeat){honk();return}
@@ -1524,7 +1633,7 @@ if(fall&&(fall.left-=elapsed)<=0){
  fall=null;R.domElement.style.filter='';$('ui').classList.remove('fallen')
  if(dead||surrendered)patrol.stop()
  surrendered=false
- endFares();failRush();endBounty();endCans();endMeat('The sausages were confiscated');endLift()
+ endFares();failRush();endBounty();endCans();endMeat('The sausages were confiscated');endDash();endLift()
  rescue.reset();sceneEvents.reset();clearInput();jobs.cancel('Job failed');drive=false;S.add(dog);reset();tricks.clear()
  dog.position.set(x,0,z);C.position.set(0,0,0)
  if(!vehicles.hit(x+2.6,z,1.6))car.position.set(x+2.6,0,z)
@@ -1598,7 +1707,7 @@ C.position.lerp(goal,now<100||!C.position.length()?1:1-Math.exp(-dt*10));C.lookA
 visuals.update(qualityMode==='Low',lighting.night||0)
 C.updateMatrixWorld();attacks.update(dt,riding,keys,drive&&!boating)
 sun.position.copy(focus).add(new V(-32,46,19));sun.target.position.copy(focus)
-sceneEvents.tick(dt,p,!riding);jobs.update(dt,p,drive,time,speed);hustleTick(dt,elapsed,p);noseTick(dt,p);bountyTick(dt,p);treatTick(dt,p);trapTick(dt,p);alleyTick(dt,p);meatTick(dt,p);liftTick(elapsed);map(p)
+sceneEvents.tick(dt,p,!riding);jobs.update(dt,p,drive,time,speed);hustleTick(dt,elapsed,p);noseTick(dt,p);bountyTick(dt,p);treatTick(dt,p);trapTick(dt,p);alleyTick(dt,p);meatTick(dt,p);dashTick(dt,p);liftTick(elapsed);map(p)
 let {x,z}=p
 const ashore=!boating&&!afloat(x,z)
 const street=!boating&&afloat(x,z)?(drive?'Bay crossing':'Swimming'):boating&&!(x>355&&x<550&&z>105||x>405&&x<495&&z>55)?(boat.jet?'Ripple · Jet ski':'Salty · Speedboat'):placeName(x,z)
@@ -1647,5 +1756,5 @@ for(const z of [-82,79]){
 function land(m){
 if(m===ctx)m.drawImage(terrain,tileX-384,tileZ-384)
 else terrainMap(m)
-rail.draw(m);wash.draw(m);loot.draw(m);drawStalls(m);drawTraps(m);drawAlley(m);drawMeat(m);drawMark(m);ruins.draw(m);crews.draw(m);city.draw(m);air.draw(m);boat.draw(m);sceneEvents.draw(m);rooms.draw(m);rescue.draw(m);arms.draw(m);if(m!==ctx)don.draw(m)
+rail.draw(m);wash.draw(m);loot.draw(m);drawStalls(m);drawTraps(m);drawAlley(m);drawMeat(m);drawDash(m);drawMark(m);ruins.draw(m);crews.draw(m);city.draw(m);air.draw(m);boat.draw(m);sceneEvents.draw(m);rooms.draw(m);rescue.draw(m);arms.draw(m);if(m!==ctx)don.draw(m)
 }

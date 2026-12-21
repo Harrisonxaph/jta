@@ -8,6 +8,18 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 5.11 · Dog Dash
+
+Five sprint courses on foot. Look for a blue paw pad under a chequered flag: on the beach at Lighthouse Beach, in the Fish Market, by the big wheel at Wonder Pier, in Sunset Commons and on the Casino Strip. Step on the pad and the gates appear. The clock waits until you leave the pad, so line up first, then hold Shift or RUN and go.
+
+Run through each blue ring in order. The gold ring is the finish, a faint ring shows the gate after next and a yellow arrow on the ground points the way when the next gate is off screen. The radar draws the rest of the course.
+
+Each course has Bronze, Silver and Gold times. Medals pay $100, $250 and $600 the first time you earn them, and a Gold run pays all three at once. Your best time on every course is saved. Getting in a car, starting a job, wandering off or being collared ends the run, and the pads stay shut while the ZOOMIES cheat is on.
+
+Phone → Hustles lists the five courses with your best time, the Gold time and a waypoint to each pad. Every medal adds to your criminal rating, and a new Gold makes Bay News.
+
+Run `node dash-test.cjs` for the course, pad, clock, gate, medal, abandon, refusal, phone and saved-record checks.
+
 ### 5.10 · Lucky Bone
 
 The slot machines along the back wall of the Lucky Star Casino now work. Walk up to them and the prompt changes to Play Lucky Bone. Pick a stake of $10, $50 or $200 and spin. On a keyboard, Space pulls the lever and E steps away.
@@ -405,5 +417,6 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | `snatch-test.cjs` | Six stalls on dry pavement with a clear front, solid counters for cars and dogs, the on-foot hint, a snatch that raises two stars, one string at a time, the carried string and the drop ring, a paid delivery, a cold string, a dropped string, sold-out stalls, a confiscated string after a collar, restocking and saved tallies |
 | `hail-test.cjs` | Nineteen ranks on real road stops with dry pavement beside them, the phone list and fares, no ride without the money or to the rank underfoot, a fade that blocks input, the fare taken on arrival, the camera set over the road, refusals when wanted, driving, on a job or swimming, an affordable cross-map ride that makes the news, a collar that cancels the ride and saved tallies |
 | `slots-test.cjs` | The Hustles pointer, a prompt that offers the slots only at the casino's back wall, a refused spin without money, the daily free spin, three stakes, a miss, a jackpot that makes the news, keyboard play, leaving mid-spin, other venues without slots, saved tallies and a panel that fits small landscape and portrait phones |
+| `dash-test.cjs` | Five courses with every half metre of every leg on open dry ground, the passer-by hint, a pad that readies a run and holds the clock until the dog leaves, gates in order with a gold finish, a Gold run that pays all three medals once, slower laps that pay nothing more, runs ended by wandering off, a car, a bounty, R, the phone and a collar, refusals on a job or with ZOOMIES on, a Bronze on a second course, the Hustles list and records saved across a reload |
 
 Browser checks for missions and Crime & Chaos use shortcuts for travel, timers and encounter setup. The simulation tests separately check rival attacks, shop interruptions, spike avoidance, road access, sailing and vehicle handling.
