@@ -181,7 +181,7 @@ function rainfall(S){
 
 // Wet asphalt and reflected lights share a world-space breakup pattern.
 // Reflections are projected from the luminous strips on the actual buildings.
-function reflections(S){
+function reflections(S,lighting){
  const noise=new Uint8Array(128*128)
  let seed=311
  for(let i=0;i<noise.length;i++)noise[i]=(seed=seed*16807%2147483647)%256
@@ -214,6 +214,14 @@ function reflections(S){
     vec2 p=point.xz;
     float dist=distance(cameraPosition,point);
     float fade=1.-smoothstep(29.,61.,dist);
+    if(dist>61.)discard;
+    if(wet<.01){
+     float grit=grain(p*58.)*.58+grain(p*6.4)*.26+grain(p*.72)*.16;
+     vec2 lane=abs(mod(p+25.,50.)-25.);
+     float marks=1.-smoothstep(.10,.42,abs(abs(min(lane.x,lane.y)-2.4)-.82));
+     gl_FragColor=vec4(vec3(.029,.032,.066),fade*(.22*(1.-grit)+.078*marks));
+     return;
+    }
     float mask=sheen(p);
     vec2 cell=floor(p*1.7);
     float age=fract(clock*1.6+grain(cell)*45.);
@@ -286,12 +294,12 @@ function reflections(S){
  shine.frustumCulled=false;shine.renderOrder=2;S.add(shine)
  return (t,wet,night)=>{
   uniforms.clock.value=t;uniforms.wet.value=wet;uniforms.night.value=night
-  surface.visible=wet>.01;shine.visible=wet+night>.02
+  surface.visible=!lighting.low||wet>.01;shine.visible=wet+night>.02
  }
 }
 
 export function atmosphere({S,C,lighting}){
- const rain=rainfall(S),reflect=reflections(S)
+ const rain=rainfall(S),reflect=reflections(S,lighting)
  preference(lighting,'weather',weatherOptions)
  const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
  const forecast=['Clear','Rain','Storm','Fog','Clear','Rain','Fog']

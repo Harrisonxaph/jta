@@ -44,10 +44,19 @@ function skyline(){
 }
 let environment
 export function finish(color,glass=false){
- return new MeshPhongMaterial({
+ const material=new MeshPhongMaterial({
   color,envMap:environment??=skyline(),combine:AddOperation,reflectivity:glass?.36:.13,
   shininess:glass?105:78,specular:glass?0xcdefff:0x80858d
  })
+ // Grazing angles catch more of the skyline than straight-on views.
+ material.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <envmap_fragment>',`
+   float grazing = 1.0 - clamp(dot(normal,normalize(vViewPosition)),0.0,1.0);
+   specularStrength *= .74 + 1.84 * grazing * grazing;
+   #include <envmap_fragment>
+  `)
+ }
+ return material
 }
 
 // Sweep bevelled cross sections down the chassis. Sections are ordered nose

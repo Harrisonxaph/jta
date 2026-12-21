@@ -38,13 +38,20 @@
 - [x] Automatic cover, range sights, simulated limb movement on impact and helicopter searchlight detection
 - [x] Breakable glass shelters and timber fences
 
+## 3.0 · Sunlit Shores
+
+- [x] Short coat fibres and separate walk and run animations
+- [x] Sky reflections, ground contact shading, cloud highlights, street and interior detail
+- [x] Opening camera move, adaptive resolution and a lower-cost Low setting
+- [x] Indoor and outdoor photo mode with orbit, grid, colour treatments and PNG downloads
+- [ ] Compare frame times on physical phones before making performance claims
+
 ## Upcoming releases
 
 These are design targets. No release dates or unattended builds are scheduled.
 
 | Release | Playable goal | Backlog and acceptance check |
 | --- | --- | --- |
-| 3.0 · Graphics | Photograph the bay from any district | Start profiling during 2.2. Test fur, gait, lighting, reflections, ambient occlusion, clouds, fog, interiors and cinematic introductions with adaptive quality and photo mode. Keep the low-power path usable. |
 | Multiplayer prototype | Join a private session with a friend | Separate authoritative server, invite links, co-op jobs, racing, shared businesses, crews and character sync. Prototype reconnects and conflict handling before touching local saves. |
 
 ## Release process

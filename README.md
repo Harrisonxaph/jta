@@ -8,6 +8,18 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 3.0 · Sunlit Shores
+
+Open **Phone → Camera** or press **O**. Indoors, tap **Photo**. Gameplay pauses while composing a shot. Drag to orbit, use the sliders for zoom and height, and tap the subject name to switch between your terrier and a nearby vehicle. When travelling, the camera follows your current ride.
+
+Tap **Natural** to cycle through Postcard, Cinema and Silver. The grid helps line up the horizon. **Save PNG** downloads the frame without the grid or controls, at the current rendering resolution. Choose Done or press Escape to return to the game.
+
+![A terrier portrait saved with the in-game camera](Sunlit.png)
+
+The update adds short coat fibres, separate walking and running strides, softer contact shadows, more detailed shopfronts and roads, cloud highlights and changes to how car paint catches the sky. The opening camera move ends on input and respects reduced motion.
+
+In **Phone → Settings → Graphics**, Balanced adjusts rendering resolution over time. Low disables fur, dynamic shadows, extra ground shading and lamp flares. High allows a higher pixel density for photos.
+
 ### 2.5 · Combat and Response
 
 Open **Phone → Dispatch** to choose a shift. Bring an undamaged vehicle to the first marker and stop to exchange it for your service vehicle. The clock starts on exchange. Finish at the starting station to collect your pay. Getting wanted, changing to a different model or running out of time ends the shift. You can retry from Dispatch.
@@ -213,6 +225,7 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | `bay-test.cjs` | Flight, car theft, export trade and island views |
 | `boat-test.cjs` | Boarding, braking, docking, race restarts and saved rewards |
 | `dashboard-test.cjs` | Jobs, resprays, map, zoom and waypoint selection |
+| `graphics-test.cjs` | Photo export, pause, orbit, camera subjects, interior, weather, portrait and landscape, Low graphics |
 | `dispatch-test.cjs` | Emergency shift payouts, fire scene, surrender, breakout and release on touch screens |
 | `dealer-test.cjs` | Portrait and landscape showroom, auction, persistence, burnout, dashboard, plane and jet ski |
 | `beyond-test.cjs` | Touch GPS, streamed districts and the Redline GP start |

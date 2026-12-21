@@ -1,3 +1,4 @@
+import {shade,stride} from './visuals.js'
 import {Scene,Color,MeshBasicMaterial,HemisphereLight,DirectionalLight,PointLight,Mesh,RingGeometry,CanvasTexture,SRGBColorSpace,PlaneGeometry} from 'three'
 
 export const venues=[
@@ -323,6 +324,7 @@ export function interiors({S,R,C,dog,body,legs,head,tail,group,box,cyl,ball,sign
    }
   }
   batch(g,true)
+  for(const [x,z,w,d] of solids)shade(room,x,.028,z,w*3.1,d*3.1,.49)
   return {room,solids,animate}
  }
 
@@ -361,7 +363,7 @@ export function interiors({S,R,C,dog,body,legs,head,tail,group,box,cyl,ball,sign
   }
   const walk=Math.hypot(p.x-oldX,p.z-oldZ)
   steps+=walk*3
-  legs?.forEach((l,i)=>l.rotation.x=walk?sin(steps)*(i===1||i===2?.77:-.77):0)
+  if(legs)stride(legs,steps,walk,run)
   if(body)body.position.y=walk?.07*abs(cos(steps)):sin(clock*3)*.011
   if(tail)tail.rotation.z=.55*sin(clock*10)
   if(head){head.rotation.z=.09*sin(clock*2);head.rotation.y=0}

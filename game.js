@@ -1,3 +1,4 @@
+import {obstacles} from './spatial.js'
 import {footprint} from './bumpers.js'
 import {railway,railStops} from './railway.js'
 import {marine} from './marine.js'
@@ -17,6 +18,8 @@ import {wrecks} from './wrecks.js'
 import {downtown} from './downtown.js'
 import {handle} from './handling.js'
 import {ocean} from './ocean.js'
+import {details,governor,stride,corners} from './visuals.js'
+import {photography} from './photography.js'
 import {barriers} from './barriers.js'
 import {custody} from './custody.js'
 import {scenes} from './dispatch.js'
@@ -40,8 +43,9 @@ import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeomet
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 const S=new T.Scene,C=new T.PerspectiveCamera(54,1,.04,460),R=new T.WebGLRenderer({antialias:true}),V=T.Vector3,P=Math.PI,{sin,cos,abs,min,max}=Math
 document.body.append(R.domElement)
-let resolution=0
-onresize=()=>{C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);R.setPixelRatio(min(devicePixelRatio,resolution||(matchMedia("(any-pointer:coarse)").matches?1.15:1.6)))};onresize()
+const pixelCap=matchMedia('(any-pointer:coarse)').matches?1.15:1.6
+let resolution=pixelCap,qualityMode='Balanced',tune=governor()
+onresize=()=>{C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);R.setPixelRatio(min(devicePixelRatio,resolution))};onresize()
 S.fog=new T.FogExp2(0xffeed9,.009)
 S.background=new T.Color(0x71d7ff)
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap
@@ -246,7 +250,20 @@ box(g,white,k*2.58,y,4.26,1.74,2.26,.19)
 box(g,glass,k*2.58,y,4.37,1.49,1.96,.07)
 box(g,white,k*2.58,y,4.43,.07,2,.07)
 box(g,white,k*2.58,y-.99,4.57,1.96,.16,.66)}
-box(g,glass,k*2.52,1.49,4.26,2.33,2.89,.072)}
+box(g,glass,k*2.52,1.49,4.26,2.33,2.89,.072)
+box(g,dark,k*2.52,.38,4.32,2.35,.49,.08)
+box(g,white,k*2.52,2.43,4.32,2.35,.058,.07)
+if(k===0){
+ for(const i of [-1,1]){
+  box(g,white,i*.86,1.44,4.34,.075,2.76,.08)
+  box(g,chrome,i*.15,1.32,4.41,.054,.46,.085)
+ }
+ box(g,dark,0,1.42,4.34,.07,2.77,.07)
+}else{
+ for(const a of [-.25,.25])box(g,0x43768a,k*2.52+a,1.71,4.31,.16,1.32,.014).rotation.z=-.42
+ box(g,white,k*2.52,.62,4.35,2.35,.1,.16)
+}
+}
 for(let k=0;k<15;k++)box(g,k%2?white:stripe,(k-7)*.53,2.98,4.85,.534,.183,1.52).rotation.x=.29
 sign(g,names[n],0,3.61,4.49,4,.8,'white','#173448')
 }
@@ -266,8 +283,8 @@ let keys={},drive=false,v=0,slide=0,turn=0,cam=.52,orbit=.52,drag=false,help=fal
 let $=id=>document.getElementById(id)
 function reset(){const z=vehicles.spawn();car.position.set(1,0,z);car.rotation.set(0,0,0);if(drive){vehicles.seat();dog.rotation.y=0}else{dog.position.set(3.21,0,z+.68);dog.rotation.y=-1.85};cam=orbit=.52;turn=v=slide=0}
 function distance(){return dog.position.distanceTo(car.position)}
-function blocked(x,z,r){
-return outside(x,z,r)||blocks.some(([a,b,w,d])=>abs(a-x)<w+r&&abs(b-z)<d+r)||posts.some(([a,b])=>Math.hypot(a-x,b-z)<r+.22)}
+const occupied=obstacles(blocks,posts)
+function blocked(x,z,r){return outside(x,z,r)||occupied(x,z,r)}
 function spike(){
  if(!drive||tricks.flying)return
  v*=.34;slide=0;vehicles.crash(14)
@@ -307,11 +324,18 @@ const jail=custody({$,clearInput,release(escaped){
  if(escaped){patrol.report();patrol.report();jobs.toast('Breakout · Lose the police')}
  else jobs.toast('Released from police HQ')
 }})
-const phone=mobile({patrol,surrender(){
+const visuals=details({S,dog,car,body,head,white,tan,style,vehicles})
+const occlusion=corners(S,blocks)
+const photos=photography({$,R,C,dog,head,car,rooms,blocks,drawScene,clearInput,
+ subject:()=>air.active?air.craft:boat.active?boat.craft:drive?car:dog,
+ atmosphere:()=>lighting.positionSky()})
+$('indoorPhoto').onclick=photos.open
+const phone=mobile({photo:photos.open,patrol,surrender(){
  if(air.active||boat.active||drive&&abs(v)>1||tricks.flying)return false
  surrendered=true;return true
 },boat,renderer:R,pack,city,$,clearInput,jobs,vehicles,arms,style,lighting,rooms,quality(level){
- resolution=level==='High'?2:level==='Low'?.78:0
+ qualityMode=level;tune=governor();occlusion.visible=level!=='Low';lighting.low=level==='Low'
+ resolution=level==='High'?2:level==='Low'?.78:pixelCap
  R.shadowMap.enabled=level!=='Low';onresize()
 },recall(v){
  if(drive||air.active||boat.active||rooms.active||patrol.wanted||jobs.onJob)return false
@@ -321,6 +345,7 @@ let view=0
 const driftButton=document.querySelector('#pad .drift')
 dashboard({$,R,car,dog,vehicles,sceneEvents})
 onkeydown=e=>{
+if(photos.active){if(e.code==='KeyO'&&!e.repeat)photos.close();return}
 if(jail.paused){jail.key(e);return}
 if(don.paused||pack.paused)return
 if(rail.active){
@@ -329,6 +354,7 @@ if(rail.active){
  return
 }
 if(phone.paused){if(e.code==='KeyP'&&!e.repeat)$('hangup').click();return}
+if(e.code==='KeyO'&&!e.repeat&&!arms.paused&&!jobs.paused){photos.open();return}
 if(rooms.active){
  if(e.code==='KeyE'&&!e.repeat){rooms.leave();clearInput();$('ui').classList.remove('indoors');lastPrompt=lastHint=lastStreet=null;C.position.set(0,0,0)}
  else if(e.code==='KeyC'&&!e.repeat)zoom=1-zoom
@@ -431,6 +457,8 @@ for(let b of bones)if(b.visible){m.fillStyle='#ffc329';m.strokeStyle='#995808';m
 if(!drive){m.fillStyle='#e32e31';m.fillRect(car.position.x-2,car.position.z-2,4,4)}
 vehicles.draw(m,p);patrol.draw(m);don.draw(m,cam);m.restore();m.save();m.translate(150,150);m.rotate(cam-(air.active?air.craft:boat.active?boat.craft:drive?car:dog).rotation.y);m.fillStyle='white';m.strokeStyle='#17263b';m.lineWidth=5;m.beginPath();m.moveTo(0,-21);m.lineTo(15,16);m.lineTo(0,10);m.lineTo(-15,16);m.closePath();m.fill();m.stroke();m.restore()}
 let lastHint,lastPrompt,lastSpeed,lastStreet
+let intro=!matchMedia('(prefers-reduced-motion: reduce)').matches
+for(const type of ['pointerdown','keydown'])addEventListener(type,()=>{intro=false},{once:true,capture:true})
 let diff=a=>Math.atan2(sin(a),cos(a)),prev=performance.now()
 function drawScene(){
  // Keep the streets readable from the helicopter.
@@ -444,7 +472,7 @@ function drawScene(){
 function frame(now){
 const boating=boat.active,riding=drive||boating
 if(air.active||rooms.active||rail.active)$('cover').hidden=true
-const paused=jail.paused||pack.paused||jobs.paused||don.paused||phone.paused
+const paused=photos.active||jail.paused||pack.paused||jobs.paused||don.paused||phone.paused
 music.update(riding,boating?boat.speed:v,patrol.wanted||drive&&vehicles.siren,paused)
 for(const [i,puff] of smoke.entries()){
  puff.visible=vehicles.damaged>=60
@@ -454,14 +482,20 @@ for(const [i,puff] of smoke.entries()){
  puff.scale.setScalar(.074+age*.21);puff.material.opacity=.52*(1-age)
 }
 if(paused){prev=now;requestAnimationFrame(frame);return}
+if(qualityMode==='Balanced'){
+ const next=tune((now-prev)/1000,resolution,pixelCap)
+ if(next!==resolution){resolution=next;R.setPixelRatio(min(devicePixelRatio,resolution))}
+}
 let dt=max(0,min(.08,(now-prev)/1000))*(arms.paused?.1:1);prev=now
 if(rooms.active){
+ visuals.update(qualityMode==='Low',0);visuals.indoors()
  cam+=diff(orbit-cam)*(1-Math.exp(-dt*7))
  rooms.tick(dt,((keys.KeyW||keys.ArrowUp||0)-(keys.KeyS||keys.ArrowDown||0))||stickY,((keys.KeyA||keys.ArrowLeft||0)-(keys.KeyD||keys.ArrowRight||0))||stickX,cam,keys.ShiftLeft,zoom)
  $('street').textContent=rooms.active.name
  $('promptBox').style.display='flex';$('promptBox').innerHTML='<kbd>E</kbd> Leave '+rooms.active.name
  requestAnimationFrame(frame);return
 }
+visuals.outdoors()
 time+=dt;phone.tick(dt);shiftScene(jobs.current,time)
 rail.tick(dt)
 $('ui').classList.toggle('onrail',rail.active)
@@ -504,6 +538,7 @@ if(driftButton.textContent!==brakeLabel)driftButton.textContent=brakeLabel
 boat.update(dt,f,s,keys.Space,time)
 $('pad').classList.toggle('airborne',air.active)
 if(air.active){
+ visuals.update(qualityMode==='Low',lighting.night||0)
  $('cluster').hidden=true
  air.update(dt,f,s,cam,time)
  if(air.plane)orbit=air.craft.rotation.y
@@ -611,12 +646,13 @@ let walk=!riding&&(s||f)
 const onBike=drive&&vehicles.rider
 body.scale.y+=( (covered?.76:1)-body.scale.y)*(1-Math.exp(-dt*17))
 body.rotation.z=drive&&vehicles.closed?.39:0
+stride(legs,steps,walk,!!keys.ShiftLeft)
 legs.forEach((l,i)=>{
  const front=i%2===0
- l.rotation.x=walk?sin(steps)*(i===1||i===2?.77:-.77):onBike&&front?.96:0
+ if(onBike&&front)l.rotation.x=.96
  l.rotation.z=onBike&&front?(i<2?-.43:.43):0
 })
-body.position.y=walk?.07*abs(cos(steps)):sin(time*3)*.011
+body.position.y=walk?(keys.ShiftLeft?.09:.042)*abs(cos(steps)):sin(time*3)*.011
 tail.rotation.z=.55*sin(time*10);head.rotation.y=onBike?turn*.38:!riding&&!walk&&distance()<3.65?-.76:0;head.rotation.z=.09*sin(time*2)
 for(let b of bones)if(b.visible){b.rotation.y=time*1.7;b.position.y=1.25+.17*sin(time*3)
 if(Math.hypot(b.position.x-p.x,b.position.z-p.z)<(drive?2.45:1.28)){b.visible=false;music.note(540,.23,.14,"sine",2);jobs.earn(50);$('count').textContent=++score===12?'BAY CHAMP!':score+' / 12'}}
@@ -635,7 +671,12 @@ if(drive&&view===2){
  C.position.copy(goal)
 }else if(drive&&view===3)goal.copy(focus).add(new V(sin(h+.95)*d*1.46,d*.44,cos(h+.95)*d*1.46))
 if(!drive||view!==2)for(let k=1;k<=20;k++){let q=focus.clone().lerp(goal,k/20);if(blocks.some(([x,z,w,d])=>abs(q.x-x)<w+.3&&abs(q.z-z)<d+.3)){goal.lerpVectors(focus,goal,max(.18,(k-1)/20));break}}
+if(intro&&time<3.25&&!walk&&!riding&&!drag){
+ const sweep=(1-time/3.25)**2
+ goal.lerp(new V(.7,5.3,car.position.z+9.5),sweep)
+}
 C.position.lerp(goal,now<100||!C.position.length()?1:1-Math.exp(-dt*10));C.lookAt(focus)
+visuals.update(qualityMode==='Low',lighting.night||0)
 C.updateMatrixWorld();attacks.update(dt,riding,keys)
 sun.position.copy(focus).add(new V(-32,46,19));sun.target.position.copy(focus)
 sceneEvents.tick(dt,p,!riding);jobs.update(dt,p,drive,time,speed);map(p)
@@ -652,8 +693,8 @@ const nearby=riding?null:vehicles.nearest()
 const venue=!riding&&rooms.near(p)
 let msg=!riding&&rail.near(p)?'<kbd>E</kbd> '+rail.label(p):venue?'<kbd>E</kbd> Enter '+venue.name:!riding&&don.near(p)?'<kbd>E</kbd> '+(jobs.returning?'Collect pay':'Talk to Don'):!riding&&sceneEvents.prompt?'<kbd>E</kbd> '+sceneEvents.prompt:boating?(boat.label?'<kbd>E</kbd> '+boat.label:''):!drive&&boat.ready()?(boat.jet?'<kbd>E</kbd> Ride jet ski':'<kbd>E</kbd> Board speedboat'):!drive&&air.ready()?(air.plane?'<kbd>E</kbd> Fly Skylark':'<kbd>E</kbd> Fly helicopter'):drive?abs(v)<2&&!tricks.flying?'<kbd>E</kbd> '+(vehicles.rider?'Dismount':'Exit car'):'':nearby?'<kbd>E</kbd> '+(nearby.route?'Hijack':nearby.k===5?'Ride bike':nearby.k===6?'Steal cruiser':'Take car'):distance()<3.65?'<kbd>E</kbd> '+(vehicles.rider?'Ride bike':'Enter car'):''
 if(msg!==lastPrompt){lastPrompt=msg;$('promptBox').style.display=msg?'flex':'none';$('promptBox').innerHTML=msg}
-if(lastHint!==drive+2*help+4*boating+8*vehicles.cruiser){lastHint=drive+2*help+4*boating+8*vehicles.cruiser;$('hint').innerHTML=(boating?'W A S D　 Steer & throttle<br>Space　 Brake　 ·　 E　 Dock':drive?'W A S D　 Drive<br>Space　 Handbrake' + (vehicles.cruiser?'<br>L　 Siren':''):'W A S D　 Move<br>F　 Punch　 ·　 G　 Shoot<br>Q　 Weapons　 ·　 1–4　 Swap')+'<br>M　 Map & jobs<br>C　 Camera　 ·　 H　 Help'+(help?'<br>Drag　 Look around<br>Shift　 Run　 ·　 R　 Reset<br>Stop to exit with E<br>Collect 12 golden bones':'')}
-lighting(time,p,drive);drawScene();if($('loading')){$('loading').remove();$('opening').classList.add('play')}requestAnimationFrame(frame)}
+if(lastHint!==drive+2*help+4*boating+8*vehicles.cruiser){lastHint=drive+2*help+4*boating+8*vehicles.cruiser;$('hint').innerHTML=(boating?'W A S D　 Steer & throttle<br>Space　 Brake　 ·　 E　 Dock':drive?'W A S D　 Drive<br>Space　 Handbrake' + (vehicles.cruiser?'<br>L　 Siren':''):'W A S D　 Move<br>F　 Punch　 ·　 G　 Shoot<br>Q　 Weapons　 ·　 1–4　 Swap')+'<br>O　 Photo mode<br>M　 Map & jobs<br>C　 Camera　 ·　 H　 Help'+(help?'<br>Drag　 Look around<br>Shift　 Run　 ·　 R　 Reset<br>Stop to exit with E<br>Collect 12 golden bones':'')}
+lighting.rider=vehicles.rider;lighting(time,p,drive);drawScene();if($('loading')){$('loading').remove();$('opening').classList.add('play')}requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
 
 function land(m){

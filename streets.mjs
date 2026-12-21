@@ -1,3 +1,4 @@
+import {obstacles} from './spatial.js'
 import {beyond,regions,sprint} from './beyond.js'
 import {contract,jobs as contracts} from './jobs.js'
 import {Group,Vector3} from 'three'
@@ -25,7 +26,17 @@ stream(0)
 assert.equal(batches,1)
 for(let i=0;i<10;i++)stream(1150)
 assert.equal(batches,9)
-const blocked=(x,z,r)=>outside(x,z,r)||blocks.some(([a,b,w,d])=>Math.abs(x-a)<w+r&&Math.abs(z-b)<d+r)||posts.some(([a,b])=>Math.hypot(a-x,b-z)<r+.22)
+const original=(x,z,r)=>outside(x,z,r)||blocks.some(([a,b,w,d])=>Math.abs(x-a)<w+r&&Math.abs(z-b)<d+r)||posts.some(([a,b])=>Math.hypot(a-x,b-z)<r+.22)
+const occupied=obstacles(blocks,posts)
+const blocked=(x,z,r)=>outside(x,z,r)||occupied(x,z,r)
+for(let i=0;i<6000;i++){
+ const x=(i*41.061)%1420-44,z=(i*27.89)%464-306,r=i%6*.65
+ assert.equal(blocked(x,z,r),original(x,z,r))
+}
+const extra=[],trees=[],late=obstacles(extra,trees)
+assert(!late(-24,48,.5))
+extra.push([-25,43,2,6]);trees.push([72.1,24])
+assert(late(-24,48,.5)&&late(71.9,24,.4))
 const network=roads(blocked)({x:0,z:14})
 for(const [,x,z] of regions)assert(network.some(n=>n.x===x&&n.z===z))
 for(let x=850;x<=1350;x++)assert(!blocked(x,0,2))

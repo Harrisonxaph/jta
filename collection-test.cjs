@@ -6,6 +6,7 @@ const fs=require('node:fs')
  const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
  try{
   const p=await b.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true})
+  p.setDefaultNavigationTimeout(120000)
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
   p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})

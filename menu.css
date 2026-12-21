@@ -290,3 +290,19 @@
 #aim:before{content:attr(data-range);position:absolute;top:110%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#092038dd;padding:1px 5px;border-radius:6px;color:white;font:14px B}
 #aim.locked:before{color:#ffd740}
 #cover{position:absolute;bottom:24%;left:50%;transform:translateX(-50%);background:#144438e6;padding:4px 10px;color:#91ffe0;border-radius:10px;font:16px B}
+#photoMode{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;padding:0;margin:0;border:none;color:white;background:#0c1a28;touch-action:none}
+#photoView,#thirds{position:absolute;inset:0;width:100%;height:100%}
+#photoView{cursor:grab;touch-action:none}
+#thirds{pointer-events:none;background:linear-gradient(to right,#ffffff77 1px,transparent 1px),linear-gradient(to bottom,#ffffff77 1px,transparent 1px);background-size:33.333% 33.333%}
+.photoTop,.photoBottom{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:95vw;padding:6px;border-radius:20px;background:#0c1b2dd9;box-sizing:border-box;white-space:nowrap;font:18px B}
+.photoTop{top:max(10px,env(safe-area-inset-top))}
+.photoBottom{bottom:max(10px,env(safe-area-inset-bottom))}
+.photoTop strong{margin:0 6px}
+#photoMode button,#indoorPhoto{font:18px B;border:none;padding:9px 14px;border-radius:14px;background:#244660;color:white;cursor:pointer}
+#photoMode button[aria-pressed=true]{background:#087567}
+#photoMode #saveShot{background:#ffcf47;color:#12213a}
+#photoMode label{display:flex;flex-direction:column;align-items:center;min-width:0;font:14px B}
+#photoMode input{accent-color:#ffc843;width:min(17vw,160px);margin:2px;touch-action:none}
+#indoorPhoto{display:none;pointer-events:auto;position:absolute;left:4%;top:16%;background:#102338}
+#ui.indoors #indoorPhoto{display:block}
+@media(max-width:500px){#photoMode button{padding:9px;font-size:16px}.photoBottom,.photoTop{gap:4px}.photoTop strong{font-size:15px}}

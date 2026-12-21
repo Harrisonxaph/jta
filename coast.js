@@ -36,7 +36,12 @@ export function coast({S,C,sun,sea,car,mats,glass,$,group,box,cyl,ball,patrol,st
     float cover=smoothstep(.58-clouds*.43,.77-clouds*.39,bank)*smoothstep(.015,.18,n.y);
     vec3 lining=mix(vec3(1.),vec3(.084,.076,.151),night);
     lining=mix(lining,vec3(1.,.39,.205),dusk);
-    col=mix(col,lining,cover*.51);
+    float wisps=cloud(p*10.4-vec2(clock*.05,0.));
+    float billow=smoothstep(.57-clouds*.23,.85,bank+wisps*.09);
+    float rim=max(0.,cover-billow);
+    lining*=.8+.24*wisps+.16*billow;
+    col=mix(col,lining,cover*.76);
+    col+=rim*vec3(1.,.69,.41)*(.13+.64*pow(light,5.))*(1.-night);
     col=mix(col,mist*(.24+.57*bank),clouds);
     col=mix(mist,col,smoothstep(-.026,.078+clouds*.22,n.y));
     col+=flash*vec3(.31,.38,.57);
@@ -63,6 +68,15 @@ export function coast({S,C,sun,sea,car,mats,glass,$,group,box,cyl,ball,patrol,st
  const pool=new T.MeshBasicMaterial({map,color:0xffb05a,transparent:true,depthWrite:false,blending:T.AdditiveBlending})
  const halo=new T.SpriteMaterial({map,color:0xffd392,transparent:true,depthWrite:false,blending:T.AdditiveBlending})
  const plane=new T.PlaneGeometry(17,17)
+ const glowFront=new T.SpriteMaterial({map,color:0xfff0cc,transparent:true,blending:T.AdditiveBlending,depthWrite:false})
+ const glowBack=new T.SpriteMaterial({map,color:0xff3819,transparent:true,blending:T.AdditiveBlending,depthWrite:false})
+ const flares=[]
+ for(const side of [-1,1])for(const front of [true,false]){
+  const sprite=new T.Sprite(front?glowFront:glowBack)
+  sprite.position.set(side*.72,.8,front?-2.26:2.31)
+  sprite.scale.setScalar(front?1.45:.95)
+  car.add(sprite);flares.push(sprite)
+ }
  function lamp(x,z,y){
   const disc=new T.Mesh(plane,pool)
   disc.rotation.x=-Math.PI/2;disc.position.set(x,.16,z)
@@ -100,6 +114,7 @@ export function coast({S,C,sun,sea,car,mats,glass,$,group,box,cyl,ball,patrol,st
  const grey=new T.Color(0x96adbd),blue=new T.Color(0x526287),lilac=new T.Color(0xc0a0dc)
  const weather=atmosphere({S,C,lighting:update})
  const beach=waterfront({S,C,group,box,cyl,ball,batch})
+ update.positionSky=()=>{sky.position.copy(C.position);stars.position.copy(C.position)}
  update.fog=1
  function update(t,p,drive){
   const night=mode===3?.5-.5*Math.cos(t*.029):[0,.43,1][mode]
@@ -117,18 +132,20 @@ export function coast({S,C,sun,sea,car,mats,glass,$,group,box,cyl,ball,patrol,st
   stars.visible=stars.material.opacity>.015
   S.fog.color.copy(dayFog).lerp(nightFog,night).lerp(orange,dusk*.69)
   S.fog.color.lerp(grey,haze).lerp(blue,storm*.58).lerp(nightFog,night*haze*.83)
-  sun.intensity=(2.25-night*1.94)*(1-.8*haze)+flash*1.4
-  sun.color.set(0xffebcc).lerp(orange,dusk)
+  sun.intensity=(2.12-night*1.82)*(1-.8*haze)+flash*1.4
+  sun.color.set(0xffe6bd).lerp(orange,dusk)
   sun.color.lerp(grey,haze)
-  hemi.intensity=1.74-night*.46-haze*.13+flash*.91
+  hemi.intensity=1.61-night*.33-haze*.13+flash*.91
   hemi.color.set(0xfffaff).lerp(nightFog,night*.67)
-  hemi.groundColor.set(0xffdaca).lerp(nightFog,night*.9)
+  hemi.groundColor.set(0xe4c6b8).lerp(nightFog,night*.9)
   hemi.color.lerp(lilac,.41*dusk).lerp(grey,haze*.48)
   hemi.groundColor.lerp(orange,dusk*.48).lerp(blue,haze*.58)
   lamps.visible=lights>.01;pool.opacity=lights*.4;halo.opacity=lights*.91
   mats[glass].emissive.set(0xffb254).multiplyScalar(lights**2*.46)
   sea(t,night,rain,storm,dusk)
   headlights.intensity=drive?lights*170:0
+  for(const flare of flares)flare.visible=drive&&lights>.11&&!update.low&&!update.rider
+  glowFront.opacity=lights*.86;glowBack.opacity=lights*.65
   heli.visible=beam.visible=foot.visible=patrol.level>=3
   if(heli.visible){
    heli.position.set(p.x+8*Math.sin(t*.86),12,p.z+8*Math.cos(t*.86))
