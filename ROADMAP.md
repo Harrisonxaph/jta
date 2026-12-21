@@ -138,6 +138,12 @@
 - [x] A fade-to-black ride that sets the dog down on the pavement and charges on arrival
 - [x] Refusals for wanted, driving, swimming and busy dogs, rap-sheet tallies and a news wire
 
+## 5.10 · Lucky Bone
+
+- [x] Working slot machines at the back wall of the Lucky Star Casino with $10, $50 and $200 stakes
+- [x] A fixed paytable with a house edge of about seven per cent, checked over every combination
+- [x] One free spin a day, a Hustles pointer, rap-sheet tallies and a jackpot news wire
+
 ## Release process
 
 1. Preserve existing save keys and append new job and vehicle indices. Add migration tests when schemas change.

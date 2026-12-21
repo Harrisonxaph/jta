@@ -16,6 +16,7 @@ export const wires={
  trophy:['Terrier’s trophy cabinet now holds {count}. Shelf space running out','{count} trophies and counting for the Bay’s busiest dog'],
  sausage:['Butcher robbed again. Sausages last seen heading for {place}','Sausage thief "about knee high", says butcher. Trail cold in {place}'],
  ride:['Dog hails cab to {place}. Tip was "a stick", says driver','Cab drops a terrier in {place}. Meter paid, seat chewed'],
+ jackpot:['Lucky Star pays ${total} to "a very small high roller"','Jackpot at the Lucky Star. Winner leaves ${total} richer, tail up'],
  bounty:['{name} taken off the road in {place}. Reward paid in cash','Bounty hunter catches up with {name} near {place}'],
  bribe:['Doughnut sales near {place} "suspiciously strong"','Desk sergeant praises "generous public" after box arrives']
 }

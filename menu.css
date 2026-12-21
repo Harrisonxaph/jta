@@ -446,3 +446,17 @@
 #shade{position:fixed;inset:0;z-index:9;background:#06080f;opacity:0;pointer-events:none;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;color:#ffde5e;font-size:46px;letter-spacing:2px}
 #shade.on{pointer-events:auto}
 #shade span{font-size:21px;letter-spacing:0;color:#fff}
+#fruit{background:linear-gradient(145deg,#4a1f3a,#1c1430);border:2px solid #e4ab56;border-radius:20px;padding:12px 14px;color:#fff;text-align:center;width:min(88vw,400px);max-height:94dvh;overflow:auto;font:20px B}
+#fruit::backdrop{background:#150a1cc9}
+#fruit h3{margin:0 0 6px;color:#ffd683;font-size:24px;letter-spacing:1px;display:flex;justify-content:space-between}
+#fruit h3 b{color:#8dffcf;font-weight:400}
+#reels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px auto 6px}
+#reels span{background:#2a1238;color:#ffd654;border-radius:12px;font-size:46px;line-height:1.4;border:3px solid #e4ab56}
+#slotMsg{margin:4px;min-height:1.2em;color:#ffdc65}
+#slotMsg.win{color:#8dffcf}
+#fruit button{font:18px B;background:#ffd654;color:#132438;border:none;border-radius:10px;padding:8px 13px;margin:3px;touch-action:manipulation}
+#fruit button:disabled{opacity:.5}
+#stakes button,#fruit #cashOut{background:#33566a;color:#fff}
+#stakes button.on{background:#8dffcf;color:#132438}
+#fruit small{display:block;font:12px Arial;color:#e7d6ee;margin:5px auto 0;line-height:1.5}
+@media(max-height:400px){#fruit{padding:8px 12px}#fruit h3{font-size:20px;margin-bottom:3px}#reels span{font-size:32px;line-height:1.3}#slotMsg{margin:2px}#stakes{display:inline-block}#fruit button{padding:6px 11px}}

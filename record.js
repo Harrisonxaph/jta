@@ -10,6 +10,7 @@ export const sheet=[
  ['hijacks','Cars hijacked'],['knocked','Pedestrians bowled over'],['wrecks','Vehicles wrecked'],['blasts','Cannon rounds landed'],['resprays','Resprays'],
  ['Money'],
  ['earned','Total earned','$'],['spent','Total spent','$'],['fines','Vet bills and fines','$'],['picked','Loose cash collected','$'],
+ ['spins','Slot spins'],['slotStaked','Staked at the slots','$'],['slotWon','Won at the slots','$'],['slotBest','Biggest slot win','$'],
  ['Side hustles'],
  ['fares','Cab fares'],['fareStreak','Best fare streak'],['fareCash','Fare money','$'],['bribes','Doughnut bribes'],['bounties','Bounties claimed'],['treats','Treats bought'],
  ['snaps','Speed trap flashes'],['trapBest','Fastest trap pass','km/h'],['honks','Horn blasts'],

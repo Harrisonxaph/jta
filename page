@@ -213,6 +213,7 @@ MENU_CSS
  <div class="photoTop"><strong>BAY <b>CAMERA</b></strong><button id="focusObject"></button><button id="photoGrid" aria-pressed="false">Grid</button><button id="photoDone">Done</button></div>
  <div class="photoBottom"><button id="photoLook">Natural</button><label>Zoom<input id="lens" type="range" min="48" max="360" step="1"></label><label>Height<input id="elevation" type="range" min="0.2" max="3.6" step=".02"></label><button id="saveShot">Save PNG</button></div>
 </dialog>
+<dialog id="fruit" aria-label="Lucky Bone slots"><h3>LUCKY BONE <b id="slotCash"></b></h3><div id="reels"><span></span><span></span><span></span></div><p id="slotMsg"></p><div id="stakes"><button></button><button></button><button></button></div><button id="spin"></button><button id="freeSpin">Free spin</button><button id="cashOut">Leave</button><small>Three alike · 🦴 ×100 · 7 ×40 · ★ ×20 · 🔔 ×10 · 🐾 ×6 · 🎾 ×4<br>Any pair · 🦴 or 7 ×3 · ★ ×2 · the rest return your stake</small></dialog>
 <dialog id="custody">
  <strong>BAY COUNTY · LOCKUP</strong>
  <p id="sentence"></p>

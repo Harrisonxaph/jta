@@ -18,7 +18,7 @@ import {dogStyle,weatherOptions} from './atmosphere.js'
 import {beyond,regionalMap} from './beyond.js'
 import {districtMap} from './districts.js'
 import {response,stations} from './response.js'
-import {interiors} from './interiors.js'
+import {interiors,venues} from './interiors.js'
 import {boss} from './biscuit.js'
 import {arsenal} from './arsenal.js'
 import {streets} from './streets.js'
@@ -30,6 +30,7 @@ import {details,governor,stride,corners} from './visuals.js'
 import {photography} from './photography.js'
 import {barriers} from './barriers.js'
 import {custody} from './custody.js'
+import {machine} from './slots.js'
 import {scenes} from './dispatch.js'
 import {driveFX} from './drivefx.js'
 import {dashboard} from './dashboard.js'
@@ -517,6 +518,9 @@ const hustles={menu({item,label,route,close}){
   const q=drive?car.position:dog.position
   route(butchers.reduce((a,b)=>Math.hypot(b.x-q.x,b.z-q.z)<Math.hypot(a.x-q.x,a.z-q.z)?b:a).door)
  },'GPS')
+ const casino=venues.find(v=>v.kind==='casino')
+ label('Lucky Bone slots · '+stats.get('spins')+' spins · Biggest win $'+stats.get('slotBest'))
+ item('➤',casino.name,'Slots along the back wall · One free spin a day',()=>route([casino.x,casino.z]),fruit.free?'Free spin':'GPS')
  const canBest=stats.get('canBest')
  label('Tin Can Alley · Best '+canBest+(canMedal(canBest)?' · '+canMedal(canBest):'')+' · '+canTiers.map(t=>t.name+' '+t.score).join(', '))
  item('➤','Tin Can Alley','Sunset Commons · Step on the pad, shoot cans, spare the duck',()=>route(canPad),'GPS')
@@ -1042,6 +1046,10 @@ function liftTick(dt){
 const pack=empire({music,S,group,box,cyl,ball,batch,dog,car,people:updatePeople,blocked:(x,z,r)=>footBlocked(x,z,r)||ruins.blocks(x,z,r),vehicles,jobs,$,clearInput,streets:sceneEvents})
 const shiftScene=scenes({S,group,box,ball,cyl,car,white,dark})
 let surrendered=false
+// Lucky Bone slots stand along the back wall of the Lucky Star Casino.
+let luck=Math.random
+const fruit=machine({$,jobs,stats,music,news,clearInput,random:()=>luck()})
+const atSlots=()=>rooms.active?.kind==='casino'&&dog.position.z< -4.6
 const jail=custody({$,clearInput,release(escaped){
  if(escaped){patrol.report();patrol.report();jobs.toast('Breakout · Lose the police')}
  else{
@@ -1146,6 +1154,7 @@ onkeydown=e=>{
 if(e.target?.tagName==='INPUT'||fall||lift.state!=='idle')return
 if(photos.active){if(e.code==='KeyO'&&!e.repeat)photos.close();return}
 if(jail.paused){jail.key(e);return}
+if(fruit.paused){fruit.key(e);return}
 if(sagaUI.paused||don.paused||pack.paused)return
 if(rail.active){
  if(!e.repeat&&e.code==='KeyE')rail.use()
@@ -1155,7 +1164,8 @@ if(rail.active){
 if(phone.paused){if(e.code==='KeyP'&&!e.repeat)$('hangup').click();return}
 if(e.code==='KeyO'&&!e.repeat&&!arms.paused&&!jobs.paused){photos.open();return}
 if(rooms.active){
- if(e.code==='KeyE'&&!e.repeat){rooms.leave();clearInput();$('ui').classList.remove('indoors');lastPrompt=lastHint=lastStreet=null;C.position.set(0,0,0)}
+ if(e.code==='KeyE'&&!e.repeat&&atSlots())fruit.open()
+ else if(e.code==='KeyE'&&!e.repeat){rooms.leave();clearInput();$('ui').classList.remove('indoors');lastPrompt=lastHint=lastStreet=null;C.position.set(0,0,0)}
  else if(e.code==='KeyC'&&!e.repeat)zoom=1-zoom
  else keys[e.code]=1
  return
@@ -1355,7 +1365,7 @@ if(rooms.active){
  cam+=diff(orbit-cam)*(1-Math.exp(-dt*7))
  rooms.tick(dt,((keys.KeyW||keys.ArrowUp||0)-(keys.KeyS||keys.ArrowDown||0))||stickY,((keys.KeyA||keys.ArrowLeft||0)-(keys.KeyD||keys.ArrowRight||0))||stickX,cam,keys.ShiftLeft,zoom)
  $('street').textContent=rooms.active.name
- $('promptBox').style.display='flex';$('promptBox').innerHTML='<kbd>E</kbd> Leave '+rooms.active.name
+ $('promptBox').style.display='flex';$('promptBox').innerHTML=atSlots()?'<kbd>E</kbd> Play Lucky Bone'+(fruit.free?' · Free spin':''):'<kbd>E</kbd> Leave '+rooms.active.name+(rooms.active.kind==='casino'?' · Slots at the back':'')
  requestAnimationFrame(frame);return
 }
 visuals.outdoors()
