@@ -8,6 +8,18 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 5.6 · Tin Can Alley
+
+A fairground shooting row stands on the lawn in Sunset Commons, shown as a teal dot on the radar. Step on the yellow pad on foot and a 30-second round starts. Targets pop up along the counter a few at a time. A tin can is worth 1 point, a gold can 3, and the squeaky duck takes 3 away. Gold cans drop again quickly.
+
+You pick a target by where you stand. Slide left and right behind the white rope and the sights settle on whatever is straight ahead, so line up with a can and keep clear of the duck. Shots only count from behind the rope. While the round runs, passers-by are never in the sights and can hits do not interest the police. A Fetch cannon round on the counter clears everything standing, and that does.
+
+Every point pays $5. Bronze at 12 points, Silver at 21 and Gold at 30 each pay a bonus the first time you reach them: $150, $350 and $800. Your best card is saved, medals count toward completion and the best score adds to your criminal rating. Phone → Hustles sets a waypoint to the alley. Walking away or getting in a car abandons the round.
+
+Rounds played, your best score and cans shot are on the rap sheet.
+
+Run `node alley-test.cjs` for the site, pad, aim, scoring, medal, abandon and saved-record checks.
+
 ### 5.5 · Fast and Loud
 
 Ten speed traps hang over the long straights, from Motor Mile to Motorsport Park. Each is a striped gantry with a yellow line painted across the road, shown as a yellow square on the radar. Cross the line at 80 km/h for Bronze, 110 for Silver or 140 for Gold. The camera flashes and pays $100, $250 and $600 the first time you reach each tier there, so going straight to Gold pays $950. Your best speed is kept for every camera. Gold at all ten pays a $4,000 bonus, counts toward completion and adds to your criminal rating. Phone → Hustles shows the nearest camera still short of Gold and sets a waypoint to it. Gold usually takes nitrous or a supercar.
@@ -348,5 +360,6 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | `bite-test.cjs` | FIRE button layout, drive-by hits, cannon purchase, flight and blast damage, the five-slot weapon wheel and rating announcements |
 | `bounty-test.cjs` | Bounty board entry, mark spawn and road-following, drive-by dents, rams, blast claims, rising purses, dropped and timed-out hunts, solid treat carts, treat sales and saved totals |
 | `traps-test.cjs` | Speed trap gantries on dry roads, HORN button layout, scattering pedestrians, slow, resting, Bronze and Gold readings, tier payouts, the all-gold jackpot, the completion row and saved records |
+| `alley-test.cjs` | Tin Can Alley on dry lawn, a solid counter that shots cross, pad start on foot only, aim by position, can, gold and duck scoring, bystanders out of the sights, the rope rule, cannon clears, medal bonuses paid once, abandoned rounds and saved records |
 
 Browser checks for missions and Crime & Chaos use shortcuts for travel, timers and encounter setup. The simulation tests separately check rival attacks, shop interruptions, spike avoidance, road access, sailing and vehicle handling.

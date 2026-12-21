@@ -50,6 +50,7 @@ import {police,roads} from './police.js'
 import {bountyHunt,purse,wanted,rides} from './bounty.js'
 import {traps,tiers,jackpot,grade,medal,cameras} from './traps.js'
 import {carts,price as treatPrice,rest as treatRest,order,facing,half,hit as cartHit} from './treats.js'
+import {site as lane,round as canRound,stands as canCount,spacing as canGap,seconds as canSeconds,tiers as canTiers,kinds as canKinds,medal as canMedal,grade as canGrade,standX,rowZ,inLane,settle} from './alley.js'
 import {combat} from './combat.js'
 import {pedestrians} from "./people.js"
 import {town} from './town.js'
@@ -322,7 +323,7 @@ updatePeople.onDrop=arms.drop
 const panels=barriers({S,group,box,blocked,white,dark,note:music.note})
 import {destruction} from './destruction.js'
 import {family} from './dogfather.js'
-const attacks=combat({arms,explode:boom,marks:()=>chase.state==='hunt'?markList:noMarks,strike:(w,kind)=>strike(kind),shootVehicle:(x,z)=>ruins.shoot(x,z)||panels.shoot(x,z)||vehicles.shoot(x,z),note:music.note,report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked:(x,z,r)=>footBlocked(x,z,r)||ruins.blocks(x,z,r)||panels.blocks(x,z,r)||vehicles.hit(x,z,r),group,box,ball,$})
+const attacks=combat({arms,explode:boom,marks:()=>cans.state==='live'?canAim():chase.state==='hunt'?markList:noMarks,strike:(w,kind)=>w.alley?canStrike(w):strike(kind),shootVehicle:(x,z)=>ruins.shoot(x,z)||panels.shoot(x,z)||vehicles.shoot(x,z),note:music.note,report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked:(x,z,r)=>footBlocked(x,z,r)||ruins.blocks(x,z,r)||panels.blocks(x,z,r)||vehicles.hit(x,z,r),group,box,ball,$})
 const jobs=activities({arms,dog,travel:(x,z,r)=>driveHit(x,z,r)||ruins.blocks(x,z,r),canSwap:()=>!air.active&&!boat.active&&(!drive||abs(v)<1&&!tricks.flying),aircraft:()=>air,boat:()=>boat,note:music.note,S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land})
 const smoke=Array.from({length:6},()=>ball(car,new T.MeshBasicMaterial({color:0x555565,transparent:true,opacity:.35,depthWrite:false}),0,0,0,.1))
 const fx=driveFX({S,car,vehicles,group,box,ball,dark,$})
@@ -338,7 +339,7 @@ const stats=ledger(cityStore),stage=fanfare($,music.note)
 addEventListener('pagehide',stats.save)
 jobs.onMoney=amount=>stats.add(amount>0?'earned':'spent',abs(amount))
 jobs.onResult=(kind,name,detail)=>{if(kind==='passed')news.report('job',{name});stage.show(kind,kind==='passed'?'JOB DONE':'JOB FAILED',name+' · '+detail+(kind==='failed'?touchDevice?' · Retry on the phone':' · J to retry':''))}
-jobs.onAccept=job=>{endFares();failRush();endBounty();stage.card(job.name,job.who?'Call from '+job.who:job.duty?'Dispatch shift':'New job')}
+jobs.onAccept=job=>{endFares();failRush();endBounty();endCans();stage.card(job.name,job.who?'Call from '+job.who:job.duty?'Dispatch shift':'New job')}
 tricks.onJump=(metres,launch)=>{
  stats.add('jumps');stats.peak('jump',metres);rush?.add('air')
  if(metres>=24)news.report('stunt',{metres:Math.round(metres),place:hereName()})
@@ -386,7 +387,7 @@ function endFares(reason){
 function toggleFares(){
  if(cab.state!=='idle'){endFares('Off the clock');return}
  if(!inCab()){jobs.toast('Fares need a Cab');return}
- if(jobs.onJob||rush||chase.state!=='idle'){jobs.toast('Finish your current job first');return}
+ if(jobs.onJob||rush||chase.state!=='idle'||cans.state!=='idle'){jobs.toast('Finish your current job first');return}
  if(!cab.start(car.position.x,car.position.z)){jobs.toast('No fares nearby');return}
  placeRider(cab.goal);jobs.guide(cab.goal,cabLabel)
  stage.card('Bay Cabs','Stop beside the passenger');music.note(660,.2,.12)
@@ -407,7 +408,7 @@ function takePickup(item){
   return true
  }
  const c=item.challenge
- if(rush||jobs.onJob||cab.state!=='idle'||chase.state!=='idle')return false
+ if(rush||jobs.onJob||cab.state!=='idle'||chase.state!=='idle'||cans.state!=='idle')return false
  if(!!c.foot===drive){
   if(hintCool<=0){hintCool=6;jobs.toast(c.name+(c.foot?' · Collect on foot':' · Collect in a vehicle'))}
   return false
@@ -468,7 +469,7 @@ function hustleTick(dt,elapsed,p){
    rush=null;pill.textContent=''
   }
  }
- $('ui').classList.toggle('hustling',!!rush||chase.state==='hunt')
+ $('ui').classList.toggle('hustling',!!rush||chase.state==='hunt'||cans.state==='live')
  loot.tick(dt,time,p,drive?2.7:1.5,takePickup)
  talk.tick(elapsed)
  if((chat-=dt)<=0){
@@ -506,6 +507,9 @@ const hustles={menu({item,label,route,close}){
   const near=(open.length?open:traps).reduce((a,b)=>Math.hypot(a.at[0]-q.x,a.at[1]-q.z)<=Math.hypot(b.at[0]-q.x,b.at[1]-q.z)?a:b)
   item('➤',open.length?'Nearest open trap':'Nearest speed trap',near.name+' · '+(trapBest(near)?'Best '+trapBest(near)+' km/h'+(medal(trapBest(near))?' · '+medal(trapBest(near)):''):'No pass yet'),()=>route(near.at),'GPS')
  }
+ const canBest=stats.get('canBest')
+ label('Tin Can Alley · Best '+canBest+(canMedal(canBest)?' · '+canMedal(canBest):'')+' · '+canTiers.map(t=>t.name+' '+t.score).join(', '))
+ item('➤','Tin Can Alley','Sunset Commons · Step on the pad, shoot cans, spare the duck',()=>route(canPad),'GPS')
  const beaten=stats.count('frenzies')
  label('Frenzies · '+beaten+' of '+frenzies.length+' beaten'+(beaten<frenzies.length?' · Next pays $'+reward(beaten):''))
  for(const c of frenzies){
@@ -689,7 +693,7 @@ function strike(kind){
 // Returns a reason when a hunt cannot start.
 function startBounty(){
  if(chase.state!=='idle')return 'A bounty is already running'
- if(jobs.onJob||rush||cab.state!=='idle')return 'Finish your current job first'
+ if(jobs.onJob||rush||cab.state!=='idle'||cans.state!=='idle')return 'Finish your current job first'
  if(air.active||boat.active||rooms.active||rail.active||tricks.flying)return 'Try again on the street'
  const q=drive?car.position:dog.position
  if(!chase.start(q.x,q.z,stats.get('bounties')))return 'No marks nearby'
@@ -744,6 +748,7 @@ function boom(x,z,radius){
  }
  stats.add('blasts');patrol.report();patrol.report()
  if(chase.near(x,z,radius))strike('blast')
+ canBlast(x,z,radius)
 }
 const injured=updatePeople.onInjury
 updatePeople.onInjury=w=>{
@@ -763,16 +768,133 @@ const city=streetLife({S,group,box,ball,cyl,batch,white,dark,people:updatePeople
 const lawns=blocks.filter(b=>b.walkable)
 for(const plot of lawns)if(plot.beds)footprints.push(...plot.beds)
 const landHit=walking(blocks,posts,footprints)
-const roamHit=freeTravel(blocks,posts,footprints,sails),driveHit=(x,z,r)=>cartHit(stalls,x,z,r)||roamHit(x,z,r)
+const roamHit=freeTravel(blocks,posts,footprints,sails),driveHit=(x,z,r)=>cartHit(stalls,x,z,r)||alleyHit(x,z,r)||roamHit(x,z,r)
 const showChannel=channel({S,group,cyl,batch})
 const buoy=buoyancy({S,group,box,batch,car,vehicles,lawns})
 function footBlocked(x,z,r){
  if(cartHit(stalls,x,z,r))return true
+ // Shots, traced with a hair-thin radius, pass over the low counter.
+ if(r>.05&&alleyHit(x,z,r))return true
  if(afloat(x,z)||x< -7&&Math.abs(z)>106)return driveHit(x,z,r)
  // Test the centre at the shore so a swimmer can cross both ways.
  return outside(x,z,r)?driveHit(x,z,r):landHit(x,z,r)
 }
 const cameraBlocks=blocks.filter(b=>!b.walkable).concat(footprints.filter(b=>b[2]>2))
+// Tin Can Alley: pop-up cans on a counter in Sunset Commons, shot from behind the rope.
+const cans=canRound(),canRow=rowZ(),turf=elevation(lane.x,lane.z,lawns),canSpan=canCount*canGap+.8,canTop=.8,canLow=-.12,canSize=1.6
+const alleyG=group(S,lane.x,turf,canRow),canMarks=[],canPad=[lane.x,lane.z+1.6],canNone=[]
+{
+ const g=alleyG,rope=lane.depth-.45,pad=canPad[1]-canRow
+ box(g,0x8a5a34,0,canTop/2,-.05,canSpan,canTop,1.3,.05)
+ for(let i=0;i<14;i++)box(g,i%2?0xfff1d6:0xd8343f,-canSpan/2+(i+.5)*canSpan/14,.42,.61,canSpan/14,.7,.04)
+ box(g,0x1f4f5c,0,1.9,-.95,canSpan+1,3.8,.22)
+ for(const x of [-canSpan/2-.36,canSpan/2+.36])box(g,0xfff1d6,x,2.1,-.8,.3,4.2,.3)
+ for(let i=0;i<15;i++)box(g,[0xffd23c,0xd8343f,0x2fb8a6][i%3],-canSpan/2+(i+.5)*canSpan/15,3.5,-.8,.5,.4,.05)
+ for(const x of [-4.2,0,4.2]){cyl(g,0xfff1d6,x,2.25,-.82,.62,.05).rotation.x=P/2;cyl(g,0xd8343f,x,2.25,-.8,.42,.05).rotation.x=P/2;cyl(g,0xfff1d6,x,2.25,-.78,.2,.05).rotation.x=P/2}
+ sign(g,'TIN CAN ALLEY',0,4.45,-.8,7.6,1.05,'#ffe14d','#b3202c')
+ // The rope line and the start pad.
+ box(g,0xfff7e6,0,.04,rope,lane.half*2,.06,.22)
+ for(const x of [-lane.half,lane.half])box(g,0xd8343f,x,.3,rope,.24,.6,.24)
+ cyl(g,0xffd23c,0,.03,pad,1.3,.05,1.3,24);cyl(g,0x1f4f5c,0,.045,pad,.98,.05,.98,24);cyl(g,0xffd23c,0,.06,pad,.5,.05,.5,24)
+ batch(g,true)
+}
+for(let i=0;i<canCount;i++){
+ const g=group(S,standX(i),turf+canLow,canRow),can=group(g),prize=group(g),duck=group(g)
+ cyl(can,0xc3ccd6,0,.2,0,.16,.4);cyl(can,0xd8343f,0,.2,0,.167,.2);cyl(can,0x8d97a8,0,.405,0,.13,.02)
+ cyl(prize,0xffc928,0,.2,0,.16,.4);cyl(prize,0xfff1d6,0,.2,0,.167,.12);cyl(prize,0xe0a800,0,.405,0,.13,.02)
+ ball(duck,0xffd83a,0,.18,0,.2,.17,.25);ball(duck,0xffd83a,0,.42,.1,.125);box(duck,0xff8a3d,0,.4,.25,.1,.05,.12)
+ for(const x of [-.06,.06])ball(duck,0x15181f,x,.46,.2,.025)
+ for(const part of [can,prize,duck]){batch(part,true);part.visible=false}
+ g.scale.setScalar(canSize)
+ canMarks.push({root:g,vehicle:true,alley:true,slot:i,down:true,ping:'PING!',parts:{can,gold:prize,duck},shown:'',fly:0})
+}
+canMarks.drill=true
+function alleyHit(x,z,r){return Math.abs(x-lane.x)<canSpan/2+.5+r&&z>canRow-1.1-r&&z<canRow+.6+r}
+// Targets only take aim from behind the rope.
+function canAim(){return !drive&&inLane(dog.position.x,dog.position.z)?canMarks:canNone}
+function canDrop(m,result){
+ m.fly=.34;m.down=true
+ if(result.kind==='duck'){music.note(1500,.07,.12,'sine',1.6);music.note(1100,.12,.1,'sine',.6);m.ping='SQUEAK −'+-result.points}
+ else if(result.kind==='gold'){music.note(1320,.07,.12,'square',1);music.note(1760,.12,.1,'square',1);m.ping='GOLD +'+result.points;stats.add('cans')}
+ else{music.note(980,.06,.12,'square',.7);m.ping='PING!';stats.add('cans')}
+}
+function canStrike(m){
+ const result=cans.hit(m.slot)
+ if(result)canDrop(m,result)
+ return 'quiet'
+}
+function canBlast(x,z,radius){
+ if(cans.state!=='live')return
+ for(const m of canMarks)if(Math.hypot(m.root.position.x-x,m.root.position.z-z)<radius){const result=cans.hit(m.slot);if(result)canDrop(m,result)}
+}
+// Returns a reason when a round cannot start.
+function startCans(){
+ if(jobs.onJob||rush||cab.state!=='idle'||chase.state!=='idle')return 'Finish your current job first'
+ if(!cans.start())return 'A round is already running'
+ orbit=0
+ stage.show('bonus','TIN CAN ALLEY','Cans +'+canKinds.can.points+' · Gold +'+canKinds.gold.points+' · Duck −'+-canKinds.duck.points+' · '+canSeconds+' s',2.2)
+ music.note(660,.12,.12,'square',1);music.note(880,.2,.12,'square',1)
+ return ''
+}
+function endCans(reason){
+ if(!cans.stop())return
+ pill.textContent=''
+ if(reason)jobs.toast(reason)
+}
+function finishCans({score}){
+ pill.textContent=''
+ const out=settle(stats.get('canBest'),score),total=out.pay+out.bonus,name=canMedal(score)
+ stats.add('canRounds');stats.peak('canBest',score)
+ if(total)jobs.earn(total)
+ if(out.bonus)news.report('alley',{score,medal:name})
+ const next=canTiers[out.grade]
+ if(name)stage.show('passed',name.toUpperCase()+' ROUND',score+' points · +$'+total+(out.bonus?' · Medal bonus':out.record?' · New best':''),3)
+ else stage.show('failed','ROUND OVER',score+(score===1?' point':' points')+(total?' · +$'+total:'')+' · '+next.name+' needs '+next.score,2.8)
+ music.note(name?880:330,.3,.13,'triangle',1)
+}
+let canArmed=true,canWhy=0,canView=0,canHint=0
+function alleyTick(dt,p){
+ canHint-=dt
+ canView+=((cans.state==='live'&&!drive&&p.z>canRow+2?1:0)-canView)*(1-Math.exp(-dt*5))
+ const near=(lane.x-p.x)**2+(lane.z-p.z)**2<210*210
+ alleyG.visible=near
+ canWhy-=dt
+ if(cans.state==='live'){
+  const result=cans.step(dt)
+  if(result)finishCans(result)
+  else if(drive||Math.hypot(lane.x-p.x,lane.z-p.z)>45)endCans('Tin Can Alley · Round abandoned')
+  else if(pill.textContent!==cans.text)pill.textContent=cans.text
+ }else if(drive||(p.x-canPad[0])**2+(p.z-canPad[1])**2>1.5*1.5){
+  canArmed=true
+  // A passer-by on foot is told how a round starts, once in a while.
+  if(!drive&&canHint<=0&&(p.x-canPad[0])**2+(p.z-canPad[1])**2<14*14&&!jobs.onJob&&!rush){canHint=60;jobs.toast('Tin Can Alley · Step on the yellow pad to play')}
+ }else if(canArmed){
+  canArmed=false
+  const why=startCans()
+  if(why&&canWhy<=0){canWhy=8;jobs.toast('Tin Can Alley · '+why)}
+ }
+ for(const m of canMarks){
+  const s=cans.slots[m.slot],g=m.root
+  g.visible=near
+  if(!near)continue
+  m.down=!s.kind||m.fly>0
+  if(m.fly>0){
+   // A hit sends the target spinning back over the counter.
+   const u=1-(m.fly-=dt)/.34
+   g.position.y=turf+canTop+2.2*u*(1-u);g.position.z=canRow-u*1.1;g.rotation.x=-u*7
+   if(m.fly<=0){g.position.set(g.position.x,turf+canLow,canRow);g.rotation.x=0;m.shown='';for(const k in m.parts)m.parts[k].visible=false}
+   continue
+  }
+  if(s.kind&&s.kind!==m.shown){m.shown=s.kind;for(const k in m.parts)m.parts[k].visible=k===s.kind}
+  g.position.y+=(turf+(s.kind?canTop:canLow)-g.position.y)*(1-Math.exp(-dt*18))
+ }
+}
+function drawAlley(m){
+ const [x,z]=canPad
+ m.fillStyle='#2fb8a6';m.strokeStyle='white';m.lineWidth=1
+ m.beginPath();m.arc(x,z,3.4,0,7);m.fill();m.stroke()
+ m.fillStyle='white';m.beginPath();m.arc(x,z,1.3,0,7);m.fill()
+}
 const pack=empire({music,S,group,box,cyl,ball,batch,dog,car,people:updatePeople,blocked:(x,z,r)=>footBlocked(x,z,r)||ruins.blocks(x,z,r),vehicles,jobs,$,clearInput,streets:sceneEvents})
 const shiftScene=scenes({S,group,box,ball,cyl,car,white,dark})
 let surrendered=false
@@ -797,6 +919,7 @@ const completion=()=>progress([
  ['Frenzies',stats.count('frenzies'),frenzies.length,8],
  ['Lost balls',stats.count('balls'),balls.length,8],
  ['Speed traps',stats.count('golds'),traps.length,6],
+ ['Tin Can Alley medals',canGrade(stats.get('canBest')),canTiers.length,3],
  ['Places discovered',stats.count('places'),atlasNames().length,10],
  ['Car collection',jobs.collection.length,models.length,12],
  ['Property',phone.properties,phone.estate,8],
@@ -885,7 +1008,7 @@ if(e.code==='KeyB'&&!e.repeat){if(drive||cab.state!=='idle')toggleFares();return
 if(e.code==='KeyN'&&!e.repeat){music.tune(music.mode+1);return}
 if((!drive||e.code==='KeyG')&&!air.active&&!boat.active&&!e.repeat)attacks.press(e.code)
 keys[e.code]=1;if(e.repeat)return
-if(e.code==='KeyR'){endFares();failRush();endBounty();city.clear();rescue.reset();sceneEvents.reset();clearInput();jobs.cancel('Free roam');patrol.stop();air.reset();boat.reset();reset();tricks.clear()}
+if(e.code==='KeyR'){endFares();failRush();endBounty();endCans();city.clear();rescue.reset();sceneEvents.reset();clearInput();jobs.cancel('Free roam');patrol.stop();air.reset();boat.reset();reset();tricks.clear()}
 if(e.code==='KeyC'){if(drive)view=(view+1)%4;else zoom=1-zoom}
 if(e.code==='KeyL'&&drive)vehicles.toggleSiren()
 if(e.code==='KeyX'&&!e.repeat){honk();return}
@@ -1224,7 +1347,7 @@ if(fall&&(fall.left-=elapsed)<=0){
  fall=null;R.domElement.style.filter='';$('ui').classList.remove('fallen')
  if(dead||surrendered)patrol.stop()
  surrendered=false
- endFares();failRush();endBounty()
+ endFares();failRush();endBounty();endCans()
  rescue.reset();sceneEvents.reset();clearInput();jobs.cancel('Job failed');drive=false;S.add(dog);reset();tricks.clear()
  dog.position.set(x,0,z);C.position.set(0,0,0)
  if(!vehicles.hit(x+2.6,z,1.6))car.position.set(x+2.6,0,z)
@@ -1292,11 +1415,13 @@ if(intro&&time<3.25&&!walk&&!riding&&!drag){
  const sweep=(1-time/3.25)**2
  goal.lerp(new V(.7,5.3,car.position.z+9.5),sweep)
 }
+// During a Tin Can Alley round the camera looks past the dog to the row of targets.
+if(canView>.01){focus.z-=(p.z-canRow)*.42*canView;focus.y+=.5*canView}
 C.position.lerp(goal,now<100||!C.position.length()?1:1-Math.exp(-dt*10));C.lookAt(focus)
 visuals.update(qualityMode==='Low',lighting.night||0)
 C.updateMatrixWorld();attacks.update(dt,riding,keys,drive&&!boating)
 sun.position.copy(focus).add(new V(-32,46,19));sun.target.position.copy(focus)
-sceneEvents.tick(dt,p,!riding);jobs.update(dt,p,drive,time,speed);hustleTick(dt,elapsed,p);noseTick(dt,p);bountyTick(dt,p);treatTick(dt,p);trapTick(dt,p);map(p)
+sceneEvents.tick(dt,p,!riding);jobs.update(dt,p,drive,time,speed);hustleTick(dt,elapsed,p);noseTick(dt,p);bountyTick(dt,p);treatTick(dt,p);trapTick(dt,p);alleyTick(dt,p);map(p)
 let {x,z}=p
 const ashore=!boating&&!afloat(x,z)
 const street=!boating&&afloat(x,z)?(drive?'Bay crossing':'Swimming'):boating&&!(x>355&&x<550&&z>105||x>405&&x<495&&z>55)?(boat.jet?'Ripple · Jet ski':'Salty · Speedboat'):placeName(x,z)
@@ -1345,5 +1470,5 @@ for(const z of [-82,79]){
 function land(m){
 if(m===ctx)m.drawImage(terrain,tileX-384,tileZ-384)
 else terrainMap(m)
-rail.draw(m);wash.draw(m);loot.draw(m);drawStalls(m);drawTraps(m);drawMark(m);ruins.draw(m);crews.draw(m);city.draw(m);air.draw(m);boat.draw(m);sceneEvents.draw(m);rooms.draw(m);rescue.draw(m);arms.draw(m);if(m!==ctx)don.draw(m)
+rail.draw(m);wash.draw(m);loot.draw(m);drawStalls(m);drawTraps(m);drawAlley(m);drawMark(m);ruins.draw(m);crews.draw(m);city.draw(m);air.draw(m);boat.draw(m);sceneEvents.draw(m);rooms.draw(m);rescue.draw(m);arms.draw(m);if(m!==ctx)don.draw(m)
 }

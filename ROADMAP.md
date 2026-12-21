@@ -114,6 +114,12 @@
 - [x] A horn on every car and bike, with a touch button, that clears pedestrians out of the way
 - [x] Phone waypoint to the nearest open trap, a completion row and three new rap sheet lines
 
+## 5.6 · Tin Can Alley
+
+- [x] A pop-up shooting row in Sunset Commons with cans, quick gold cans and a duck that costs points
+- [x] Aim by sliding along the rope, a round camera that looks past the dog, and no police for target practice
+- [x] Bronze, Silver and Gold bonuses paid once, a saved best card, a completion row and three rap sheet lines
+
 ## Release process
 
 1. Preserve existing save keys and append new job and vehicle indices. Add migration tests when schemas change.

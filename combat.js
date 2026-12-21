@@ -42,7 +42,8 @@ export function combat({arms,S,C,dog,body,legs,car,shootVehicle=()=>false,explod
  function target(melee,range=25,cone){
   let best=null,score=Infinity
   // Marked vehicles can be shot like anyone else, but never punched.
-  const crowd=people.crowd,extra=melee?none:marks()
+  // A drill is a set of practice targets: while it runs, bystanders are out of the sights.
+  const extra=melee?none:marks(),crowd=extra.drill?none:people.crowd
   for(let i=0;i<crowd.length+extra.length;i++){
    const w=i<crowd.length?crowd[i]:extra[i-crowd.length]
    if(w.down||w.defeated||w.inside)continue
@@ -118,15 +119,16 @@ export function combat({arms,S,C,dog,body,legs,car,shootVehicle=()=>false,explod
    }else if(victim){
     end.copy(victim.root.position);end.y=1.14
     heading=Math.atan2(origin.x-end.x,origin.z-end.z)
-    if(victim.vehicle)strike(victim,'shot')
-    else people.knock(victim,heading+Math.PI,shoot?weapon.kick:1.55)
+    // A strike that answers 'quiet' is target practice, not a crime.
+    const quiet=victim.vehicle&&strike(victim,'shot')==='quiet'
+    if(!victim.vehicle)people.knock(victim,heading+Math.PI,shoot?weapon.kick:1.55)
     if(shoot&&fired===2)for(let i=0;i<2;i++){
      const extra=target(false,weapon.range,heading)
      if(!extra||extra.vehicle)break
      people.knock(extra,heading+Math.PI,weapon.kick)
     }
-    report()
-    impact.textContent=victim.vehicle?'CLANG!':shoot?'POW!':'WHAM!'
+    if(!quiet)report()
+    impact.textContent=victim.vehicle?victim.ping||'CLANG!':shoot?'POW!':'WHAM!'
     hitTime=.42
    }else{
     if(shoot)heading=Math.atan2(C.position.x-origin.x,C.position.z-origin.z)
