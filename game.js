@@ -1,6 +1,6 @@
 import {ledger,progress} from './record.js'
 import {fanfare} from './fanfare.js'
-import {respray,nextPaint} from './respray.js'
+import {respray,nextPaint,washes} from './respray.js'
 import {channel,afloat,freeTravel,buoyancy} from './roam.js'
 import {walking,beach,elevation,tracks} from './walking.js'
 import {spring,roadMist,stuntShot,wetLights} from './cinema.js'
@@ -348,9 +348,10 @@ tricks.onDrift=metres=>stats.peak('drift',metres)
 const wash=respray({S,group,box,cyl,sign,batch,white,dark})
 // Side hustles: cab fares, frenzy tokens, doughnut bribes and loose cash.
 const loot=pickups({S,group,box,cyl,ball,batch}),talk=chatter({$,C})
-const cabStops=[]
-for(let a=0;a<=1350;a+=50)for(let b=-275;b<=125;b+=50)if(!blocked(a,b,1.6)&&!afloat(a,b))cabStops.push([a,b,0])
-for(let a=25;a<=1325;a+=50)for(let b=-300;b<=150;b+=50)if(!blocked(a,b,1.6)&&!afloat(a,b))cabStops.push([a,b,1])
+// Fares never start or end inside a respray booth or on a frenzy token.
+const cabStops=[],kerb=(a,b)=>!blocked(a,b,1.6)&&!afloat(a,b)&&!washes.some(w=>Math.hypot(w[0]-a,w[1]-b)<16)&&!frenzies.some(c=>Math.hypot(c.at[0]-a,c.at[1]-b)<14)
+for(let a=0;a<=1350;a+=50)for(let b=-275;b<=125;b+=50)if(kerb(a,b))cabStops.push([a,b,0])
+for(let a=25;a<=1325;a+=50)for(let b=-300;b<=150;b+=50)if(kerb(a,b))cabStops.push([a,b,1])
 const cab=cabShift({stops:cabStops,reach:jobs.reach})
 const rider=group(S)
 box(rider,0x2f7de1,0,1.02,0,.5,.62,.3);box(rider,0xf0b98a,0,1.55,0,.36,.4,.36);box(rider,0x27344d,0,.38,0,.4,.74,.26);box(rider,0xffcd28,0,1.8,0,.4,.12,.4)
