@@ -105,19 +105,19 @@
 #places{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 #places button{border-left:6px solid var(--stripe);text-align:left;padding:14px;touch-action:pan-y}
 #places small{display:block;color:#bcdfed;font:13px Arial;margin-top:4px}
-#event:not(:empty){position:absolute;left:50%;transform:translateX(-50%);top:calc(4% + 102px);background:#1a1836ed;color:#ffde5e;padding:6px 12px;border-radius:9px;font-size:19px;white-space:nowrap}
+:is(#event,#hustle):not(:empty){position:absolute;left:50%;transform:translateX(-50%);top:calc(4% + 102px);background:#1a1836ed;color:#ffde5e;padding:6px 12px;border-radius:9px;font-size:19px;white-space:nowrap}
 @media(max-height:500px){
  #menu #streets h2{display:none}
  #menu #streets{padding:6px 12px}
  #menu #streets p{margin:4px 0 8px}
  #places button{padding:7px 10px}
- #event:not(:empty){top:calc(4% + 78px);font-size:15px}
+ :is(#event,#hustle):not(:empty){top:calc(4% + 78px);font-size:15px}
 }
 @media(max-width:650px){
  #places{grid-template-columns:repeat(2,1fr)}
  #menu nav{gap:6px;padding:0 6px}
  #menu nav button,#menu nav #abort{font-size:15px}
- #event:not(:empty){top:calc(4% + 175px);font-size:16px}
+ :is(#event,#hustle):not(:empty){top:calc(4% + 175px);font-size:16px}
 }
 #menu #meetBoss{display:flex;align-items:center;gap:12px;margin:12px 2.5% 0;width:95%;background:linear-gradient(105deg,#643947,#35283c 68%);border:1px solid #996049;text-align:left}
 #meetBoss b{background:#ffcf4a;color:#352737;width:33px;line-height:33px;text-align:center;border-radius:50%;font-size:23px}
@@ -215,7 +215,7 @@
 #opening span{background:#ed4962;padding:.54em;border-radius:.2em;letter-spacing:.18em}
 @keyframes splash{0%{opacity:0;transform:scale(.54) translateY(24%)}15%,68%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.13);visibility:hidden}}
 #aim.locked{border:3px dashed #ff4659;box-shadow:0 0 0 4px #1b0b2f88}
-#pad .left,#pad .right,#pad.boating #nitro,.indoors #pad .punch,.indoors #pad .shoot,.indoors #pad .reset,.indoors #pad #lock,.indoors :is(#weapon,#map,#jobs,#phone,#objective,#event,#hint,#vitals){display:none}
+#pad .left,#pad .right,#pad.boating #nitro,.indoors #pad .punch,.indoors #pad .shoot,.indoors #pad .reset,.indoors #pad #lock,.indoors :is(#weapon,#map,#jobs,#phone,#objective,#event,#hustle,#fares,#hint,#vitals){display:none}
 #pad.arrows.driving #stick{display:none}
 #pad.arrows.driving :is(.left,.right){display:grid;left:4%;width:70px;height:76px;border-radius:24px}
 #pad.arrows.driving .right{left:calc(4% + 78px)}
@@ -244,7 +244,7 @@
 #armory #slots span{position:static;float:none;font-size:14px}
 #armory #slots::after{content:'✦';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#102236;border:2px solid #ffd65c;border-radius:100%;padding:5px 11px;color:#ffd65c;pointer-events:none}
 @media(max-height:490px){#armory #slots button{padding:6px}#armory #slots span{display:none}#armory[open] #slots{border-radius:28%}}
-#ui.onrail :is(#pad,#phone,#jobs,#hint,#event,#objective,#impact,#aim,#pickup,#speed){display:none}
+#ui.onrail :is(#pad,#phone,#jobs,#hint,#event,#hustle,#objective,#impact,#aim,#pickup,#speed){display:none}
 #ui.onrail #map{pointer-events:none}
 #apps.home button:first-of-type{grid-column:1/-1;flex-direction:row;padding:6px;justify-content:center}
 #apps.home button:first-of-type i{height:30px;width:30px;font:20px B;border-radius:10px}
@@ -338,9 +338,9 @@
  #ui header{font-size:clamp(18px,3vw,30px)}
  #ui #street{top:calc(3% + 34px);font-size:18px}
  #ui #vitals{top:calc(3% + 63px);flex-direction:row;gap:8px;font-size:16px;padding:4px 8px}
- #ui #objective,#ui #event:not(:empty){width:max-content;max-width:34vw;white-space:normal;text-align:center;line-height:1.1}
+ #ui #objective,#ui :is(#event,#hustle):not(:empty){width:max-content;max-width:34vw;white-space:normal;text-align:center;line-height:1.1}
  #ui #objective{top:calc(4% + 43px)}
- #ui #event:not(:empty){top:calc(4% + 97px)}
+ #ui :is(#event,#hustle):not(:empty){top:calc(4% + 97px)}
  #ui #heat,#ui.driving #heat{right:calc(3% + 114px);top:4%}
 }
 @media(orientation:landscape) and (max-width:760px){
@@ -366,8 +366,8 @@
  #ui #speed{top:calc(3% + 143px);right:4%;font-size:18px}
  #ui #pad .tool{top:calc(3% + 106px);width:39px;height:39px;font-size:13px}
  #ui #pad .reset{right:calc(4% + 45px)}
- #ui #objective,#ui #event:not(:empty){max-width:87vw;font-size:16px;top:max(calc(3% + 184px),calc(var(--edge) + var(--radar) + 54px))}
- #ui #event:not(:empty){margin-top:52px}
+ #ui #objective,#ui :is(#event,#hustle):not(:empty){max-width:87vw;font-size:16px;top:max(calc(3% + 184px),calc(var(--edge) + var(--radar) + 54px))}
+ #ui :is(#event,#hustle):not(:empty){margin-top:52px}
 }
 #ui.indoors :is(#aim,#impact,#cover,#heat,#pickup){display:none}
 @media(any-pointer:coarse),(max-width:780px){
@@ -391,7 +391,7 @@
 @media(orientation:landscape) and (max-width:900px){
  #ui #heat,#ui.driving #heat{right:3%;top:calc(4% + 44px);max-width:121px}
  #ui.driving #speed{right:calc(3% + 147px);top:calc(4% + 44px);font-size:16px}
- #ui #objective,#ui #event:not(:empty){max-width:27vw}
+ #ui #objective,#ui :is(#event,#hustle):not(:empty){max-width:27vw}
 }
 @media(orientation:landscape) and (max-height:370px){
  #ui #pad .tool{top:calc(4% + 86px);right:4%;width:36px;height:36px;font-size:12px}
@@ -420,3 +420,8 @@
 #apps dt{font:18px B;color:#ffdf86;margin-bottom:2px}
 #apps dl div{display:flex;justify-content:space-between;gap:12px;font:14px/1.7 Arial;color:#d6ecf5;border-top:1px solid #ffffff14}
 #apps dl b{margin:0;font:700 14px/1.7 Arial;color:white;white-space:nowrap}
+#ui #hustle:not(:empty){background:#b3202cf2;color:#fff;border:1px solid #ffffff66}
+#ui.hustling :is(#event,#card){display:none}
+#pad #fares{right:calc(4% + 66px);bottom:calc(6% + 72px);font-size:14px}
+#pad #fares[hidden]{display:none}
+#pad #fares.active{background:#ffcd28;color:#102338}

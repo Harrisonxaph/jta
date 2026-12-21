@@ -83,6 +83,13 @@
 - [x] Lifetime statistics, completion percentage and twelve phone cheat words
 - [x] Slow-motion knockouts and arrests with vet bills and bail
 
+## 5.1 · Side Hustles
+
+- [x] Repeating cab fares with meters, tips, streak bonuses and a touch FARES button
+- [x] Eight timed frenzy tokens with rising rewards and a completion entry
+- [x] Doughnut boxes that remove one wanted star and loose cash from bowled-over pedestrians
+- [x] Speech bubbles for bystanders, officers and passengers
+
 ## Release process
 
 1. Preserve existing save keys and append new job and vehicle indices. Add migration tests when schemas change.

@@ -10,7 +10,7 @@ import {regions,sprint} from './beyond.js'
 import {streetRace} from './motor.js'
 import {codes,cheatBook} from './cheats.js'
 import {sheet,format} from './record.js'
-export function mobile({stats,completion,applyCheat,crews,sagaUI,photo,surrender,patrol,boat,renderer,pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
+export function mobile({hustles,stats,completion,applyCheat,crews,sagaUI,photo,surrender,patrol,boat,renderer,pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
  let data={}
  try{data=JSON.parse(localStorage.getItem('bay-phone'))||{}}catch{}
  const owned=data.owned ??= {},storage=data.storage ??= {}
@@ -70,7 +70,7 @@ export function mobile({stats,completion,applyCheat,crews,sagaUI,photo,surrender
     if(patrol.wanted){$('phoneMsg').textContent='Lose police first';return}
     start(jobs.last)
    })
-   for(const [glyph,title,desc] of [['♠','Dogfather','Story campaign'],['♛','Empire','Crew & heists'],['✚','Dispatch','Emergency shifts'],['M','City','Metro & news'],['☎','Contacts','Story'],['◉','Camera','Photo mode'],['➤','Map','Waypoints'],['★','Jobs','Contracts'],['⌂','Property','Homes'],['⚑','Garage','Mods & races'],['✦','Store','Gear & style'],['%','Stats','Rap sheet'],['✱','Cheats','Secret words'],['☀','Settings','Play & weather'],['♫','Radio',$('audio').textContent],['◷','Time',$('sky').textContent]]){
+   for(const [glyph,title,desc] of [['♠','Dogfather','Story campaign'],['♛','Empire','Crew & heists'],['✚','Dispatch','Emergency shifts'],['M','City','Metro & news'],['☎','Contacts','Story'],['◉','Camera','Photo mode'],['➤','Map','Waypoints'],['★','Jobs','Contracts'],['⌂','Property','Homes'],['⚑','Garage','Mods & races'],['✦','Store','Gear & style'],['$','Hustles','Fares & frenzies'],['%','Stats','Rap sheet'],['✱','Cheats','Secret words'],['☀','Settings','Play & weather'],['♫','Radio',$('audio').textContent],['◷','Time',$('sky').textContent]]){
     item(glyph,title,desc,()=>{
      if(title==='Camera'){close();photo()}
      else if(title==='Time'||title==='Radio'){$(title==='Time'?'sky':'audio').click();show('Home')}
@@ -113,6 +113,8 @@ export function mobile({stats,completion,applyCheat,crews,sagaUI,photo,surrender
     show(view);$('phoneMsg').textContent=message
    },code.toggle?book.on(code.word)?'On':'Off':'↻')
    label('Cheats are counted on your rap sheet. They never block progress.')
+  }else if(tab==='Hustles'){
+   hustles.menu({item,label,route,close})
   }else if(tab==='Dogfather'){
    sagaUI.menu({item,label,show,close})
   }else if(tab==='Dispatch'){

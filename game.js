@@ -40,6 +40,8 @@ import {jumps,stunts} from './stunts.js'
 import {soundtrack} from './audio.js'
 import {coast} from './coast.js'
 import {activities} from './jobs.js'
+import {cabShift,frenzies,frenzy,reward,boxes,wad,pickups} from './hustle.js'
+import {chatter} from './chatter.js'
 import {fleet,models} from './fleet.js'
 import {island,outside,district} from './island.js'
 import {police} from './police.js'
@@ -331,9 +333,9 @@ const stats=ledger(cityStore),stage=fanfare($,music.note)
 addEventListener('pagehide',stats.save)
 jobs.onMoney=amount=>stats.add(amount>0?'earned':'spent',abs(amount))
 jobs.onResult=(kind,name,detail)=>stage.show(kind,kind==='passed'?'JOB DONE':'JOB FAILED',name+' · '+detail+(kind==='failed'?touchDevice?' · Retry on the phone':' · J to retry':''))
-jobs.onAccept=job=>stage.card(job.name,job.who?'Call from '+job.who:job.duty?'Dispatch shift':'New job')
+jobs.onAccept=job=>{endFares();failRush();stage.card(job.name,job.who?'Call from '+job.who:job.duty?'Dispatch shift':'New job')}
 tricks.onJump=(metres,launch)=>{
- stats.add('jumps');stats.peak('jump',metres)
+ stats.add('jumps');stats.peak('jump',metres);rush?.add('air')
  if(launch>=0&&stats.mark('ramps',launch)){
   jobs.earn(250)
   stage.show('bonus','STUNT JUMP',stats.count('ramps')+' of '+jumps.length+' ramps · +$250',2.4)
@@ -341,12 +343,171 @@ tricks.onJump=(metres,launch)=>{
 }
 tricks.onDrift=metres=>stats.peak('drift',metres)
 const wash=respray({S,group,box,cyl,sign,batch,white,dark})
+// Side hustles: cab fares, frenzy tokens, doughnut bribes and loose cash.
+const loot=pickups({S,group,box,cyl,ball,batch}),talk=chatter({$,C})
+const cabStops=[]
+for(let a=0;a<=1350;a+=50)for(let b=-275;b<=125;b+=50)if(!blocked(a,b,1.6)&&!afloat(a,b))cabStops.push([a,b,0])
+for(let a=25;a<=1325;a+=50)for(let b=-300;b<=150;b+=50)if(!blocked(a,b,1.6)&&!afloat(a,b))cabStops.push([a,b,1])
+const cab=cabShift({stops:cabStops,reach:jobs.reach})
+const rider=group(S)
+box(rider,0x2f7de1,0,1.02,0,.5,.62,.3);box(rider,0xf0b98a,0,1.55,0,.36,.4,.36);box(rider,0x27344d,0,.38,0,.4,.74,.26);box(rider,0xffcd28,0,1.8,0,.4,.12,.4)
+batch(rider,true);rider.visible=false
+const wave=group(rider,.33,1.26,0)
+box(wave,0xf0b98a,0,.3,0,.14,.6,.14)
+let rush=null,riderLeft=0,chat=6,hintCool=0
+const tokens=frenzies.map(c=>loot.place('token',c.at[0],c.at[1],{challenge:c,off:stats.has('frenzies',c.id)}))
+for(const [x,z] of boxes)loot.place('donut',x,z)
+const pill=document.createElement('div'),faresButton=document.createElement('button')
+pill.id='hustle';$('ui').append(pill)
+faresButton.id='fares';faresButton.dataset.key='KeyB';faresButton.hidden=true;faresButton.textContent='FARES';$('pad').append(faresButton)
+const inCab=()=>drive&&vehicles.model.name==='Cab'
+const cabLabel=()=>cab.state==='ride'?'Drop off · '+placeName(cab.goal[0],cab.goal[1])+' · '+Math.ceil(cab.left)+'s':'Fare '+(cab.fares+1)+' · Pick up'
+function placeRider(stop,seconds=Infinity){
+ rider.position.set(stop[0]+(stop[2]?0:4.4),0,stop[1]+(stop[2]?4.4:0))
+ rider.rotation.y=stop[2]?P:-P/2
+ rider.visible=true;riderLeft=seconds
+}
+function endFares(reason){
+ if(cab.state==='idle')return
+ const {fares,total,best}=cab.stop()
+ rider.visible=false;jobs.guide(null)
+ stats.peak('fareStreak',best)
+ if(fares)stage.show('passed','SHIFT OVER',fares+(fares===1?' fare':' fares')+' · $'+total,2.6)
+ else if(reason)jobs.toast(reason)
+}
+function toggleFares(){
+ if(cab.state!=='idle'){endFares('Off the clock');return}
+ if(!inCab()){jobs.toast('Fares need a Cab');return}
+ if(jobs.onJob||rush){jobs.toast('Finish your current job first');return}
+ if(!cab.start(car.position.x,car.position.z)){jobs.toast('No fares nearby');return}
+ placeRider(cab.goal);jobs.guide(cab.goal,cabLabel)
+ stage.card('Bay Cabs','Stop beside the passenger');music.note(660,.2,.12)
+}
+function failRush(){rush?.step(Infinity)}
+function takePickup(item){
+ if(item.type==='cash'){
+  jobs.earn(item.value);stats.add('picked',item.value);music.note(880,.12,.1,'sine',1.4)
+  return true
+ }
+ if(item.type==='donut'){
+  if(!patrol.bribe()){
+   if(hintCool<=0){hintCool=20;jobs.toast('Doughnut box · Worth one star when wanted')}
+   return false
+  }
+  stats.add('bribes');item.rest=150
+  jobs.toast('Doughnuts for the desk · One star off');music.note(520,.25,.13,'sine',1.5)
+  return true
+ }
+ const c=item.challenge
+ if(rush||jobs.onJob||cab.state!=='idle')return false
+ if(!!c.foot===drive){
+  if(hintCool<=0){hintCool=6;jobs.toast(c.name+(c.foot?' · Collect on foot':' · Collect in a vehicle'))}
+  return false
+ }
+ rush=frenzy(c);item.rest=c.seconds+6
+ if(c.kind==='wrecks'){arms.grant();arms.select(1)}
+ stage.show('bonus',c.name.toUpperCase(),c.brief+' in '+c.seconds+' s',2.4)
+ return true
+}
+function hustleTick(dt,elapsed,p){
+ hintCool-=dt
+ const cabbing=inCab()
+ if(cab.state!=='idle'){
+  if(!cabbing)endFares('Shift over · You left the cab')
+  else{
+   if(!jobs.guided)jobs.guide(cab.goal,cabLabel)
+   const result=cab.step(dt,{x:p.x,z:p.z,speed:v,damage:vehicles.damaged})
+   if(result?.event==='boarded'){
+    rider.visible=false;jobs.guide(cab.goal,cabLabel)
+    talk.react('fare',car.position,2.4,2.7);music.note(620,.2,.12,'sine',1.5)
+   }else if(result?.event==='paid'){
+    jobs.earn(result.amount);stats.add('fares');stats.add('fareCash',result.amount);stats.peak('fareStreak',result.streak)
+    placeRider(result.at,2.5);talk.react(result.rough?'rough':'paid',rider.position,2.4,2.4)
+    if(result.bonus)stage.show('bonus','FIVE IN A ROW','Fare streak · +$'+result.bonus,2.2)
+    if(result.more)jobs.guide(cab.goal,cabLabel);else endFares()
+   }else if(result?.event==='lost'){
+    talk.react('lost',car.position,2.4,2.7);jobs.toast('Fare lost · Streak reset')
+    if(result.more){placeRider(cab.goal);jobs.guide(cab.goal,cabLabel)}else endFares()
+   }else if(result?.event==='none')endFares('No fares nearby')
+  }
+ }
+ if(rider.visible){
+  wave.rotation.z=-.4+sin(time*9)*.5
+  if(riderLeft!==Infinity&&(riderLeft-=dt)<=0){
+   if(cab.state==='seek'){placeRider(cab.goal);talk.react('hail',rider.position,2,2.4)}
+   else rider.visible=false
+  }
+ }
+ faresButton.hidden=!cabbing||jobs.onJob||!!rush
+ const label=cab.state==='idle'?'FARES':'END'
+ if(faresButton.textContent!==label){faresButton.textContent=label;faresButton.classList.toggle('active',label==='END')}
+ if(rush){
+  if(tricks.drifting)rush.add('drift',abs(v)*dt)
+  if(drive&&abs(v)*3.6>=120)rush.add('speed',dt)
+  const over=rush.step(dt),c=rush.challenge,text=rush.text
+  if(pill.textContent!==text)pill.textContent=text
+  if(over){
+   const token=tokens.find(t=>t.challenge===c)
+   if(over==='won'){
+    const pay=reward(stats.count('frenzies'))
+    stats.mark('frenzies',c.id);token.off=true;jobs.earn(pay)
+    stage.show('passed','FRENZY DONE',c.name+' · +$'+pay+' · '+stats.count('frenzies')+' of '+frenzies.length,2.8)
+    if(stats.count('frenzies')===frenzies.length){jobs.earn(2000);stage.show('bonus','TOP DOG','Every frenzy beaten · +$2000',3)}
+   }else{
+    token.rest=20
+    stage.show('failed','FRENZY OVER',c.name+' · '+Math.floor(rush.count)+' of '+c.goal+(c.unit?' '+c.unit:''),2.4)
+   }
+   rush=null;pill.textContent=''
+  }
+ }
+ $('ui').classList.toggle('hustling',!!rush)
+ loot.tick(dt,time,p,drive?2.7:1.5,takePickup)
+ talk.tick(elapsed)
+ if((chat-=dt)<=0){
+  chat=4+Math.random()*7
+  if(!boat.active&&(!drive||abs(v)<9)){
+   let who=null,best=drive?81:49
+   for(const w of updatePeople.crowd){
+    if(w.down||w.defeated||w.inside||w.retired||!w.root.visible)continue
+    const d=w.root.position.distanceToSquared(p)
+    if(d<best){best=d;who=w}
+   }
+   if(who)talk.react(who.role||who.weapon===3?(patrol.wanted?'police':''):who.rival?'':patrol.wanted?'panic':drive?'driver':'greet',who.root.position)
+  }
+ }
+}
+const hustles={menu({item,label,route,close}){
+ label('Bay Cabs · Drive any Cab, then tap FARES or press B')
+ if(cab.state!=='idle')item('■','End cab shift',cab.fares+' fares · $'+cab.total,()=>{close();endFares('Off the clock')})
+ else if(inCab())item('▶','Start cab fares','Pick up, drop off and beat the meter',()=>{close();toggleFares()})
+ else item('➤','Find a cab','Waypoint to the nearest Cab',()=>{
+  const q=vehicles.locate('Cab')
+  if(q)route([q.x,q.z]);else $('phoneMsg').textContent='No cabs nearby'
+ },'GPS')
+ const beaten=stats.count('frenzies')
+ label('Frenzies · '+beaten+' of '+frenzies.length+' beaten'+(beaten<frenzies.length?' · Next pays $'+reward(beaten):''))
+ for(const c of frenzies){
+  const done=stats.has('frenzies',c.id)
+  item(done?'✓':'!',c.name,c.brief+' in '+c.seconds+' s · '+(c.foot?'On foot':'By vehicle'),()=>route(c.at),done?'Done':'GPS')
+ }
+ label('A doughnut box takes one star off. Loose cash falls from anyone you bowl over.')
+ item('◍','Nearest doughnut box','Pink dots on the radar',()=>{
+  const q=drive?car.position:dog.position
+  route(boxes.reduce((a,b)=>Math.hypot(b[0]-q.x,b[1]-q.z)<Math.hypot(a[0]-q.x,a[1]-q.z)?b:a))
+ },'GPS')
+}}
 const ruins=destruction({S,group,box,cyl,ball,batch,sign,vehicles,patrol,jobs,rescue,car,music,store:cityStore})
 const crews=responders({S,group,box,ball,vehicles,people:updatePeople,ruins,jobs,blocked,music})
 const sagaUI=family({jobs,city:ruins,store:cityStore,$,clearInput,car,dog})
 const injured=updatePeople.onInjury
-updatePeople.onInjury=w=>{injured?.(w);stats.add('knocked')}
-debris.onBlast=(p,bike)=>{stats.add('wrecks');ruins.explosion(p);updatePeople.scatter(p);if(!drive&&!air.active&&!boat.active&&dog.position.distanceTo(p)<(bike?3:5))rescue.hurt(45)}
+updatePeople.onInjury=w=>{
+ injured?.(w);stats.add('knocked');rush?.add('knocked')
+ if(w.role||w.rival||w.weapon)return
+ const q=w.root.position
+ if(Math.random()<.6)loot.drop('cash',q.x,q.z,wad())
+ if(Math.random()<.4)talk.react('hit',q,1.8)
+}
+debris.onBlast=(p,bike)=>{stats.add('wrecks');rush?.add('wrecks');ruins.explosion(p);updatePeople.scatter(p);if(!drive&&!air.active&&!boat.active&&dog.position.distanceTo(p)<(bike?3:5))rescue.hurt(45)}
 const rooms=interiors({gallery:()=>phone.gallery().map(name=>({name,build:()=>vehicles.display(models.find(m=>m.name===name),jobs.paint(name)),paint:jobs.paint(name)})),S,R,C,dog,body,head,tail,legs,group,box,cyl,ball,sign,batch,blocked,white,dark,glass})
 const rail=railway({S,C,dog,group,box,cyl,sign,batch,white,dark,gold,glass})
 for(const stop of railStops)blocks.push([stop.x,stop.z+1.1,1.8,.74])
@@ -386,6 +547,7 @@ const completion=()=>progress([
  ['Jobs and story',jobs.rep,jobs.total,40],
  ['Rival courts',sceneEvents.held,sceneEvents.turf.length,6],
  ['Stunt ramps',stats.count('ramps'),jumps.length,6],
+ ['Frenzies',stats.count('frenzies'),frenzies.length,8],
  ['Places discovered',stats.count('places'),atlasNames().length,10],
  ['Car collection',jobs.collection.length,models.length,12],
  ['Property',phone.properties,phone.estate,8],
@@ -425,7 +587,7 @@ function applyCheat({code,on,ride}){
  else if(word==='SQUIRREL')updatePeople.scatter(drive?car.position:dog.position)
  return code.name+(code.toggle?on?' · On':' · Off':'')
 }
-const phone=mobile({stats,completion,applyCheat,crews,sagaUI,photo:photos.open,patrol,surrender(){
+const phone=mobile({hustles,stats,completion,applyCheat,crews,sagaUI,photo:photos.open,patrol,surrender(){
  if(air.active||boat.active||drive&&abs(v)>1||tricks.flying)return false
  surrendered=true;return true
 },boat,renderer:R,pack,city,$,clearInput,jobs,vehicles,arms,style,lighting,rooms,quality(level){
@@ -470,9 +632,10 @@ if(arms.paused)return
 if(e.code==='KeyM'&&!e.repeat){jobs.toggle();return}
 if(jobs.paused)return
 if(e.code==='KeyJ'&&!e.repeat){if(!patrol.wanted&&jobs.retry())music.note(620,.2,.12);return}
+if(e.code==='KeyB'&&!e.repeat){if(drive||cab.state!=='idle')toggleFares();return}
 if(!drive&&!air.active&&!boat.active&&!e.repeat)attacks.press(e.code)
 keys[e.code]=1;if(e.repeat)return
-if(e.code==='KeyR'){city.clear();rescue.reset();sceneEvents.reset();clearInput();jobs.cancel('Free roam');patrol.stop();air.reset();boat.reset();reset();tricks.clear()}
+if(e.code==='KeyR'){endFares();failRush();city.clear();rescue.reset();sceneEvents.reset();clearInput();jobs.cancel('Free roam');patrol.stop();air.reset();boat.reset();reset();tricks.clear()}
 if(e.code==='KeyC'){if(drive)view=(view+1)%4;else zoom=1-zoom}
 if(e.code==='KeyL'&&drive)vehicles.toggleSiren()
 if(e.code==='KeyH')help=!help
@@ -810,6 +973,7 @@ if(fall&&(fall.left-=elapsed)<=0){
  fall=null;R.domElement.style.filter='';$('ui').classList.remove('fallen')
  if(dead||surrendered)patrol.stop()
  surrendered=false
+ endFares();failRush()
  rescue.reset();sceneEvents.reset();clearInput();jobs.cancel('Job failed');drive=false;S.add(dog);reset();tricks.clear()
  dog.position.set(x,0,z);C.position.set(0,0,0)
  if(!vehicles.hit(x+2.6,z,1.6))car.position.set(x+2.6,0,z)
@@ -881,7 +1045,7 @@ C.position.lerp(goal,now<100||!C.position.length()?1:1-Math.exp(-dt*10));C.lookA
 visuals.update(qualityMode==='Low',lighting.night||0)
 C.updateMatrixWorld();attacks.update(dt,riding,keys)
 sun.position.copy(focus).add(new V(-32,46,19));sun.target.position.copy(focus)
-sceneEvents.tick(dt,p,!riding);jobs.update(dt,p,drive,time,speed);map(p)
+sceneEvents.tick(dt,p,!riding);jobs.update(dt,p,drive,time,speed);hustleTick(dt,elapsed,p);map(p)
 let {x,z}=p
 const ashore=!boating&&!afloat(x,z)
 const street=!boating&&afloat(x,z)?(drive?'Bay crossing':'Swimming'):boating&&!(x>355&&x<550&&z>105||x>405&&x<495&&z>55)?(boat.jet?'Ripple · Jet ski':'Salty · Speedboat'):placeName(x,z)
@@ -930,5 +1094,5 @@ for(const z of [-82,79]){
 function land(m){
 if(m===ctx)m.drawImage(terrain,tileX-384,tileZ-384)
 else terrainMap(m)
-rail.draw(m);wash.draw(m);ruins.draw(m);crews.draw(m);city.draw(m);air.draw(m);boat.draw(m);sceneEvents.draw(m);rooms.draw(m);rescue.draw(m);arms.draw(m);if(m!==ctx)don.draw(m)
+rail.draw(m);wash.draw(m);loot.draw(m);ruins.draw(m);crews.draw(m);city.draw(m);air.draw(m);boat.draw(m);sceneEvents.draw(m);rooms.draw(m);rescue.draw(m);arms.draw(m);if(m!==ctx)don.draw(m)
 }

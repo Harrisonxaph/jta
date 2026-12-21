@@ -109,6 +109,6 @@ export function stunts({S,G,box,group,batch,car,jobs,music,$}){
   }
   marking=skid;last.copy(p);above=ground
  }
- const api={update,clear,gravity:1,get flying(){return flying}}
+ const api={update,clear,gravity:1,get flying(){return flying},get drifting(){return marking}}
  return api
 }

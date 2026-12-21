@@ -8,7 +8,9 @@ export const sheet=[
  ['stars','Highest wanted level','★'],['escapes','Pursuits escaped'],['busts','Times collared'],['knockouts','Trips to the vet'],
  ['hijacks','Cars hijacked'],['knocked','Pedestrians bowled over'],['wrecks','Vehicles wrecked'],['resprays','Resprays'],
  ['Money'],
- ['earned','Total earned','$'],['spent','Total spent','$'],['fines','Vet bills and fines','$'],
+ ['earned','Total earned','$'],['spent','Total spent','$'],['fines','Vet bills and fines','$'],['picked','Loose cash collected','$'],
+ ['Side hustles'],
+ ['fares','Cab fares'],['fareStreak','Best fare streak'],['fareCash','Fare money','$'],['bribes','Doughnut bribes'],
  ['Odds and ends'],
  ['bones','Most golden bones in one visit'],['cheats','Cheats used'],['playtime','Time played','h']
 ]

@@ -79,7 +79,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,travel=blocked,
  box(passenger,0x263244,0,1.53,.2,.39,.085,.044)
  box(passenger,0x26afba,.51,.36,0,.37,.69,.43)
  for(const i of [-1,1])box(passenger,0x2a466d,.13*i,.36,0,.21,.76,.22)
- const route=roads(blocked),marker=group(S)
+ const route=roads(blocked),probe=roads(blocked),marker=group(S)
  const light=new MeshBasicMaterial({color:0xffdc27,side:DoubleSide})
  const ring=new Mesh(new RingGeometry(4.5,4.95,48),light)
  ring.rotation.x=-Math.PI/2;ring.position.y=.2;marker.add(ring)
@@ -92,6 +92,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,travel=blocked,
  const arrow=group(marker)
  for(let i of [-1,1])box(arrow,light,i*.68,0,0,1.94,.39,.39).rotation.z=i*.67
  const panel=$('menu'),canvas=$('atlas'),ctx=canvas.getContext('2d')
+ let guide=null
  let active=null,dest=null,tree=null,path=[],message='',ttl=0,cash=0,done=[],turbo=false,elapsed=0
  const collection={Roadster:models[0].color},best={}
  let starter='Roadster',last=null
@@ -120,8 +121,8 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,travel=blocked,
  setGoal(null)
  function cancel(reason){
   vehicles.race(null)
-  if(active||dest)toast(reason)
-  active=null;preview.visible=false;setGoal(null)
+  if((active||dest)&&reason)toast(reason)
+  active=null;guide=null;preview.visible=false;setGoal(null)
  }
  function updatePath(p){
   if(aircraft().active||boat().active||afloat(p.x,p.z)||afloat(...dest)){path=[[p.x,p.z],dest];return}
@@ -164,7 +165,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,travel=blocked,
  }
  function accept(job){
   vehicles.race(null)
-  active=contract(jobs.indexOf(job));ttl=0;last=job
+  active=contract(jobs.indexOf(job));ttl=0;last=job;guide=null
   api.onAccept?.(job)
   setGoal(job.boat?boat().port.walk:job.air?[aircraft().craft.position.x,aircraft().craft.position.z]:active.point)
   updatePath(pos)
@@ -341,7 +342,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,travel=blocked,
     if(active.job.race)text=active.step?place+' · '+text:'Drive to start'
     if(active.left!==undefined&&(!(active.job.boat||active.job.race||active.job.trial||active.job.duty)||active.step>0))text+=' · '+Math.ceil(active.left)+'s'
    }
-  }else if(dest&&Math.hypot(p.x-dest[0],p.z-dest[1])<(dest===pier?3:5))cancel('Arrived')
+  }else if(dest&&!guide&&Math.hypot(p.x-dest[0],p.z-dest[1])<(dest===pier?3:5))cancel('Arrived')
   // Keep the pickup circle the same size as the on-foot trigger.
   const type=active?.job.stages?.[active.step][2]
   ring.scale.setScalar(type==='foot'||type==='walkout'?.5:1)
@@ -370,7 +371,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,travel=blocked,
   }
   if(dest){
    if((elapsed-=dt)<0||!path.length){elapsed=.22;updatePath(p)}
-   text=(text||'Waypoint')+' · '+Math.round(Math.hypot(p.x-dest[0],p.z-dest[1]))+'m'
+   text=(text||(guide?guide():'Waypoint'))+' · '+Math.round(Math.hypot(p.x-dest[0],p.z-dest[1]))+'m'
   }
   $('objective').textContent=ttl>0?message:text
   $('jobs').textContent='JOBS  ·  $'+cash
@@ -393,6 +394,23 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,travel=blocked,
   },
   deliver(name){if(!canSwap()||patrol.wanted||vehicles.damaged||!Object.hasOwn(collection,name))return false
    vehicles.switchCar(name,collection[name]);starter=name;save();return true},
+  // A guide is a waypoint owned by a side hustle. It never auto-completes.
+  guide(point,label){
+   if(active)return false
+   guide=point?label:null;setGoal(point||null)
+   if(point)updatePath(pos)
+   return true
+  },
+  get guided(){return !!guide},
+  // Driving distance in metres between two points, or Infinity when unconnected.
+  reach(from,to){
+   let best=Infinity,steps=Infinity
+   for(const n of probe({x:to[0],z:to[1]})){
+    const d=(from[0]-n.x)**2+(from[1]-n.z)**2
+    if(d<best){best=d;steps=n.steps;if(d<2)break}
+   }
+   return best<64?steps*2:Infinity
+  },
   accept,handIn,notify:event=>active?.notify?.(event),get last(){return last},total:jobs.length,retry(){if(!last||active)return false;accept(last);return true},
   get onJob(){return !!active},get returning(){return !!active?.returning},
   finished:job=>done.includes(jobs.indexOf(job)),get paused(){return panel.open},get boost(){return turbo?1.27:1},update,draw,earn,cancel,toggle,toast,navigate}

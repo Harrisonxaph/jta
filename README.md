@@ -8,6 +8,16 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 5.1 · Side Hustles
+
+Hijack any Cab, then tap FARES or press B. Stop beside the waving passenger, drive to the drop-off before the meter runs out and stop again. A fare pays $20 plus 30 cents a metre, a tip for the seconds left and $10 for each fare in a row. Every fifth fare in a row adds $200. A battered cab loses the tip. Tap END, leave the cab or start a job to clock off. Phone → Hustles → Find a cab sets a waypoint to the nearest one.
+
+Eight red chew-toy tokens start timed frenzies. Walk into a Scrap Heap token to receive every weapon and wreck vehicles against the clock. Drive through the others for Skittles, Sideways, Air Mail and Flat Out. The first win pays $400 and each later one pays $150 more. Beat all eight for a $2,000 bonus. Beaten tokens stay gone and count towards completion. Phone → Hustles lists every token with GPS.
+
+Pink doughnut boxes sit beside eight streets and show as pink dots on the radar. Grab one while wanted to take one star off. A used box returns after two and a half minutes. Pedestrians you bowl over may drop a small wad of cash. Bystanders, officers and passengers now speak in short speech bubbles.
+
+Run `node hustle-test.cjs` for the fare, frenzy, cash, bribe and phone checks.
+
 ### 5.0 · Street Legend
 
 Finish a job and JOB DONE fills the screen with your pay. Miss the timer and you get JOB FAILED instead. Press J, or open the Phone and tap Retry, to start the last job again. The wanted meter now shows all five stars as outlines, so you can see how much trouble is left. Street names and vehicle names appear as you arrive. The first landing on each of the five stunt ramps pays $250.
@@ -292,5 +302,6 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | `scores-test.cjs` | Pier Pressure pickup, police alarm, handoff and payout |
 | `chaos-test.cjs` | Street directions, riding, siren, wrecks, shop alarms, turf payouts and reloads |
 | `legend-test.cjs` | Phone cheats and stats, clean and wanted resprays, result banners, ramp bonus and the hospital bill |
+| `hustle-test.cjs` | Touch cab shift, fare payout, vehicle and foot frenzies, loose cash, doughnut bribes and the Hustles list |
 
 Browser checks for missions and Crime & Chaos use shortcuts for travel, timers and encounter setup. The simulation tests separately check rival attacks, shop interruptions, spike avoidance, road access, sailing and vehicle handling.
