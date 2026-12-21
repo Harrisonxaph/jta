@@ -12,6 +12,7 @@ export const lines={
  paid:['Keep the change!','Five stars!','Good boy!','Smoothest ride in the bay.'],
  rough:['My spine!','No tip for you.','I want a refund.'],
  lost:["I'll walk, thanks.",'Too slow, pup.','Let me out!'],
+ honk:['Alright, alright!','Keep your fur on!','I’m walking here!','Easy, Rover!','Rude.'],
  treat:['Fresh biscuits!','One for the good boy.','Best treats in the bay!','Mind the crumbs.']
 }
 // Never repeats the line used last for the same kind.

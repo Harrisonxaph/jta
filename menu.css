@@ -367,6 +367,7 @@
  #ui #speed{top:calc(3% + 143px);right:4%;font-size:18px}
  #ui #pad .tool{top:calc(3% + 106px);width:39px;height:39px;font-size:13px}
  #ui #pad .reset{right:calc(4% + 45px)}
+ #ui #pad .tool.horn{right:4%;top:auto;bottom:calc(6% + 152px)}
  #ui #objective,#ui :is(#event,#hustle):not(:empty){max-width:87vw;font-size:16px;top:max(calc(3% + 184px),calc(var(--edge) + var(--radar) + 54px))}
  #ui :is(#event,#hustle):not(:empty){margin-top:52px}
 }
@@ -397,6 +398,7 @@
 @media(orientation:landscape) and (max-height:370px){
  #ui #pad .tool{top:calc(4% + 86px);right:4%;width:36px;height:36px;font-size:12px}
  #ui #pad .reset{right:calc(4% + 42px)}
+ #ui #pad .tool.horn{right:calc(4% + 138px);top:auto;bottom:calc(6% + 126px)}
  #ui #pad #stick{width:100px;height:100px}
  #ui #map{width:min(32vh,18vw)}
  #ui.driving #speed{top:calc(4% + 88px);right:calc(4% + 86px)}
@@ -436,4 +438,7 @@
 @keyframes sniff{to{transform:scale(1.5)}}
 @media(prefers-reduced-motion:reduce){#vitals #sniff::before{animation:none}}
 #pad #fire{right:calc(4% + 132px);bottom:6%;font-size:14px;width:49px;height:49px;background:#c9831fe6}
-#pad.boating #fire,#pad.airborne #fire{display:none}
+#pad.boating #fire,#pad.airborne #fire,#pad.boating .horn,#pad.airborne .horn{display:none}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flash.on{animation:snap .5s ease-out}
+@keyframes snap{from{opacity:.6}to{opacity:0}}

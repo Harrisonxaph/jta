@@ -8,6 +8,16 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 5.5 · Fast and Loud
+
+Ten speed traps hang over the long straights, from Motor Mile to Motorsport Park. Each is a striped gantry with a yellow line painted across the road, shown as a yellow square on the radar. Cross the line at 80 km/h for Bronze, 110 for Silver or 140 for Gold. The camera flashes and pays $100, $250 and $600 the first time you reach each tier there, so going straight to Gold pays $950. Your best speed is kept for every camera. Gold at all ten pays a $4,000 bonus, counts toward completion and adds to your criminal rating. Phone → Hustles shows the nearest camera still short of Gold and sets a waypoint to it. Gold usually takes nitrous or a supercar.
+
+Every car and bike has a horn. Tap HORN or press X and pedestrians within about 18 m run for the kerb, usually with something to say about it. Boats and aircraft have none.
+
+Speed trap flashes, your fastest pass and horn blasts are on the rap sheet.
+
+Run `node traps-test.cjs` for the gantry, reading, tier, jackpot, horn and saved-record checks.
+
 ### 5.4 · Bounty Board
 
 Phone → Hustles → Take a bounty puts a marked red car on a road a few blocks away. It cruises until you get close, then runs for whichever street puts the most road between you. Ram it at speed, shoot it from the driving seat or land a Fetch cannon round on it before the 160-second clock runs out. Three rams, four bullets or one blast wreck it. The first purse is $600 and each claim adds $150, up to $3,000. Twelve named marks take turns in four different cars. A red diamond tracks the mark on the radar, and a job, a cab shift or a frenzy has to wait until the hunt is over.
@@ -337,5 +347,6 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | `secrets-test.cjs` | Scent meter, lost-ball rewards and saves, Bay News timing, the phone radio list and the N key |
 | `bite-test.cjs` | FIRE button layout, drive-by hits, cannon purchase, flight and blast damage, the five-slot weapon wheel and rating announcements |
 | `bounty-test.cjs` | Bounty board entry, mark spawn and road-following, drive-by dents, rams, blast claims, rising purses, dropped and timed-out hunts, solid treat carts, treat sales and saved totals |
+| `traps-test.cjs` | Speed trap gantries on dry roads, HORN button layout, scattering pedestrians, slow, resting, Bronze and Gold readings, tier payouts, the all-gold jackpot, the completion row and saved records |
 
 Browser checks for missions and Crime & Chaos use shortcuts for travel, timers and encounter setup. The simulation tests separately check rival attacks, shop interruptions, spike avoidance, road access, sailing and vehicle handling.

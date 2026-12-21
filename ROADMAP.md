@@ -108,6 +108,12 @@
 - [x] Marks take damage from rams, drive-by shots and cannon blasts, with a radar blip and a countdown
 - [x] Eleven solid treat carts that trade $25 for a full health bar
 
+## 5.5 · Fast and Loud
+
+- [x] Ten speed trap gantries with Bronze, Silver and Gold passes, saved bests and an all-gold jackpot
+- [x] A horn on every car and bike, with a touch button, that clears pedestrians out of the way
+- [x] Phone waypoint to the nearest open trap, a completion row and three new rap sheet lines
+
 ## Release process
 
 1. Preserve existing save keys and append new job and vehicle indices. Add migration tests when schemas change.
