@@ -425,3 +425,12 @@
 #pad #fares{right:calc(4% + 66px);bottom:calc(6% + 72px);font-size:14px}
 #pad #fares[hidden]{display:none}
 #pad #fares.active{background:#ffcd28;color:#102338}
+#vitals #sniff{color:#e9ff7a;gap:6px;white-space:nowrap;margin-left:3px}
+#vitals #sniff[hidden]{display:none}
+#vitals #sniff::before{content:"";width:9px;height:9px;border-radius:50%;background:#cfe83a;box-shadow:0 0 0 2px #ffffff55}
+#vitals #sniff[data-level="2"]{color:#ffd25e}
+#vitals #sniff[data-level="2"]::before{background:#ffb635}
+#vitals #sniff[data-level="3"]{color:#ff8f7a}
+#vitals #sniff[data-level="3"]::before{background:#ff5a4d;animation:sniff .5s infinite alternate}
+@keyframes sniff{to{transform:scale(1.5)}}
+@media(prefers-reduced-motion:reduce){#vitals #sniff::before{animation:none}}

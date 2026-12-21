@@ -1,0 +1,48 @@
+// Bay News turns what the player just did into a headline a few seconds later.
+// Each kind has a few wordings. {key} is filled from the report's details.
+export const wires={
+ escape:['Police lose {stars}-star suspect near {place}','{place} chase ends with empty paws for police','Officers "briefly distracted" as suspect slips away in {place}'],
+ collared:['Terrier collared in {place}. Out on bail within the hour','Police make an arrest in {place}. Suspect "very small"'],
+ vet:['Dog-tired terrier carried from {place} to Bay Vets','Bay Vets report another late-night patient from {place}'],
+ frenzy:['Witnesses call {name} frenzy in {place} "loud"','{place} residents ask who is paying for the {name} frenzy'],
+ fares:['Unlicensed cabbie finishes {fares} fares and pockets ${total}','Bay Cabs denies hiring "a dog" after {fares} fares in one shift'],
+ respray:['Wag & Wax reports brisk trade in fresh coats','Car that "looked familiar" leaves Wag & Wax in a new colour'],
+ stunt:['Flying car clears {metres} m over {place}','{place} drivers urged to look up after {metres} m jump'],
+ wrecks:['{count} vehicles wrecked in {place}. Insurers howl','Smoke over {place} as {count} vehicles burn'],
+ job:['"{name}": police say they have no leads','Barkside whispers about a job called "{name}"'],
+ balls:['Lost tennis balls are turning up across the Bay. {count} so far','Mystery finder returns ball number {count}'],
+ bribe:['Doughnut sales near {place} "suspiciously strong"','Desk sergeant praises "generous public" after box arrives']
+}
+export function fill(text,details={}){return text.replace(/\{(\w+)\}/g,(all,key)=>details[key]??'the Bay')}
+export function newsroom({random=Math.random,gap=40,delay=7,keep=5}={}){
+ const queue=[],log=[],last={}
+ let quiet=0
+ return {
+  log,
+  get waiting(){return queue.length},
+  // A new report of the same kind replaces one that has not aired yet.
+  report(kind,details){
+   const lines=wires[kind]
+   if(!lines)return false
+   let pick=Math.floor(random()*lines.length)%lines.length
+   if(lines.length>1&&pick===last[kind])pick=(pick+1)%lines.length
+   last[kind]=pick
+   const old=queue.findIndex(item=>item.kind===kind)
+   if(old>=0)queue.splice(old,1)
+   queue.push({kind,text:fill(lines[pick],details),wait:delay})
+   if(queue.length>3)queue.shift()
+   return true
+  },
+  // busy holds the bulletin back while a banner or card is on screen.
+  tick(dt,busy=false){
+   quiet-=dt
+   for(const item of queue)item.wait-=dt
+   if(busy||quiet>0||!queue.length||queue[0].wait>0)return null
+   const {text}=queue.shift()
+   quiet=gap
+   log.unshift(text)
+   if(log.length>keep)log.pop()
+   return text
+  }
+ }
+}

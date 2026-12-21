@@ -90,6 +90,12 @@
 - [x] Doughnut boxes that remove one wanted star and loose cash from bowled-over pedestrians
 - [x] Speech bubbles for bystanders, officers and passengers
 
+## 5.2 · Secrets and Airwaves
+
+- [x] Thirty hidden lost balls with a scent meter, milestone rewards and a completion entry
+- [x] Three new data-driven radio stations, a phone station list and a next-station key
+- [x] Bay News headlines that react to chases, arrests, frenzies, fares, stunts and wrecks
+
 ## Release process
 
 1. Preserve existing save keys and append new job and vehicle indices. Add migration tests when schemas change.

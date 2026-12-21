@@ -20,7 +20,7 @@ export function fanfare($,note=()=>{}){
  #card{position:absolute;left:50%;top:21%;transform:translateX(-50%);text-align:center;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .45s}
  #card.on{opacity:1}
  #card b{display:block;font-weight:400;font-size:clamp(26px,3.6vw,48px);-webkit-text-stroke:5px #10263e;paint-order:stroke;color:white;letter-spacing:-.01em}
- #card small{font:700 13px Arial;letter-spacing:.16em;text-transform:uppercase;color:#ffdc41;text-shadow:0 1px 3px #10263e,0 0 2px #10263e}
+ #card small{display:inline-block;max-width:min(74vw,560px);white-space:normal;font:700 13px Arial;letter-spacing:.16em;text-transform:uppercase;color:#ffdc41;text-shadow:0 1px 3px #10263e,0 0 2px #10263e}
  #ui.indoors :is(#banner,#card),#ui.onrail #card,#banner.on~#card{display:none}
  #ui.fallen>:not(#banner){opacity:0;pointer-events:none}
  @media(prefers-reduced-motion:reduce){

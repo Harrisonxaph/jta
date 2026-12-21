@@ -37,7 +37,9 @@ import {marina} from './boat.js'
 import {airfield} from './runway.js'
 import {airport,causeway} from './airport.js'
 import {jumps,stunts} from './stunts.js'
-import {soundtrack} from './audio.js'
+import {soundtrack,stations as airwaves} from './audio.js'
+import {balls,scent,words,fee,prize,perk,hunt} from './secrets.js'
+import {newsroom} from './bulletin.js'
 import {coast} from './coast.js'
 import {activities} from './jobs.js'
 import {cabShift,frenzies,frenzy,reward,boxes,wad,pickups} from './hustle.js'
@@ -332,10 +334,11 @@ try{cityStore=localStorage}catch{}
 const stats=ledger(cityStore),stage=fanfare($,music.note)
 addEventListener('pagehide',stats.save)
 jobs.onMoney=amount=>stats.add(amount>0?'earned':'spent',abs(amount))
-jobs.onResult=(kind,name,detail)=>stage.show(kind,kind==='passed'?'JOB DONE':'JOB FAILED',name+' · '+detail+(kind==='failed'?touchDevice?' · Retry on the phone':' · J to retry':''))
+jobs.onResult=(kind,name,detail)=>{if(kind==='passed')news.report('job',{name});stage.show(kind,kind==='passed'?'JOB DONE':'JOB FAILED',name+' · '+detail+(kind==='failed'?touchDevice?' · Retry on the phone':' · J to retry':''))}
 jobs.onAccept=job=>{endFares();failRush();stage.card(job.name,job.who?'Call from '+job.who:job.duty?'Dispatch shift':'New job')}
 tricks.onJump=(metres,launch)=>{
  stats.add('jumps');stats.peak('jump',metres);rush?.add('air')
+ if(metres>=24)news.report('stunt',{metres:Math.round(metres),place:hereName()})
  if(launch>=0&&stats.mark('ramps',launch)){
   jobs.earn(250)
   stage.show('bonus','STUNT JUMP',stats.count('ramps')+' of '+jumps.length+' ramps · +$250',2.4)
@@ -372,6 +375,7 @@ function endFares(reason){
  const {fares,total,best}=cab.stop()
  rider.visible=false;jobs.guide(null)
  stats.peak('fareStreak',best)
+ if(fares>2)news.report('fares',{fares,total})
  if(fares)stage.show('passed','SHIFT OVER',fares+(fares===1?' fare':' fares')+' · $'+total,2.6)
  else if(reason)jobs.toast(reason)
 }
@@ -394,7 +398,7 @@ function takePickup(item){
    if(hintCool<=0){hintCool=20;jobs.toast('Doughnut box · Worth one star when wanted')}
    return false
   }
-  stats.add('bribes');item.rest=150
+  stats.add('bribes');item.rest=150;news.report('bribe',{place:hereName()})
   jobs.toast('Doughnuts for the desk · One star off');music.note(520,.25,.13,'sine',1.5)
   return true
  }
@@ -450,7 +454,7 @@ function hustleTick(dt,elapsed,p){
    const token=tokens.find(t=>t.challenge===c)
    if(over==='won'){
     const pay=reward(stats.count('frenzies'))
-    stats.mark('frenzies',c.id);token.off=true;jobs.earn(pay)
+    stats.mark('frenzies',c.id);token.off=true;jobs.earn(pay);news.report('frenzy',{name:c.name,place:hereName()})
     stage.show('passed','FRENZY DONE',c.name+' · +$'+pay+' · '+stats.count('frenzies')+' of '+frenzies.length,2.8)
     if(stats.count('frenzies')===frenzies.length){jobs.earn(2000);stage.show('bonus','TOP DOG','Every frenzy beaten · +$2000',3)}
    }else{
@@ -490,12 +494,46 @@ const hustles={menu({item,label,route,close}){
   const done=stats.has('frenzies',c.id)
   item(done?'✓':'!',c.name,c.brief+' in '+c.seconds+' s · '+(c.foot?'On foot':'By vehicle'),()=>route(c.at),done?'Done':'GPS')
  }
+ const fetched=stats.count('balls')
+ label('Lost balls · '+fetched+' of '+balls.length+' found · $'+fee+' each, more every fifth')
+ if(fetched<balls.length)item('◔','Ask your nose','Names the district of the nearest lost ball',()=>{
+  const q=drive?car.position:dog.position,ball=lost.nearest(q.x,q.z)
+  $('phoneMsg').textContent=ball.distance<46?'Very close. Follow the scent':'Your nose points to '+placeName(ball.x,ball.z)
+ },'Sniff')
  label('A doughnut box takes one star off. Loose cash falls from anyone you bowl over.')
  item('◍','Nearest doughnut box','Pink dots on the radar',()=>{
   const q=drive?car.position:dog.position
   route(boxes.reduce((a,b)=>Math.hypot(b[0]-q.x,b[1]-q.z)<Math.hypot(a[0]-q.x,a[1]-q.z)?b:a))
  },'GPS')
 }}
+// Lost tennis balls, the nose that finds them and Bay News.
+const lost=hunt({S,group,ball,batch,found:i=>stats.has('balls',i)}),news=newsroom()
+const nose=document.createElement('span')
+nose.id='sniff';nose.hidden=true;$('vitals').append(nose)
+let smell=0,blasts=0,blastClock=0
+const hereName=()=>{const q=drive?car.position:dog.position;return placeName(q.x,q.z)}
+function takeBall(item){
+ if(!stats.mark('balls',item.index))return
+ const count=stats.count('balls'),bonus=prize(count),extra=perk(count)
+ jobs.earn(fee+bonus);music.note(700,.16,.13,'sine',1.5)
+ if(extra==='kit'){arms.grant();rescue.heal()}
+ if(count===balls.length)stage.show('passed','BEST IN SHOW','Every lost ball found · +$'+(fee+bonus),3.4)
+ else if(bonus)stage.show('bonus','GOOD FETCH',count+' of '+balls.length+' balls · +$'+(fee+bonus)+(extra?' · Full kit':''),2.8)
+ else stage.card('Lost ball',count+' of '+balls.length+' · +$'+fee)
+ if(bonus)news.report('balls',{count})
+}
+function noseTick(dt,p){
+ const near=lost.tick(time,p,drive?2.6:1.45,takeBall),level=scent(near)
+ if(level!==smell){
+  if(level>smell)music.note(420+level*160,.09,.07,'sine',1.3)
+  smell=level;nose.hidden=!level;nose.dataset.level=level;nose.textContent=words[level]
+ }
+ if((blastClock-=dt)<=0)blasts=0
+ const line=news.tick(dt,stage.busy||!!rush||jobs.onJob)
+ if(line){stage.card('Bay News',line,5.5);music.note(880,.08,.06,'square');music.note(1175,.12,.05,'square')}
+}
+music.onTune=(name,blurb)=>stage.card('♫ '+name,blurb,3)
+const radio={dial:music.dial,blurb:i=>i>1?airwaves[i-2].blurb:i?'Effects only':'Sound off',get mode(){return music.mode},tune:music.tune}
 const ruins=destruction({S,group,box,cyl,ball,batch,sign,vehicles,patrol,jobs,rescue,car,music,store:cityStore})
 const crews=responders({S,group,box,ball,vehicles,people:updatePeople,ruins,jobs,blocked,music})
 const sagaUI=family({jobs,city:ruins,store:cityStore,$,clearInput,car,dog})
@@ -507,7 +545,7 @@ updatePeople.onInjury=w=>{
  if(Math.random()<.6)loot.drop('cash',q.x,q.z,wad())
  if(Math.random()<.4)talk.react('hit',q,1.8)
 }
-debris.onBlast=(p,bike)=>{stats.add('wrecks');rush?.add('wrecks');ruins.explosion(p);updatePeople.scatter(p);if(!drive&&!air.active&&!boat.active&&dog.position.distanceTo(p)<(bike?3:5))rescue.hurt(45)}
+debris.onBlast=(p,bike)=>{stats.add('wrecks');rush?.add('wrecks');blastClock=25;if(++blasts>2)news.report('wrecks',{count:blasts,place:placeName(p.x,p.z)});ruins.explosion(p);updatePeople.scatter(p);if(!drive&&!air.active&&!boat.active&&dog.position.distanceTo(p)<(bike?3:5))rescue.hurt(45)}
 const rooms=interiors({gallery:()=>phone.gallery().map(name=>({name,build:()=>vehicles.display(models.find(m=>m.name===name),jobs.paint(name)),paint:jobs.paint(name)})),S,R,C,dog,body,head,tail,legs,group,box,cyl,ball,sign,batch,blocked,white,dark,glass})
 const rail=railway({S,C,dog,group,box,cyl,sign,batch,white,dark,gold,glass})
 for(const stop of railStops)blocks.push([stop.x,stop.z+1.1,1.8,.74])
@@ -548,6 +586,7 @@ const completion=()=>progress([
  ['Rival courts',sceneEvents.held,sceneEvents.turf.length,6],
  ['Stunt ramps',stats.count('ramps'),jumps.length,6],
  ['Frenzies',stats.count('frenzies'),frenzies.length,8],
+ ['Lost balls',stats.count('balls'),balls.length,8],
  ['Places discovered',stats.count('places'),atlasNames().length,10],
  ['Car collection',jobs.collection.length,models.length,12],
  ['Property',phone.properties,phone.estate,8],
@@ -587,7 +626,7 @@ function applyCheat({code,on,ride}){
  else if(word==='SQUIRREL')updatePeople.scatter(drive?car.position:dog.position)
  return code.name+(code.toggle?on?' · On':' · Off':'')
 }
-const phone=mobile({hustles,stats,completion,applyCheat,crews,sagaUI,photo:photos.open,patrol,surrender(){
+const phone=mobile({radio,news,hustles,stats,completion,applyCheat,crews,sagaUI,photo:photos.open,patrol,surrender(){
  if(air.active||boat.active||drive&&abs(v)>1||tricks.flying)return false
  surrendered=true;return true
 },boat,renderer:R,pack,city,$,clearInput,jobs,vehicles,arms,style,lighting,rooms,quality(level){
@@ -633,6 +672,7 @@ if(e.code==='KeyM'&&!e.repeat){jobs.toggle();return}
 if(jobs.paused)return
 if(e.code==='KeyJ'&&!e.repeat){if(!patrol.wanted&&jobs.retry())music.note(620,.2,.12);return}
 if(e.code==='KeyB'&&!e.repeat){if(drive||cab.state!=='idle')toggleFares();return}
+if(e.code==='KeyN'&&!e.repeat){music.tune(music.mode+1);return}
 if(!drive&&!air.active&&!boat.active&&!e.repeat)attacks.press(e.code)
 keys[e.code]=1;if(e.repeat)return
 if(e.code==='KeyR'){endFares();failRush();city.clear();rescue.reset();sceneEvents.reset();clearInput();jobs.cancel('Free roam');patrol.stop();air.reset();boat.reset();reset();tricks.clear()}
@@ -806,7 +846,7 @@ const elapsed=max(0,min(.08,(now-prev)/1000))
 const shot=jumpShot(elapsed,drive&&!drag&&!view&&!reduceMotion&&phone.stuntCam&&!jobs.onJob&&!patrol.wanted,tricks.flying)
 let dt=elapsed*(arms.paused?.1:shot.scale)*(fall?.3:1);prev=now
 stats.tick(elapsed);stage.tick(elapsed)
-if(heat&&!patrol.wanted&&$('heat').textContent==='ESCAPED')stats.add('escapes')
+if(heat&&!patrol.wanted&&$('heat').textContent==='ESCAPED'){stats.add('escapes');if(heat>1)news.report('escape',{stars:heat,place:hereName()})}
 heat=patrol.level;stats.peak('stars',heat)
 if(fall)clearInput()
 if(rooms.active){
@@ -961,7 +1001,7 @@ $('cover').hidden=!covered
 if(!boating)rescue.tick(dt,p,drive,v,time)
 if(!fall&&(surrendered||rescue.dead||patrol.update(dt,p,riding,riding?speed:Math.hypot(dx,dz),updatePeople.officerDistance))){
  fall={dead:rescue.dead,left:surrendered&&!rescue.dead?0:1.5}
- stats.add(fall.dead?'knockouts':'busts')
+ stats.add(fall.dead?'knockouts':'busts');news.report(fall.dead?'vet':'collared',{place:hereName()})
  if(fall.left){
   stage.show(fall.dead?'dead':'busted',fall.dead?'DOG TIRED':'COLLARED',fall.dead?'Next stop · Bay Hospital':'Next stop · Bay County Lockup',2.5)
   R.domElement.style.filter='grayscale(.9) contrast(1.06)';$('ui').classList.add('fallen')
@@ -987,7 +1027,7 @@ if(fall&&(fall.left-=elapsed)<=0){
 const visit=fall?null:wash.tick(dt,time,car.position,drive,v,{level:patrol.level,seen:patrol.seen,cash:jobs.cash,damage:vehicles.damaged})
 if(visit?.paid){
  jobs.spend(visit.paid);vehicles.paint(nextPaint(vehicles.color));vehicles.repair()
- if(visit.cleared)patrol.stop('RESPRAYED')
+ if(visit.cleared){patrol.stop('RESPRAYED');news.report('respray')}
  stats.add('resprays');music.note(700,.3,.13,'sine',1.6)
  stage.show('bonus','FRESH COAT',(visit.cleared?'Heat lost · ':'Good as new · ')+'$'+visit.paid,2.2)
  jobs.toast('Wag & Wax · -$'+visit.paid)
@@ -1045,7 +1085,7 @@ C.position.lerp(goal,now<100||!C.position.length()?1:1-Math.exp(-dt*10));C.lookA
 visuals.update(qualityMode==='Low',lighting.night||0)
 C.updateMatrixWorld();attacks.update(dt,riding,keys)
 sun.position.copy(focus).add(new V(-32,46,19));sun.target.position.copy(focus)
-sceneEvents.tick(dt,p,!riding);jobs.update(dt,p,drive,time,speed);hustleTick(dt,elapsed,p);map(p)
+sceneEvents.tick(dt,p,!riding);jobs.update(dt,p,drive,time,speed);hustleTick(dt,elapsed,p);noseTick(dt,p);map(p)
 let {x,z}=p
 const ashore=!boating&&!afloat(x,z)
 const street=!boating&&afloat(x,z)?(drive?'Bay crossing':'Swimming'):boating&&!(x>355&&x<550&&z>105||x>405&&x<495&&z>55)?(boat.jet?'Ripple · Jet ski':'Salty · Speedboat'):placeName(x,z)

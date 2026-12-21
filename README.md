@@ -8,6 +8,16 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 5.2 · Secrets and Airwaves
+
+Thirty lost tennis balls are hidden in quiet corners from Lighthouse Beach to Motorsport Park. They never show on the radar. A scent meter beside your health reads Faint, Warm or Hot as you close in. Each ball pays $100. Every fifth pays a bonus, every tenth also refills weapons, health and armour, and the last one pays $10,000. Phone → Hustles → Ask your nose names the district of the nearest ball. Found balls are saved and count towards completion.
+
+The radio dial now has five stations: Radio 88, East FM, Howl 101, Low Tide and Kennel Klassics. Phone → Radio lets you pick one directly. On a keyboard, press N to step along the dial. The station name pops up when you change it on the street.
+
+Bay News reports what you just did a few seconds later: escapes, arrests, frenzies, long cab shifts, big jumps, pile-ups and finished jobs. Phone → City keeps the last five headlines.
+
+Run `node secrets-test.cjs` for the ball, scent, news, radio and save checks.
+
 ### 5.1 · Side Hustles
 
 Hijack any Cab, then tap FARES or press B. Stop beside the waving passenger, drive to the drop-off before the meter runs out and stop again. A fare pays $20 plus 30 cents a metre, a tip for the seconds left and $10 for each fare in a row. Every fifth fare in a row adds $200. A battered cab loses the tip. Tap END, leave the cab or start a job to clock off. Phone → Hustles → Find a cab sets a waypoint to the nearest one.
@@ -164,7 +174,7 @@ Buy businesses for income every two minutes outdoors. The two homes have separat
 
 **Reputation** increases with each different job completed. At four points, bounty hunters start tracking you on foot. Police dismount, send dogs at two stars and field tactical officers at three. Collect red health, blue armour and gold ammo pickups. Arrest takes you to police HQ. Losing all health sends you to Bay Hospital.
 
-**Controls** · Tap Lock or press **T** to hold the current target while in view and range. In Settings, switch between analogue steering and arrow buttons, adjust camera sensitivity, or change graphics quality and weather. Tap Time for sunset or night. Tap Radio to cycle through sound effects, the driving station Radio 88, East FM and mute. East FM also plays while walking.
+**Controls** · Tap Lock or press **T** to hold the current target while in view and range. In Settings, switch between analogue steering and arrow buttons, adjust camera sensitivity, or change graphics quality and weather. Tap Time for sunset or night. Tap Radio to choose mute, sound effects or a station. Radio 88 plays in vehicles. The other stations also play while walking.
 
 **Driving** · Look for the Apex and Rumble along Ocean Drive. Motor Mile has those cars plus the Mammoth truck and Spectre supercar. Hold Shift or N₂O while accelerating for nitrous. Press **C** or tap Cam to cycle chase, distant, bonnet and cinematic views. Use **Phone → Garage** to customise rims, spoilers and underglow or race Roxy and Nova in Midnight Circuit. Rivals steer around traffic and use ghost contact. Beat the leader back to the line in 45 seconds for $1,800.
 
@@ -303,5 +313,6 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | `chaos-test.cjs` | Street directions, riding, siren, wrecks, shop alarms, turf payouts and reloads |
 | `legend-test.cjs` | Phone cheats and stats, clean and wanted resprays, result banners, ramp bonus and the hospital bill |
 | `hustle-test.cjs` | Touch cab shift, fare payout, vehicle and foot frenzies, loose cash, doughnut bribes and the Hustles list |
+| `secrets-test.cjs` | Scent meter, lost-ball rewards and saves, Bay News timing, the phone radio list and the N key |
 
 Browser checks for missions and Crime & Chaos use shortcuts for travel, timers and encounter setup. The simulation tests separately check rival attacks, shop interruptions, spike avoidance, road access, sailing and vehicle handling.
