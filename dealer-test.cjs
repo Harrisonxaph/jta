@@ -25,7 +25,8 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
   const app=name=>p.locator('#apps button').filter({hasText:name}).first().tap()
   await p.waitForSelector('#loading',{state:'detached'})
   const browse=async()=>{await p.tap('#phone');await app('Garage');await app('Motor Mile Motors')}
-  await browse();await app('Bigfoot');await app('Buy Bigfoot')
+  // The live auction row names its lot too, and one minute in sixteen that lot is Bigfoot: pick the catalogue row.
+  await browse();await p.locator('#apps button').filter({hasText:'Bigfoot',hasNotText:'Live auction'}).first().tap();await app('Buy Bigfoot')
   assert.match(await p.textContent('#phoneMsg'),/Need/)
   await snap('bigfoot')
   await p.evaluate(()=>{testBay.jobs.earn(10000);Date.now=()=>50000})

@@ -66,6 +66,10 @@ export function soundtrack($){
  function silence(){if(ctx)master.gain.setTargetAtTime(0,ctx.currentTime,.015)}
  window.addEventListener('blur',silence)
  document.addEventListener('visibilitychange',silence)
+ // A phone suspends the sound when the game goes to the background; the next touch or return brings it back.
+ const revive=()=>{if(ctx&&ctx.state!=='running'&&!document.hidden)ctx.resume().catch(()=>{})}
+ window.addEventListener('pointerdown',revive,{passive:true})
+ document.addEventListener('visibilitychange',revive)
  function update(drive,v,wanted,paused){
   if(!ctx)return
   if(!mode||paused||document.hidden){silence();return}

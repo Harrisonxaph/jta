@@ -8,6 +8,18 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 5.12 · Home Screen app
+
+The game now runs as a full-screen app from the iPhone Home Screen. Open the site in Safari, tap Share, then Add to Home Screen. It gets its own icon of the terrier on the beach and the name Barkside Bay, and it opens with no address bar or toolbar. Phone → Settings shows the same tip at the top while you are still in Safari.
+
+The picture runs edge to edge, and every control, the phone, the map and jobs menu and every other dialog keeps clear of the notch, the Dynamic Island and the home bar, held upright or on its side. Turning the phone re-fits the picture, and it is checked again a moment later because iOS can report the old size at first.
+
+The screen stays awake while you play. Sound comes back after a call or a trip to another app, and your rap sheet is saved the moment you leave. Once the app has been opened one time with a connection it keeps its own copy of the game, so it also starts on a train or a plane. It always tries the site first, so new releases still arrive as soon as you are online.
+
+Saves in the Home Screen app are separate from saves in Safari. That is how iOS treats every Home Screen app, so pick one and keep playing there.
+
+Run `node fit-test.cjs` for the Home Screen tag, safe-area, phone and menu reach, re-fit, save-on-exit, install-tip, app-copy and offline-start checks.
+
 ### 5.11 · Dog Dash
 
 Five sprint courses on foot. Look for a blue paw pad under a chequered flag: on the beach at Lighthouse Beach, in the Fish Market, by the big wheel at Wonder Pier, in Sunset Commons and on the Casino Strip. Step on the pad and the gates appear. The clock waits until you leave the pad, so line up first, then hold Shift or RUN and go.
@@ -418,5 +430,6 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | `hail-test.cjs` | Nineteen ranks on real road stops with dry pavement beside them, the phone list and fares, no ride without the money or to the rank underfoot, a fade that blocks input, the fare taken on arrival, the camera set over the road, refusals when wanted, driving, on a job or swimming, an affordable cross-map ride that makes the news, a collar that cancels the ride and saved tallies |
 | `slots-test.cjs` | The Hustles pointer, a prompt that offers the slots only at the casino's back wall, a refused spin without money, the daily free spin, three stakes, a miss, a jackpot that makes the news, keyboard play, leaving mid-spin, other venues without slots, saved tallies and a panel that fits small landscape and portrait phones |
 | `dash-test.cjs` | Five courses with every half metre of every leg on open dry ground, the passer-by hint, a pad that readies a run and holds the clock until the dog leaves, gates in order with a gold finish, a Gold run that pays all three medals once, slower laps that pay nothing more, runs ended by wandering off, a car, a bounty, R, the phone and a collar, refusals on a job or with ZOOMIES on, a Bronze on a second course, the Hustles list and records saved across a reload |
+| `fit-test.cjs` | The Home Screen app tags, name and icon links; every HUD control and every dialog inside the safe area on nine iPhone screens from the smallest to the largest, both ways up, with the picture filling the screen at the right shape; the phone, its Close and Back buttons, its last app, the menu and Resume all in reach; the install tip at the top of Settings in Safari and absent in the app; a squashed picture put right after a turn, a page show, a viewport change, a return to the game and a late check; the rap sheet saved on the way out; the manifest and four icons served; the app copy holding six files and the game starting from it with the site switched off, without console errors |
 
 Browser checks for missions and Crime & Chaos use shortcuts for travel, timers and encounter setup. The simulation tests separately check rival attacks, shop interruptions, spike avoidance, road access, sailing and vehicle handling.

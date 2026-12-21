@@ -56,6 +56,7 @@ import {cabinet,purse as trophyPurse} from './awards.js'
 import {sausageRun,pitches,footing,seconds as meatSeconds,heat as meatHeat} from './snatch.js'
 import {ranks,kerbs,board,refusal,trip} from './hail.js'
 import * as dashKit from './dash.js'
+import {fit} from './fit.js'
 import {combat} from './combat.js'
 import {pedestrians} from "./people.js"
 import {town} from './town.js'
@@ -1242,7 +1243,7 @@ const trophyCase={
   return {taken,cash}
  }
 }
-const phone=mobile({radio,news,hustles,taxi,trophies:trophyCase,stats,completion,applyCheat,crews,sagaUI,photo:photos.open,patrol,surrender(){
+const phone=mobile({radio,news,hustles,taxi,install:()=>fitted.tip,trophies:trophyCase,stats,completion,applyCheat,crews,sagaUI,photo:photos.open,patrol,surrender(){
  if(air.active||boat.active||drive&&abs(v)>1||tricks.flying)return false
  surrendered=true;return true
 },boat,renderer:R,pack,city,$,clearInput,jobs,vehicles,arms,style,lighting,rooms,quality(level){
@@ -1376,8 +1377,10 @@ for(let button of document.querySelectorAll('#pad button,footer')){
 function clearInput(){attacks.clear();held.clear();keys={};drag=false;releaseStick()}
 onblur=clearInput
 addEventListener('pagehide',clearInput)
-document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();stats.save()}})
 addEventListener('orientationchange',clearInput)
+// Fit the canvas again after a turn, a return from the background or a Home Screen launch.
+const fitted=fit({resize:onresize,stale:()=>R.domElement.style.width!==innerWidth+'px'||R.domElement.style.height!==innerHeight+'px'})
 R.domElement.onpointerdown=e=>{if(drag)return;R.domElement.setPointerCapture(lookId=e.pointerId);lastX=e.clientX;drag=true}
 R.domElement.onpointerup=R.domElement.onpointercancel=R.domElement.onlostpointercapture=e=>{if(lookId===e.pointerId)drag=false}
 R.domElement.onpointermove=e=>{if(drag&&e.pointerId===lookId){orbit-=(e.clientX-lastX)*.009*phone.sensitivity;lastX=e.clientX}}

@@ -10,7 +10,7 @@ import {regions,sprint} from './beyond.js'
 import {streetRace} from './motor.js'
 import {codes,cheatBook} from './cheats.js'
 import {sheet,format} from './record.js'
-export function mobile({radio,news,hustles,taxi,trophies,stats,completion,applyCheat,crews,sagaUI,photo,surrender,patrol,boat,renderer,pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
+export function mobile({radio,news,hustles,taxi,install=()=>'',trophies,stats,completion,applyCheat,crews,sagaUI,photo,surrender,patrol,boat,renderer,pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
  let data={}
  try{data=JSON.parse(localStorage.getItem('bay-phone'))||{}}catch{}
  const owned=data.owned ??= {},storage=data.storage ??= {}
@@ -228,6 +228,7 @@ export function mobile({radio,news,hustles,taxi,trophies,stats,completion,applyC
     options.forEach((name,i)=>item('✦',name,style[key]===name?'Wearing':'Equip',()=>buy(name,i?cost:0,()=>style[key]=name),!i||owned[name]?'✓':'$'+cost))
    }
   }else{
+   if(install())label(install())
    cycle('☂','Weather','weather',weatherOptions,lighting)
    cycle('◈','Graphics','quality',['Balanced','Low','High'])
    cycle('▶','Jump camera','jumpCamera',['Standard','Cinematic'])

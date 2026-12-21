@@ -1,4 +1,5 @@
-<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>Grand Theft Terrier · Barkside Bay</title><style>
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Barkside Bay"><meta name="theme-color" content="#102338"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><title>Grand Theft Terrier · Barkside Bay</title><style>
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 @font-face{font-family:B;src:url(data:font/woff2;base64,FONT)}
 body{margin:0;overflow:hidden;background:#74d7ff;color:white;font:24px B;user-select:none}
 #ui{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 3px 4px #12283d66)}

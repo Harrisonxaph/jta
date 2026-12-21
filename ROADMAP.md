@@ -150,6 +150,12 @@
 - [x] Bronze, Silver and Gold times with one-off medal pay, saved best times and a clock that waits on the pad
 - [x] A Hustles list with waypoints, rap-sheet tallies, a rating bonus for each medal and a Gold news wire
 
+## 5.12 · Home Screen app
+
+- [x] Home Screen app tags, name, manifest and an icon rendered from the game, with an install tip for Safari players
+- [x] Every dialog kept inside the safe area beside the HUD, with the picture re-fitted after a turn or a return to the game
+- [x] Screen kept awake, sound revived after an interruption, the rap sheet saved on exit and an offline copy that always tries the site first
+
 ## Release process
 
 1. Preserve existing save keys and append new job and vehicle indices. Add migration tests when schemas change.

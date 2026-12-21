@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm run build && mkdir -p public && cp index.html THIRD_PARTY_LICENSES.txt public/",
+  "buildCommand": "npm run build && mkdir -p public && cp index.html THIRD_PARTY_LICENSES.txt manifest.webmanifest sw.js favicon.ico icon-180.png icon-192.png icon-512.png public/",
   "outputDirectory": "public",
   "git": { "deploymentEnabled": { "gh-pages": false } }
 }
