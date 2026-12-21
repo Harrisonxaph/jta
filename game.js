@@ -1,3 +1,4 @@
+import {saves} from './persistence.js'
 import {ledger,progress} from './record.js'
 import {fanfare} from './fanfare.js'
 import {respray,nextPaint,washes} from './respray.js'
@@ -340,8 +341,10 @@ const boat=marina({S,dog,car,vehicles,group,box,cyl,rod,sign,blocked,jobs,white,
 const don=boss({S,group,box,ball,cyl,batch,sign,R,$,jobs,clearInput,patrol})
 const sceneEvents=streets({S,people:updatePeople,patrol,vehicles,blocked,jobs,music,$})
 const rescue=response({S,group,box,cyl,batch,sign,people:updatePeople,patrol,blocked,vehicles,jobs,arms,music,$,rep:()=>jobs.rep})
-let cityStore
-try{cityStore=localStorage}catch{}
+const cityStore=saves
+setInterval(saves.retry,10000)
+addEventListener("pagehide",saves.retry)
+document.addEventListener("visibilitychange",saves.retry)
 const stats=ledger(cityStore),stage=fanfare($,music.note)
 addEventListener('pagehide',stats.save)
 jobs.onMoney=amount=>stats.add(amount>0?'earned':'spent',abs(amount))
@@ -1471,6 +1474,9 @@ function drawScene(){
  R.render(S,C)
 }
 function frame(now){
+ // Skip extra ProMotion callbacks on battery-sensitive modes. Keep elapsed time for physics.
+ if(document.hidden){prev=now;requestAnimationFrame(frame);return}
+ if(touchDevice&&qualityMode!=='High'&&now-prev<12){requestAnimationFrame(frame);return}
 const boating=boat.active,riding=drive||boating
 if(air.active||rooms.active||rail.active)$('cover').hidden=true
 const paused=sagaUI.paused||photos.active||jail.paused||pack.paused||jobs.paused||don.paused||phone.paused

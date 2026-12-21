@@ -1,3 +1,4 @@
+import {saves} from './persistence.js'
 import {Mesh,MeshBasicMaterial,RingGeometry} from 'three'
 
 export const weapons=[
@@ -57,14 +58,14 @@ export function weaponModel(parent,i,{group,box}){
 
 export function arsenal({S,group,box,batch,$,clearInput,note,blocked,onLoot}){
  let saved
- try{saved=JSON.parse(localStorage.getItem('bay-arms'))}catch{}
+ try{saved=JSON.parse(saves.getItem('bay-arms'))}catch{}
  const bag=inventory(saved),menu=$('armory'),button=$('weapon'),drops=[]
  let pickupTime=0,serial=0
  function refresh(){
   const w=weapons[bag.slot]
   button.innerHTML=icon(w)+'<span>'+w.short+' · '+(bag.slot?bag.ammo[bag.slot]:'∞')+'</span>'
   button.title='Weapons (Q) · '+w.name
-  try{localStorage.setItem('bay-arms',JSON.stringify({ammo:bag.ammo,slot:bag.slot}))}catch{}
+  try{saves.setItem('bay-arms',JSON.stringify({ammo:bag.ammo,slot:bag.slot}))}catch{}
  }
  function notify(text){$('pickup').textContent=text;pickupTime=2.5}
  function select(i){

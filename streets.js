@@ -1,3 +1,4 @@
+import {saves} from './persistence.js'
 import {Mesh,MeshBasicMaterial,RingGeometry} from 'three'
 import {crews,shops} from './downtown.js'
 import {stations} from './response.js'
@@ -13,7 +14,7 @@ export function streets({S,people,patrol,vehicles,blocked,jobs,music,$}){
  }
  let won=[]
  try{
-  const data=JSON.parse(localStorage.getItem('bay-turf'))
+  const data=JSON.parse(saves.getItem('bay-turf'))
   if(Array.isArray(data))won=crews.map(c=>c.name).filter(n=>data.includes(n))
  }catch{}
  const tills=shops.map(s=>({...s,cool:0,ring:ring(s,1.8,0x50ffae)}))
@@ -37,8 +38,8 @@ export function streets({S,people,patrol,vehicles,blocked,jobs,music,$}){
  let raid=null,peace=240,sent=0,next=0
  function saveTurf(){
   try{
-   localStorage.setItem('bay-turf',JSON.stringify(won))
-   localStorage.setItem('bay-raid',JSON.stringify({name:raid?.name,left:raid?.left,next,sent,peace}))
+   saves.setItem('bay-turf',JSON.stringify(won))
+   saves.setItem('bay-raid',JSON.stringify({name:raid?.name,left:raid?.left,next,sent,peace}))
   }catch{}
  }
  function invade(a,seconds=100){
@@ -46,7 +47,7 @@ export function streets({S,people,patrol,vehicles,blocked,jobs,music,$}){
   a.ring.material.color.set(0xff841e);guardsFor(a)
  }
  try{
-  const state=JSON.parse(localStorage.getItem('bay-raid'))
+  const state=JSON.parse(saves.getItem('bay-raid'))
   if(state){
    next=state.next||0;sent=state.sent||0;peace=state.peace??240
    const area=turf.find(a=>a.owned&&a.name===state.name)

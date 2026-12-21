@@ -153,13 +153,13 @@ const png=file=>{const b=readFileSync(file);assert.equal(b.toString('latin1',1,4
   assert(skipped);assert.equal(opened[0],'bay-v1')
   for(const file of ['./','manifest.webmanifest','favicon.ico','icon-180.png','icon-192.png','icon-512.png'])assert(shelf.has(key(file)),file)
   handlers.activate({waitUntil(p){waited=p}});await waited;assert(claimed)
-  const ask=(url,{method='GET',mode='navigate'}={})=>{let answer;handlers.fetch({request:{method,url,mode},respondWith(p){answer=p}});return answer}
+  const ask=(url,{method='GET',mode='navigate'}={})=>{let answer;handlers.fetch({request:{method,url,mode},waitUntil(p){waited=p},respondWith(p){answer=p}});return answer}
   // Online, the network's answer is used and kept for later.
   globalThis.fetch=async()=>new Response('fresh game')
   assert.equal(await (await ask(origin+'/')).text(),'fresh game');await tick();assert.equal(shelf.get(origin+'/'),'fresh game','the newest copy is kept')
-  // A failed answer from the site is passed on but never saved over a good copy.
+  // Server errors fall back only for navigation.
   globalThis.fetch=async()=>new Response('server trouble',{status:503})
-  assert.equal((await ask(origin+'/')).status,503);await tick();assert.equal(shelf.get(origin+'/'),'fresh game')
+  assert.equal(await (await ask(origin+'/')).text(),'fresh game');assert.equal((await ask(origin+'/icon-192.png',{mode:'no-cors'})).status,503);await tick();assert.equal(shelf.get(origin+'/'),'fresh game')
   // Offline, the saved copy starts the game, whatever was added to the address.
   globalThis.fetch=async()=>{throw new TypeError('offline')}
   assert.equal(await (await ask(origin+'/')).text(),'fresh game')
@@ -177,3 +177,23 @@ const png=file=>{const b=readFileSync(file);assert.equal(b.toString('latin1',1,4
  }finally{globalThis.setTimeout=realTimer;globalThis.fetch=realFetch;delete globalThis.self;delete globalThis.caches}
 }
 console.log('fit: devices, Home Screen app, re-fit, wake lock, page tags, manifest, icons, deploy and offline copy pass')
+
+import {resilientStore} from './persistence.js'
+{
+ const writes=new Map(),warnings=[]
+ let full=true
+ const store=resilientStore(()=>({
+  setItem(k,v){if(full)throw new Error('quota');writes.set(k,v)},
+  getItem:k=>writes.get(k)
+ }),failed=>warnings.push(failed))
+ store.setItem('cash','30')
+ store.setItem('stats','1')
+ store.retry()
+ store.setItem('cash','42')
+ assert.equal(store.getItem('cash'),'42')
+ full=false
+ store.setItem('stats','2')
+ store.retry()
+ assert.deepEqual([...writes],[['stats','2'],['cash','42']])
+ assert.deepEqual(warnings,[true,false])
+}

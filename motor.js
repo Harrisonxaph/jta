@@ -1,3 +1,4 @@
+import {saves} from './persistence.js'
 import {
  AddOperation, AdditiveBlending, BufferGeometry, CubeTexture, DataTexture,
  Float32BufferAttribute, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial,
@@ -251,7 +252,7 @@ const colors={rims:[0,0xffbe34,0x24263a,0xf8f5ed],glow:[0,0x18ddff,0xff238b,0x84
 export function garage(){
  let saved={}
  try{
-  const data=JSON.parse(localStorage.getItem('bay-motors'))
+  const data=JSON.parse(saves.getItem('bay-motors'))
   if(data&&typeof data==='object'&&!Array.isArray(data))saved=data
  }catch{}
  function get(model){
@@ -274,7 +275,7 @@ export function garage(){
    const config=get(model)
    config[key]=(config[key]+1)%options[key].length
    saved[model]=config
-   try{localStorage.setItem('bay-motors',JSON.stringify(saved))}catch{}
+   try{saves.setItem('bay-motors',JSON.stringify(saved))}catch{}
    return true
   }
  }

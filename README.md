@@ -8,6 +8,10 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 5.14 · iPhone refinements
+
+Short landscape screens have separate space for speed, horn and phone controls. Balanced and Low skip extra high-refresh frames. Open the installed game online once to cache it for outages. If storage fills up, keep the game open and free space. The warning clears when pending saves are written. Closing the app before then can lose unsaved progress.
+
 ### 5.13 · Daily errands
 
 Three errands a day, one for getting about, one for trouble and one for a hustle: fly 3 km, sound the horn 10 times, pick up $100 of loose cash, and twenty more that come round in turn. Phone → Errands lists today's three with your progress and what each pays.

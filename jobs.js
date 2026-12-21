@@ -1,3 +1,4 @@
+import {saves} from './persistence.js'
 import {afloat} from './roam.js'
 import {saga} from './dogfather.js'
 import {shifts,shift} from './dispatch.js'
@@ -97,7 +98,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,travel=blocked,
  const collection={Roadster:models[0].color},best={}
  let starter='Roadster',last=null
  try{
-  const saved=JSON.parse(localStorage.getItem('bay-save'))
+  const saved=JSON.parse(saves.getItem('bay-save'))
   if(saved){
    cash=saved.cash||0;done=Array.isArray(saved.done)?saved.done:[];turbo=!!saved.turbo
    for(const {name} of models)if(Number.isInteger(saved.collection?.[name]))collection[name]=saved.collection[name]
@@ -109,7 +110,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,travel=blocked,
   }
  }catch{}
  function save(){
-  try{localStorage.setItem('bay-save',JSON.stringify({cash,done,turbo,collection,starter,best}))}catch{}
+  try{saves.setItem('bay-save',JSON.stringify({cash,done,turbo,collection,starter,best}))}catch{}
  }
  function toast(text){message=text;ttl=3.2}
  function earn(amount){cash+=amount;save();toast('+$'+amount);api.onMoney?.(amount)}

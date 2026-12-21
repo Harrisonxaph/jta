@@ -1,3 +1,4 @@
+import {saves} from './persistence.js'
 // Lucky Bone slots at the Lucky Star Casino: three reels, fixed odds and a house edge.
 export const glyphs={bone:'🦴',seven:'7',star:'★',bell:'🔔',paw:'🐾',ball:'🎾'}
 export const names={bone:'bones',seven:'sevens',star:'stars',bell:'bells',paw:'paws',ball:'balls'}
@@ -45,7 +46,7 @@ export function machine({$,jobs,stats,music,news,clearInput,random=Math.random,t
  let spent=null
  const freeReady=()=>{
   let last=spent
-  try{last=(store||localStorage).getItem('bay-luck')??spent}catch{}
+  try{last=(store||saves).getItem('bay-luck')??spent}catch{}
   return last!==today()
  }
  function render(){
@@ -66,7 +67,7 @@ export function machine({$,jobs,stats,music,news,clearInput,random=Math.random,t
   if(busy)return
   const result=play({stake,free,cash:jobs.cash,random})
   if(result.error){msg.textContent=result.error;msg.className='';return}
-  if(free){spent=today();try{(store||localStorage).setItem('bay-luck',spent)}catch{}}
+  if(free){spent=today();try{(store||saves).setItem('bay-luck',spent)}catch{}}
   if(result.net>0)jobs.earn(result.net);else if(result.net<0)jobs.spend(-result.net)
   stats.add('spins');if(!free)stats.add('slotStaked',result.stake)
   if(result.paid){stats.add('slotWon',result.paid);stats.peak('slotBest',result.paid)}

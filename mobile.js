@@ -1,3 +1,4 @@
+import {saves} from './persistence.js'
 import {shifts} from './dispatch.js'
 import {strip} from './runway.js'
 import {dealer,studio} from './dealer.js'
@@ -12,11 +13,11 @@ import {codes,cheatBook} from './cheats.js'
 import {sheet,format} from './record.js'
 export function mobile({radio,news,hustles,taxi,install=()=>'',trophies,errands,stats,completion,applyCheat,crews,sagaUI,photo,surrender,patrol,boat,renderer,pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
  let data={}
- try{data=JSON.parse(localStorage.getItem('bay-phone'))||{}}catch{}
+ try{data=JSON.parse(saves.getItem('bay-phone'))||{}}catch{}
  const owned=data.owned ??= {},storage=data.storage ??= {}
  const panel=$('mobile'),list=$('apps')
  let view='Home',elapsed=0
- const save=()=>{try{localStorage.setItem('bay-phone',JSON.stringify(data))}catch{}}
+ const save=()=>{try{saves.setItem('bay-phone',JSON.stringify(data))}catch{}}
  const book=cheatBook(data.cheats)
  function cheat(text){
   const result=book.enter(text)

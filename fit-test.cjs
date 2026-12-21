@@ -19,6 +19,24 @@ const phones=[
  try{
   // Part one: Safari on an iPhone, before the game is on the Home Screen.
   const context=await browser.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true,userAgent:iphone})
+  // Safari toolbars reduce landscape height even when the device itself is taller.
+  const hud=await context.newPage(),screen=await context.newCDPSession(hud)
+  await hud.setContent(fs.readFileSync('index.html','utf8').split('<script>')[0])
+  for(const [width,height,left,bottom] of [[844,320,47,21],[667,300,0,0]]){
+   await screen.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,right:left,bottom,left}})
+   await hud.setViewportSize({width,height})
+   const overlaps=await hud.evaluate(()=>{
+    const el=id=>document.getElementById(id)
+    for(const id of ['ui','pad'])el(id).classList.add('driving')
+    el('speed').hidden=false
+    el('speed').textContent='105 KM/H'
+    el('jobs').textContent='JOBS · $125000'
+    const items=[...document.querySelectorAll('#phone,#jobs,#speed,#pad button')].map(e=>[e.id||e.className,e.getBoundingClientRect()]).filter(([,r])=>r.width&&r.height)
+    return items.flatMap(([name,a],i)=>items.slice(i+1).filter(([,b])=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom).map(([other])=>[name,other]))
+   })
+   assert.deepEqual(overlaps,[],width+' driving controls')
+  }
+  await hud.close()
   const p=await context.newPage();p.setDefaultTimeout(65000);listen(p)
   const cdp=await context.newCDPSession(p)
   const code=fs.readFileSync('game.js','utf8').replaceAll('requestAnimationFrame(frame)','void 0')+`

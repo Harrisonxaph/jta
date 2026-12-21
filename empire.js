@@ -1,3 +1,4 @@
+import {saves} from './persistence.js'
 import {escort} from './escort.js'
 import {Vector3} from 'three'
 
@@ -74,8 +75,7 @@ function companion({S,group,box,ball,cyl,batch},member){
 
 export function empire(options){
  const {dog,car,people,blocked,vehicles,jobs,$,clearInput,streets}=options
- let store
- try{store=localStorage}catch{}
+ const store=saves
  const book=crewBook(store),team=roster.map(m=>companion(options,m))
  const panel=$('reel')
  let pilot=false,leg=null

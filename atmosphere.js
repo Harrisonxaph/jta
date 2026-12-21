@@ -1,3 +1,4 @@
+import {saves} from './persistence.js'
 import * as T from 'three'
 
 export const weatherOptions=['Clear','Rain','Fog','Storm','Auto']
@@ -8,7 +9,7 @@ function preference(target,key,choices,onChange){
  let current=choices[0]
  const id='barkside.'+key
  try{
-  const saved=localStorage.getItem(id)
+  const saved=saves.getItem(id)
   if(choices.includes(saved))current=saved
  }catch{}
  Object.defineProperty(target,key,{
@@ -16,7 +17,7 @@ function preference(target,key,choices,onChange){
   set:value=>{
    if(!choices.includes(value))return
    current=value;onChange?.(current)
-   try{localStorage.setItem(id,value)}catch{}
+   try{saves.setItem(id,value)}catch{}
   }
  })
  onChange?.(current)
