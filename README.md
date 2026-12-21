@@ -8,6 +8,16 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 5.8 · Sausage Run
+
+Six butcher’s stalls have opened along the pavements, each with a string of sausages hanging at the front. Walk up to one and press PUNCH, or F on a keyboard, to snatch the string. The butcher shouts, the police are called at once and you start with two stars.
+
+The pack is waiting somewhere between 170 and 400 metres away, and you have 90 seconds to get there on foot, by car, by boat or by air. An orange ring marks the drop on the road and on the radar, and the pill at the top counts down. The fee is $200 plus $10 for every ten metres, so the far drops pay best. Arrive late and the sausages have gone cold. Get collared on the way and they are confiscated.
+
+A robbed stall is sold out for four minutes, then restocks. Red dots on the radar are stalls with sausages, grey ones are sold out. Phone → Hustles shows the count, a waypoint to the nearest stocked stall and a way to drop a string you no longer want. Deliveries, money and strings snatched are on the rap sheet and add to your criminal rating.
+
+Run `node snatch-test.cjs` for the stall, snatch, stars, delivery, cold, confiscated and restock checks.
+
 ### 5.7 · Trophy Cabinet
 
 Thirty trophies are read straight from your rap sheet, so a save that has already driven 50 km or escaped ten pursuits has those waiting. They cover getting around, trouble, money, side hustles and collecting, from Walkies for 5 km on foot to Deep Pockets for $100,000 earned.
@@ -372,5 +382,6 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | `traps-test.cjs` | Speed trap gantries on dry roads, HORN button layout, scattering pedestrians, slow, resting, Bronze and Gold readings, tier payouts, the all-gold jackpot, the completion row and saved records |
 | `alley-test.cjs` | Tin Can Alley on dry lawn, a solid counter that shots cross, pad start on foot only, aim by position, can, gold and duck scoring, bystanders out of the sights, the rope rule, cannon clears, medal bonuses paid once, abandoned rounds and saved records |
 | `awards-test.cjs` | An empty cabinet on a new save, the phone badge, no pay or banner until collected, the first-screen shortcut, single and bulk collection, rating points, the completion row and a shelf that survives a reload |
+| `snatch-test.cjs` | Six stalls on dry pavement with a clear front, solid counters for cars and dogs, the on-foot hint, a snatch that raises two stars, one string at a time, the carried string and the drop ring, a paid delivery, a cold string, a dropped string, sold-out stalls, a confiscated string after a collar, restocking and saved tallies |
 
 Browser checks for missions and Crime & Chaos use shortcuts for travel, timers and encounter setup. The simulation tests separately check rival attacks, shop interruptions, spike avoidance, road access, sailing and vehicle handling.

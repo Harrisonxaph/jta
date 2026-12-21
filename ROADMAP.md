@@ -126,6 +126,12 @@
 - [x] A quiet badge on the phone button and collection from Phone → Stats, one at a time or all together
 - [x] Cash rewards, rating points, a completion row and a progress list sorted nearest first
 
+## 5.8 · Sausage Run
+
+- [x] Six butcher’s stalls where PUNCH snatches a string of sausages and raises two stars at once
+- [x] A 90-second run to a drop 170 to 400 metres away, paid by distance, with cold and confiscated endings
+- [x] Stalls that sell out for four minutes, radar dots, a Hustles entry and rap-sheet tallies
+
 ## Release process
 
 1. Preserve existing save keys and append new job and vehicle indices. Add migration tests when schemas change.

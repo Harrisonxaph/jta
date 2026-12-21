@@ -52,6 +52,7 @@ import {traps,tiers,jackpot,grade,medal,cameras} from './traps.js'
 import {carts,price as treatPrice,rest as treatRest,order,facing,half,hit as cartHit} from './treats.js'
 import {site as lane,round as canRound,stands as canCount,spacing as canGap,seconds as canSeconds,tiers as canTiers,kinds as canKinds,medal as canMedal,grade as canGrade,standX,rowZ,inLane,settle} from './alley.js'
 import {cabinet,purse as trophyPurse} from './awards.js'
+import {sausageRun,pitches,footing,seconds as meatSeconds,heat as meatHeat} from './snatch.js'
 import {combat} from './combat.js'
 import {pedestrians} from "./people.js"
 import {town} from './town.js'
@@ -340,7 +341,7 @@ const stats=ledger(cityStore),stage=fanfare($,music.note)
 addEventListener('pagehide',stats.save)
 jobs.onMoney=amount=>stats.add(amount>0?'earned':'spent',abs(amount))
 jobs.onResult=(kind,name,detail)=>{if(kind==='passed')news.report('job',{name});stage.show(kind,kind==='passed'?'JOB DONE':'JOB FAILED',name+' · '+detail+(kind==='failed'?touchDevice?' · Retry on the phone':' · J to retry':''))}
-jobs.onAccept=job=>{endFares();failRush();endBounty();endCans();stage.card(job.name,job.who?'Call from '+job.who:job.duty?'Dispatch shift':'New job')}
+jobs.onAccept=job=>{endFares();failRush();endBounty();endCans();endMeat();stage.card(job.name,job.who?'Call from '+job.who:job.duty?'Dispatch shift':'New job')}
 tricks.onJump=(metres,launch)=>{
  stats.add('jumps');stats.peak('jump',metres);rush?.add('air')
  if(metres>=24)news.report('stunt',{metres:Math.round(metres),place:hereName()})
@@ -388,7 +389,7 @@ function endFares(reason){
 function toggleFares(){
  if(cab.state!=='idle'){endFares('Off the clock');return}
  if(!inCab()){jobs.toast('Fares need a Cab');return}
- if(jobs.onJob||rush||chase.state!=='idle'||cans.state!=='idle'){jobs.toast('Finish your current job first');return}
+ if(jobs.onJob||rush||chase.state!=='idle'||cans.state!=='idle'||meat.state!=='idle'){jobs.toast('Finish your current job first');return}
  if(!cab.start(car.position.x,car.position.z)){jobs.toast('No fares nearby');return}
  placeRider(cab.goal);jobs.guide(cab.goal,cabLabel)
  stage.card('Bay Cabs','Stop beside the passenger');music.note(660,.2,.12)
@@ -409,7 +410,7 @@ function takePickup(item){
   return true
  }
  const c=item.challenge
- if(rush||jobs.onJob||cab.state!=='idle'||chase.state!=='idle'||cans.state!=='idle')return false
+ if(rush||jobs.onJob||cab.state!=='idle'||chase.state!=='idle'||cans.state!=='idle'||meat.state!=='idle')return false
  if(!!c.foot===drive){
   if(hintCool<=0){hintCool=6;jobs.toast(c.name+(c.foot?' · Collect on foot':' · Collect in a vehicle'))}
   return false
@@ -470,7 +471,7 @@ function hustleTick(dt,elapsed,p){
    rush=null;pill.textContent=''
   }
  }
- $('ui').classList.toggle('hustling',!!rush||chase.state==='hunt'||cans.state==='live')
+ $('ui').classList.toggle('hustling',!!rush||chase.state==='hunt'||cans.state==='live'||meat.state==='run')
  loot.tick(dt,time,p,drive?2.7:1.5,takePickup)
  talk.tick(elapsed)
  if((chat-=dt)<=0){
@@ -508,6 +509,13 @@ const hustles={menu({item,label,route,close}){
   const near=(open.length?open:traps).reduce((a,b)=>Math.hypot(a.at[0]-q.x,a.at[1]-q.z)<=Math.hypot(b.at[0]-q.x,b.at[1]-q.z)?a:b)
   item('➤',open.length?'Nearest open trap':'Nearest speed trap',near.name+' · '+(trapBest(near)?'Best '+trapBest(near)+' km/h'+(medal(trapBest(near))?' · '+medal(trapBest(near)):''):'No pass yet'),()=>route(near.at),'GPS')
  }
+ const runs=stats.get('sausageRuns')
+ label('Sausage runs · '+runs+' delivered · PUNCH a butcher’s stall, then run')
+ if(meat.state==='run')item('■','Drop the sausages','$'+meat.pay+' · '+Math.ceil(meat.left)+' s left',()=>{close();endMeat('Sausages dropped')})
+ else item('➤','Nearest butcher','Red dots on the radar · The police are called at once',()=>{
+  const q=drive?car.position:dog.position
+  route(butchers.reduce((a,b)=>Math.hypot(b.x-q.x,b.z-q.z)<Math.hypot(a.x-q.x,a.z-q.z)?b:a).door)
+ },'GPS')
  const canBest=stats.get('canBest')
  label('Tin Can Alley · Best '+canBest+(canMedal(canBest)?' · '+canMedal(canBest):'')+' · '+canTiers.map(t=>t.name+' '+t.score).join(', '))
  item('➤','Tin Can Alley','Sunset Commons · Step on the pad, shoot cans, spare the duck',()=>route(canPad),'GPS')
@@ -695,7 +703,7 @@ function strike(kind){
 // Returns a reason when a hunt cannot start.
 function startBounty(){
  if(chase.state!=='idle')return 'A bounty is already running'
- if(jobs.onJob||rush||cab.state!=='idle'||cans.state!=='idle')return 'Finish your current job first'
+ if(jobs.onJob||rush||cab.state!=='idle'||cans.state!=='idle'||meat.state!=='idle')return 'Finish your current job first'
  if(air.active||boat.active||rooms.active||rail.active||tricks.flying)return 'Try again on the street'
  const q=drive?car.position:dog.position
  if(!chase.start(q.x,q.z,stats.get('bounties')))return 'No marks nearby'
@@ -770,11 +778,11 @@ const city=streetLife({S,group,box,ball,cyl,batch,white,dark,people:updatePeople
 const lawns=blocks.filter(b=>b.walkable)
 for(const plot of lawns)if(plot.beds)footprints.push(...plot.beds)
 const landHit=walking(blocks,posts,footprints)
-const roamHit=freeTravel(blocks,posts,footprints,sails),driveHit=(x,z,r)=>cartHit(stalls,x,z,r)||alleyHit(x,z,r)||roamHit(x,z,r)
+const roamHit=freeTravel(blocks,posts,footprints,sails),driveHit=(x,z,r)=>cartHit(stalls,x,z,r)||cartHit(butchers,x,z,r)||alleyHit(x,z,r)||roamHit(x,z,r)
 const showChannel=channel({S,group,cyl,batch})
 const buoy=buoyancy({S,group,box,batch,car,vehicles,lawns})
 function footBlocked(x,z,r){
- if(cartHit(stalls,x,z,r))return true
+ if(cartHit(stalls,x,z,r)||cartHit(butchers,x,z,r))return true
  // Shots, traced with a hair-thin radius, pass over the low counter.
  if(r>.05&&alleyHit(x,z,r))return true
  if(afloat(x,z)||x< -7&&Math.abs(z)>106)return driveHit(x,z,r)
@@ -831,7 +839,7 @@ function canBlast(x,z,radius){
 }
 // Returns a reason when a round cannot start.
 function startCans(){
- if(jobs.onJob||rush||cab.state!=='idle'||chase.state!=='idle')return 'Finish your current job first'
+ if(jobs.onJob||rush||cab.state!=='idle'||chase.state!=='idle'||meat.state!=='idle')return 'Finish your current job first'
  if(!cans.start())return 'A round is already running'
  orbit=0
  stage.show('bonus','TIN CAN ALLEY','Cans +'+canKinds.can.points+' · Gold +'+canKinds.gold.points+' · Duck −'+-canKinds.duck.points+' · '+canSeconds+' s',2.2)
@@ -896,6 +904,100 @@ function drawAlley(m){
  m.fillStyle='#2fb8a6';m.strokeStyle='white';m.lineWidth=1
  m.beginPath();m.arc(x,z,3.4,0,7);m.fill();m.stroke()
  m.fillStyle='white';m.beginPath();m.arc(x,z,1.3,0,7);m.fill()
+}
+// Sausage runs: snatch a string from a butcher's stall, then get it across town with the police called.
+const meat=sausageRun({stops:cabStops,count:pitches.length})
+const stallModel=group(S)
+{
+ const g=stallModel
+ box(g,0xfff4e2,0,.5,.2,2.4,1,.9,.05)
+ for(let i=0;i<8;i++)box(g,i%2?0xfff4e2:0xc8323c,-1.05+i*.3,.5,.66,.3,.9,.03)
+ box(g,0xe9ecef,0,1.03,.2,2.5,.06,1,.02)
+ for(const x of [-1.15,1.15]){box(g,dark,x,1.35,.62,.08,2.7,.08);box(g,dark,x,1.35,-.55,.08,2.7,.08)}
+ for(let i=0;i<8;i++)box(g,i%2?0xffffff:0xc8323c,-1.12+i*.32,2.76,.03,.32,.1,1.5)
+ box(g,0xc8323c,0,2.6,.8,2.56,.22,.05)
+ sign(g,'BUTCHER',0,2.6,.83,1.9,.2,'#ffffff','#c8323c')
+ box(g,dark,0,2.2,.5,2.2,.05,.05)
+ // The butcher, arms folded, behind the counter.
+ box(g,0xffffff,0,1.2,-.42,.62,.9,.36,.08);box(g,0x2f6d8a,0,.42,-.42,.5,.84,.3,.05)
+ ball(g,0xe8b48c,0,1.88,-.42,.2);box(g,0xffffff,0,2.12,-.42,.36,.2,.36,.05);box(g,0xe8b48c,0,1.3,-.2,.7,.16,.16,.06)
+ batch(g,true)
+ const links=group(g);links.name='links'
+ for(const x of [-.75,-.25,.25,.75])for(let i=0;i<4;i++)ball(links,i%2?0xb5482f:0xa33c26,x+(i%2?.04:-.04),2.08-i*.17,.5,.07,.1,.07)
+ batch(links,true)
+ S.remove(g)
+}
+const butchers=pitches.map(pitch=>{
+ const [x,z,a,b]=pitch,[w,d]=footing(pitch),g=stallModel.clone()
+ g.position.set(x,0,z);g.rotation.y=Math.atan2(a,b);S.add(g)
+ return {x,z,w,d,g,links:g.getObjectByName('links'),door:[x+a*2.2,z+b*2.2]}
+})
+// The string carried in the dog's mouth, and the ring where the pack is waiting.
+const carried=group(head,0,-.1,-.36)
+for(let i=0;i<5;i++)ball(carried,i%2?0xb5482f:0xa33c26,i%2?.05:-.05,-.03-i*.12,.02*i,.07,.09,.07)
+batch(carried,true);carried.visible=false
+const packRing=new T.Mesh(new T.CylinderGeometry(3.4,3.4,2.4,28,1,true),new T.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:.3,side:T.DoubleSide,depthWrite:false}))
+packRing.visible=false;S.add(packRing)
+function clearMeat(){carried.visible=packRing.visible=false;jobs.guide(null);pill.textContent=''}
+function endMeat(reason){
+ if(!meat.drop())return
+ clearMeat()
+ if(reason)jobs.toast(reason)
+}
+let meatHint=0
+const nearStall=p=>butchers.findIndex(s=>abs(s.x-p.x)<s.w+2&&abs(s.z-p.z)<s.d+2)
+// A punch at a stall is a snatch. The butcher is not amused.
+function snatch(){
+ const i=nearStall(dog.position)
+ if(i<0||rooms.active||rail.active)return
+ if(meat.state==='run'){jobs.toast('One string at a time');return}
+ if(jobs.onJob||rush||cab.state!=='idle'||chase.state!=='idle'||cans.state!=='idle'){jobs.toast('Finish your current job first');return}
+ const why=meat.grab(i,dog.position.x,dog.position.z)
+ if(why){jobs.toast(why==='empty'?'Butcher · Sold out · Back in '+Math.ceil(meat.wait(i))+' s':'Butcher · Nobody nearby is hungry');return}
+ carried.visible=true
+ for(let k=0;k<meatHeat;k++)patrol.report()
+ stats.add('snatched')
+ packRing.position.set(meat.goal[0],1.2,meat.goal[1]);packRing.visible=true
+ jobs.guide(meat.goal,()=>'Take the sausages to the pack')
+ stage.show('bonus','SAUSAGE RUN','Get them to the pack · $'+meat.pay+' · '+meatSeconds+' s',2.4)
+ music.note(520,.1,.12,'square',1);music.note(390,.16,.12,'square',1)
+ talk.react('butcher',butchers[i].g.position,2.6,2.6)
+}
+function meatTick(dt,p){
+ meatHint-=dt
+ for(let i=0;i<butchers.length;i++){
+  const s=butchers[i]
+  s.g.visible=(s.x-p.x)**2+(s.z-p.z)**2<170*170
+  s.links.visible=meat.wait(i)<=0
+ }
+ const result=meat.step(dt,p)
+ if(result){
+  clearMeat()
+  if(result.event==='delivered'){
+   jobs.earn(result.pay);stats.add('sausageRuns');stats.add('sausageCash',result.pay)
+   stage.show('passed','DELIVERED','The pack eats well · +$'+result.pay,2.8)
+   news.report('sausage',{place:placeName(p.x,p.z)})
+   music.note(660,.12,.12,'triangle',1);music.note(990,.24,.12,'triangle',1)
+  }else stage.show('failed','GONE COLD','Nobody wants a cold sausage',2.6)
+  return
+ }
+ if(meat.state==='run'){
+  packRing.rotation.y=time;packRing.scale.y=1+.12*sin(time*4)
+  if(pill.textContent!==meat.text)pill.textContent=meat.text
+ }else if(!drive&&meatHint<=0&&!jobs.onJob&&!rush){
+  const i=nearStall(p)
+  if(i>=0){meatHint=20;jobs.toast(meat.wait(i)>0?'Butcher · Sold out · Back in '+Math.ceil(meat.wait(i))+' s':'Butcher’s stall · PUNCH to snatch the sausages')}
+ }
+}
+function drawMeat(m){
+ for(let i=0;i<butchers.length;i++){
+  const {x,z}=butchers[i]
+  m.fillStyle=meat.wait(i)>0?'#8d97a8':'#c8323c';m.beginPath();m.arc(x,z,2.6,0,7);m.fill()
+  m.strokeStyle='white';m.lineWidth=1;m.stroke()
+ }
+ if(meat.state!=='run')return
+ const [x,z]=meat.goal
+ m.strokeStyle='#ffb347';m.lineWidth=2.4;m.beginPath();m.arc(x,z,5,0,7);m.stroke()
 }
 const pack=empire({music,S,group,box,cyl,ball,batch,dog,car,people:updatePeople,blocked:(x,z,r)=>footBlocked(x,z,r)||ruins.blocks(x,z,r),vehicles,jobs,$,clearInput,streets:sceneEvents})
 const shiftScene=scenes({S,group,box,ball,cyl,car,white,dark})
@@ -1030,9 +1132,10 @@ if(jobs.paused)return
 if(e.code==='KeyJ'&&!e.repeat){if(!patrol.wanted&&jobs.retry())music.note(620,.2,.12);return}
 if(e.code==='KeyB'&&!e.repeat){if(drive||cab.state!=='idle')toggleFares();return}
 if(e.code==='KeyN'&&!e.repeat){music.tune(music.mode+1);return}
+if(e.code==='KeyF'&&!e.repeat&&!drive&&!air.active&&!boat.active)snatch()
 if((!drive||e.code==='KeyG')&&!air.active&&!boat.active&&!e.repeat)attacks.press(e.code)
 keys[e.code]=1;if(e.repeat)return
-if(e.code==='KeyR'){endFares();failRush();endBounty();endCans();city.clear();rescue.reset();sceneEvents.reset();clearInput();jobs.cancel('Free roam');patrol.stop();air.reset();boat.reset();reset();tricks.clear()}
+if(e.code==='KeyR'){endFares();failRush();endBounty();endCans();endMeat();city.clear();rescue.reset();sceneEvents.reset();clearInput();jobs.cancel('Free roam');patrol.stop();air.reset();boat.reset();reset();tricks.clear()}
 if(e.code==='KeyC'){if(drive)view=(view+1)%4;else zoom=1-zoom}
 if(e.code==='KeyL'&&drive)vehicles.toggleSiren()
 if(e.code==='KeyX'&&!e.repeat){honk();return}
@@ -1371,7 +1474,7 @@ if(fall&&(fall.left-=elapsed)<=0){
  fall=null;R.domElement.style.filter='';$('ui').classList.remove('fallen')
  if(dead||surrendered)patrol.stop()
  surrendered=false
- endFares();failRush();endBounty();endCans()
+ endFares();failRush();endBounty();endCans();endMeat('The sausages were confiscated')
  rescue.reset();sceneEvents.reset();clearInput();jobs.cancel('Job failed');drive=false;S.add(dog);reset();tricks.clear()
  dog.position.set(x,0,z);C.position.set(0,0,0)
  if(!vehicles.hit(x+2.6,z,1.6))car.position.set(x+2.6,0,z)
@@ -1445,7 +1548,7 @@ C.position.lerp(goal,now<100||!C.position.length()?1:1-Math.exp(-dt*10));C.lookA
 visuals.update(qualityMode==='Low',lighting.night||0)
 C.updateMatrixWorld();attacks.update(dt,riding,keys,drive&&!boating)
 sun.position.copy(focus).add(new V(-32,46,19));sun.target.position.copy(focus)
-sceneEvents.tick(dt,p,!riding);jobs.update(dt,p,drive,time,speed);hustleTick(dt,elapsed,p);noseTick(dt,p);bountyTick(dt,p);treatTick(dt,p);trapTick(dt,p);alleyTick(dt,p);map(p)
+sceneEvents.tick(dt,p,!riding);jobs.update(dt,p,drive,time,speed);hustleTick(dt,elapsed,p);noseTick(dt,p);bountyTick(dt,p);treatTick(dt,p);trapTick(dt,p);alleyTick(dt,p);meatTick(dt,p);map(p)
 let {x,z}=p
 const ashore=!boating&&!afloat(x,z)
 const street=!boating&&afloat(x,z)?(drive?'Bay crossing':'Swimming'):boating&&!(x>355&&x<550&&z>105||x>405&&x<495&&z>55)?(boat.jet?'Ripple · Jet ski':'Salty · Speedboat'):placeName(x,z)
@@ -1494,5 +1597,5 @@ for(const z of [-82,79]){
 function land(m){
 if(m===ctx)m.drawImage(terrain,tileX-384,tileZ-384)
 else terrainMap(m)
-rail.draw(m);wash.draw(m);loot.draw(m);drawStalls(m);drawTraps(m);drawAlley(m);drawMark(m);ruins.draw(m);crews.draw(m);city.draw(m);air.draw(m);boat.draw(m);sceneEvents.draw(m);rooms.draw(m);rescue.draw(m);arms.draw(m);if(m!==ctx)don.draw(m)
+rail.draw(m);wash.draw(m);loot.draw(m);drawStalls(m);drawTraps(m);drawAlley(m);drawMeat(m);drawMark(m);ruins.draw(m);crews.draw(m);city.draw(m);air.draw(m);boat.draw(m);sceneEvents.draw(m);rooms.draw(m);rescue.draw(m);arms.draw(m);if(m!==ctx)don.draw(m)
 }

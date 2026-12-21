@@ -13,6 +13,7 @@ export const lines={
  rough:['My spine!','No tip for you.','I want a refund.'],
  lost:["I'll walk, thanks.",'Too slow, pup.','Let me out!'],
  honk:['Alright, alright!','Keep your fur on!','I’m walking here!','Easy, Rover!','Rude.'],
+ butcher:['Oi! Those are for customers!','Stop, thief!','Not the chipolatas!','Police! He took the lot!','Come back with my bangers!'],
  treat:['Fresh biscuits!','One for the good boy.','Best treats in the bay!','Mind the crumbs.']
 }
 // Never repeats the line used last for the same kind.
