@@ -26,15 +26,17 @@ export function wrecks({S,box,cyl,batch,note}){
   root.add(sparks,cloud,burst,ring,shards);S.add(root);root.visible=false
   pool.push({root,husk,sparks,cloud,burst,ring,shards})
  }
- function explode(p,yaw,bike){
+ // bare leaves no burnt-out husk: a blast that hit open ground.
+ function explode(p,yaw,bike,bare=false){
   const w=pool[pointer++%pool.length]
   w.root.position.copy(p);w.root.rotation.y=yaw
+  w.husk.visible=!bare
   w.husk.scale.set(bike?.38:1,bike?.55:1,bike?.55:1)
   w.root.visible=true;w.t=0
   w.husk.position.y=0;w.sparks.visible=w.shards.visible=w.cloud.visible=false
   w.burst.visible=true;w.burst.scale.setScalar(.8);w.burst.material.opacity=1
   w.ring.visible=false
-  effects.onBlast?.(p,bike)
+  effects.onBlast?.(p,bike,bare)
   note(155,.75,.36,'sawtooth',.08)
   note(75,1,.3,'triangle',.18)
  }

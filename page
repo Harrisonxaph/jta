@@ -133,7 +133,7 @@ MENU_CSS
 </dialog>
 <dialog id="armory" aria-label="Weapons">
  <header>Weapons<button id="closeArms" autofocus>Resume</button></header>
- <p>Slow motion · Tap a weapon or press 1–4 to swap.</p>
+ <p>Slow motion · Tap a weapon or press 1–5 to swap.</p>
  <div id="slots"></div>
 </dialog>
 <dialog id="reel" aria-labelledby="reelTitle">
@@ -228,6 +228,7 @@ MENU_CSS
 <button class="tool" data-key="KeyC">CAM</button><button class="tool reset" data-key="KeyR">RESET</button>
 <button id="lock" class="dogOnly" data-key="KeyT">LOCK</button>
 <button id="nitro" class="carOnly" data-key="ShiftLeft">N₂O</button>
+<button id="fire" class="carOnly" data-key="KeyG">FIRE</button>
 <button class="left carOnly" data-key="KeyA">◀</button><button class="right carOnly" data-key="KeyD">▶</button>
 <button class="dogOnly punch" data-key="KeyF">PUNCH</button>
 <button class="dogOnly shoot" data-key="KeyG">SHOOT</button>

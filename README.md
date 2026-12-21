@@ -8,6 +8,16 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 5.3 · Bark and Bite
+
+Shoot from the driving seat. In a car or on a bike, tap FIRE or press G to fire at whoever the sight has picked out, up to 22 m away. Only the Sidearm and the Street SMG fire from a vehicle. With anything heavier equipped, the Sidearm fires and your ammo is kept. Boats and aircraft stay unarmed.
+
+The Fetch cannon is the fifth weapon. It lobs an explosive tennis ball up to 34 m. The blast knocks down everyone within about 5 m, wrecks traffic beside it, can set buildings alight and raises your wanted level. Stand too close and it hurts you too. Buy rounds from Phone → Store for $450 a pack of four, up to 16. Press 5 to select it. The FETCH cheat and Scrap Heap frenzies fill it as well. It stays holstered in vehicles.
+
+Phone → Stats now opens with a criminal rating. Jobs, money earned, escapes, wrecks, frenzies, lost balls and discoveries add points. Arrests, vet trips and cheats take points off. There are eight ranks from Lost Puppy to Legend of the Bay, and each new rank is announced on the street.
+
+Run `node bite-test.cjs` for the drive-by, cannon, weapon wheel and rating checks.
+
 ### 5.2 · Secrets and Airwaves
 
 Thirty lost tennis balls are hidden in quiet corners from Lighthouse Beach to Motorsport Park. They never show on the radar. A scent meter beside your health reads Faint, Warm or Hot as you close in. Each ball pays $100. Every fifth pays a bonus, every tenth also refills weapons, health and armour, and the last one pays $10,000. Phone → Hustles → Ask your nose names the district of the nearest ball. Found balls are saved and count towards completion.
@@ -192,7 +202,7 @@ Open **Jobs → Meet Don Biscuit** to route to the gold **B**. Approach the bull
 
 Knock down a crew member or a police officer, then walk over the coloured drop. Look for masked lookouts along Ocean Drive or rivals at the courts. Uniformed officers can pursue you along their patrol route. Civilians carry no weapons.
 
-Tap the weapon icon next to Shoot or press **Q** to slow time and choose a weapon. Press **1–4** to swap directly. The first pickup equips the weapon. Further pickups add ammo up to four packs. Running out switches you back to the sidearm. The game saves your ammo and equipped weapon in this browser.
+Tap the weapon icon next to Shoot or press **Q** to slow time and choose a weapon. Press **1–5** to swap directly. The first pickup equips the weapon. Further pickups add ammo up to four packs. Running out switches you back to the sidearm. The game saves your ammo and equipped weapon in this browser.
 
 | Key | Weapon | Source | Ammo per pickup |
 | --- | --- | --- | ---: |
@@ -200,6 +210,7 @@ Tap the weapon icon next to Shoot or press **Q** to slow time and choose a weapo
 | 2 | Street SMG | Rival crews | 36 |
 | 3 | Scattergun | Rival crews | 12 |
 | 4 | Patrol carbine | Police on foot | 24 |
+| 5 | Fetch cannon | Phone → Store, $450 | 4 |
 
 ### Crime & Chaos
 
@@ -314,5 +325,6 @@ The optional browser tests use Playwright with Chromium installed at `/usr/bin/c
 | `legend-test.cjs` | Phone cheats and stats, clean and wanted resprays, result banners, ramp bonus and the hospital bill |
 | `hustle-test.cjs` | Touch cab shift, fare payout, vehicle and foot frenzies, loose cash, doughnut bribes and the Hustles list |
 | `secrets-test.cjs` | Scent meter, lost-ball rewards and saves, Bay News timing, the phone radio list and the N key |
+| `bite-test.cjs` | FIRE button layout, drive-by hits, cannon purchase, flight and blast damage, the five-slot weapon wheel and rating announcements |
 
 Browser checks for missions and Crime & Chaos use shortcuts for travel, timers and encounter setup. The simulation tests separately check rival attacks, shop interruptions, spike avoidance, road access, sailing and vehicle handling.

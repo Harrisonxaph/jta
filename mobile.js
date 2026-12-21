@@ -81,7 +81,9 @@ export function mobile({radio,news,hustles,stats,completion,applyCheat,crews,sag
    label(['Rookie','Runner','Operator','Boss','Kingpin'][Math.min(4,Math.floor(jobs.rep/4))]+' · '+jobs.rep+' jobs cleared'+(jobs.rep>=4?' · Bounty active':''))
   }else if(tab==='Stats'){
    const {percent,rows}=completion()
+   const rank=stats.rating(jobs.rep)
    label('Barkside Bay · '+percent+'% complete')
+   label('Criminal rating · '+rank.title+' · '+rank.points+' points'+(rank.next?' · Next rank at '+rank.next:''))
    const meter=document.createElement('div')
    meter.className='meter';meter.style.setProperty('--val',percent+'%')
    list.append(meter)
@@ -195,10 +197,10 @@ export function mobile({radio,news,hustles,stats,completion,applyCheat,crews,sag
    label('Hold Shift or N₂O while accelerating. Release to recharge. Press C for camera angles.')
   }else if(tab==='Store'){
    label('Rusty’s supply · Ammo packs')
-   weapons.slice(1).forEach((w,i)=>item('＋',w.name,w.pack+' rounds',()=>{
-    if(!arms.purchase(i+1,()=>jobs.spend(125))){$('phoneMsg').textContent='Ammo full or low funds';return}
+   weapons.slice(1).forEach((w,i)=>item('＋',w.name,w.pack+' rounds'+(w.blast?' · Explosive':''),()=>{
+    if(!arms.purchase(i+1,price=>jobs.spend(price))){$('phoneMsg').textContent='Ammo full or low funds';return}
     show(view);$('phoneMsg').textContent='Pack added · $'+jobs.cash
-   },'$125'))
+   },'$'+(w.price||125)))
    for(const [key,options,cost] of [['outfit',outfits,300],['accessory',accessories,175]]){
     label(key==='outfit'?'Outfits':'Accessories')
     options.forEach((name,i)=>item('✦',name,style[key]===name?'Wearing':'Equip',()=>buy(name,i?cost:0,()=>style[key]=name),!i||owned[name]?'✓':'$'+cost))

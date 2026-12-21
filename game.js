@@ -319,7 +319,7 @@ updatePeople.onDrop=arms.drop
 const panels=barriers({S,group,box,blocked,white,dark,note:music.note})
 import {destruction} from './destruction.js'
 import {family} from './dogfather.js'
-const attacks=combat({arms,shootVehicle:(x,z)=>ruins.shoot(x,z)||panels.shoot(x,z)||vehicles.shoot(x,z),note:music.note,report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked:(x,z,r)=>footBlocked(x,z,r)||ruins.blocks(x,z,r)||panels.blocks(x,z,r)||vehicles.hit(x,z,r),group,box,ball,$})
+const attacks=combat({arms,explode:boom,shootVehicle:(x,z)=>ruins.shoot(x,z)||panels.shoot(x,z)||vehicles.shoot(x,z),note:music.note,report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked:(x,z,r)=>footBlocked(x,z,r)||ruins.blocks(x,z,r)||panels.blocks(x,z,r)||vehicles.hit(x,z,r),group,box,ball,$})
 const jobs=activities({arms,dog,travel:(x,z,r)=>driveHit(x,z,r)||ruins.blocks(x,z,r),canSwap:()=>!air.active&&!boat.active&&(!drive||abs(v)<1&&!tricks.flying),aircraft:()=>air,boat:()=>boat,note:music.note,S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land})
 const smoke=Array.from({length:6},()=>ball(car,new T.MeshBasicMaterial({color:0x555565,transparent:true,opacity:.35,depthWrite:false}),0,0,0,.1))
 const fx=driveFX({S,car,vehicles,group,box,ball,dark,$})
@@ -511,7 +511,7 @@ const hustles={menu({item,label,route,close}){
 const lost=hunt({S,group,ball,batch,found:i=>stats.has('balls',i)}),news=newsroom()
 const nose=document.createElement('span')
 nose.id='sniff';nose.hidden=true;$('vitals').append(nose)
-let smell=0,blasts=0,blastClock=0
+let smell=0,blasts=0,blastClock=0,rankClock=3
 const hereName=()=>{const q=drive?car.position:dog.position;return placeName(q.x,q.z)}
 function takeBall(item){
  if(!stats.mark('balls',item.index))return
@@ -530,6 +530,11 @@ function noseTick(dt,p){
   smell=level;nose.hidden=!level;nose.dataset.level=level;nose.textContent=words[level]
  }
  if((blastClock-=dt)<=0)blasts=0
+ if((rankClock-=dt)<=0){
+  rankClock=4
+  const rank=stats.rating(jobs.rep)
+  if(stats.peak('rank',rank.index)&&!stage.busy)stage.card(rank.title,'Criminal rating up · '+rank.points+' points',4)
+ }
  const line=news.tick(dt,stage.busy||!!rush||jobs.onJob)
  if(line){stage.card('Bay News',line,5.5);music.note(880,.08,.06,'square');music.note(1175,.12,.05,'square')}
 }
@@ -538,6 +543,18 @@ const radio={dial:music.dial,blurb:i=>i>1?airwaves[i-2].blurb:i?'Effects only':'
 const ruins=destruction({S,group,box,cyl,ball,batch,sign,vehicles,patrol,jobs,rescue,car,music,store:cityStore})
 const crews=responders({S,group,box,ball,vehicles,people:updatePeople,ruins,jobs,blocked,music})
 const sagaUI=family({jobs,city:ruins,store:cityStore,$,clearInput,car,dog})
+// An explosive round lands: fireball, wrecked traffic, burning buildings and flying bystanders.
+const blastSpot=new V()
+function boom(x,z,radius){
+ blastSpot.set(x,0,z)
+ debris.explode(blastSpot,0,false,true)
+ vehicles.blast(blastSpot);ruins.explosion(blastSpot)
+ for(const w of updatePeople.crowd){
+  const q=w.root.position,d=Math.hypot(q.x-x,q.z-z)
+  if(d<radius&&!w.inside)updatePeople.knock(w,Math.atan2(x-q.x,z-q.z)+P,5)
+ }
+ stats.add('blasts');patrol.report();patrol.report()
+}
 const injured=updatePeople.onInjury
 updatePeople.onInjury=w=>{
  injured?.(w);stats.add('knocked');rush?.add('knocked')
@@ -546,7 +563,7 @@ updatePeople.onInjury=w=>{
  if(Math.random()<.6)loot.drop('cash',q.x,q.z,wad())
  if(Math.random()<.4)talk.react('hit',q,1.8)
 }
-debris.onBlast=(p,bike)=>{stats.add('wrecks');rush?.add('wrecks');blastClock=25;if(++blasts>2)news.report('wrecks',{count:blasts,place:placeName(p.x,p.z)});ruins.explosion(p);updatePeople.scatter(p);if(!drive&&!air.active&&!boat.active&&dog.position.distanceTo(p)<(bike?3:5))rescue.hurt(45)}
+debris.onBlast=(p,bike,bare)=>{if(!bare){stats.add('wrecks');rush?.add('wrecks');blastClock=25;if(++blasts>2)news.report('wrecks',{count:blasts,place:placeName(p.x,p.z)})}ruins.explosion(p);updatePeople.scatter(p);if(!drive&&!air.active&&!boat.active&&dog.position.distanceTo(p)<(bike?3:5))rescue.hurt(45)}
 const rooms=interiors({gallery:()=>phone.gallery().map(name=>({name,build:()=>vehicles.display(models.find(m=>m.name===name),jobs.paint(name)),paint:jobs.paint(name)})),S,R,C,dog,body,head,tail,legs,group,box,cyl,ball,sign,batch,blocked,white,dark,glass})
 const rail=railway({S,C,dog,group,box,cyl,sign,batch,white,dark,gold,glass})
 for(const stop of railStops)blocks.push([stop.x,stop.z+1.1,1.8,.74])
@@ -666,7 +683,7 @@ if(!jobs.paused&&!arms.paused&&e.code==='KeyP'&&!e.repeat){$('phone').click();re
 if(!jobs.paused&&!drive&&!air.active&&!boat.active){
  if(e.code==='KeyT'&&!e.repeat){attacks.lock();return}
  if(e.code==='KeyQ'&&!e.repeat){arms.toggle();return}
- if(/^Digit[1-4]$/.test(e.code)&&!e.repeat){arms.select(+e.code.at(-1)-1);return}
+ if(/^Digit[1-5]$/.test(e.code)&&!e.repeat){arms.select(+e.code.at(-1)-1);return}
 }
 if(arms.paused)return
 if(e.code==='KeyM'&&!e.repeat){jobs.toggle();return}
@@ -674,7 +691,7 @@ if(jobs.paused)return
 if(e.code==='KeyJ'&&!e.repeat){if(!patrol.wanted&&jobs.retry())music.note(620,.2,.12);return}
 if(e.code==='KeyB'&&!e.repeat){if(drive||cab.state!=='idle')toggleFares();return}
 if(e.code==='KeyN'&&!e.repeat){music.tune(music.mode+1);return}
-if(!drive&&!air.active&&!boat.active&&!e.repeat)attacks.press(e.code)
+if((!drive||e.code==='KeyG')&&!air.active&&!boat.active&&!e.repeat)attacks.press(e.code)
 keys[e.code]=1;if(e.repeat)return
 if(e.code==='KeyR'){endFares();failRush();city.clear();rescue.reset();sceneEvents.reset();clearInput();jobs.cancel('Free roam');patrol.stop();air.reset();boat.reset();reset();tricks.clear()}
 if(e.code==='KeyC'){if(drive)view=(view+1)%4;else zoom=1-zoom}
@@ -1084,7 +1101,7 @@ if(intro&&time<3.25&&!walk&&!riding&&!drag){
 }
 C.position.lerp(goal,now<100||!C.position.length()?1:1-Math.exp(-dt*10));C.lookAt(focus)
 visuals.update(qualityMode==='Low',lighting.night||0)
-C.updateMatrixWorld();attacks.update(dt,riding,keys)
+C.updateMatrixWorld();attacks.update(dt,riding,keys,drive&&!boating)
 sun.position.copy(focus).add(new V(-32,46,19));sun.target.position.copy(focus)
 sceneEvents.tick(dt,p,!riding);jobs.update(dt,p,drive,time,speed);hustleTick(dt,elapsed,p);noseTick(dt,p);map(p)
 let {x,z}=p

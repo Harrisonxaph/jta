@@ -135,7 +135,7 @@
 #bossArt div{position:absolute;inset:auto 0 0;padding:34px 0 13px;text-align:center;background:linear-gradient(transparent,#351b35 70%);font:38px/1 B;text-shadow:0 3px #211931}
 #bossArt small{display:block;color:#ffdb73;letter-spacing:.14em;font-size:13px;margin-bottom:3px}
 #bossList,#armory{padding:20px}
-#armory{width:530px}
+#armory{width:620px}
 #boss header,#armory header{display:flex;align-items:center;justify-content:space-between;font:30px B}
 #boss button,#armory button{cursor:pointer;background:#1c3951;color:white;font:18px B;border-radius:12px;padding:11px 14px;border:1px solid #83b3d038;touch-action:manipulation}
 #boss header button,#armory header button{background:#ffd03f;color:#152239;padding:7px 15px}
@@ -238,12 +238,13 @@
  #apps p{font-size:13px}
 }
 #armory{background:radial-gradient(circle,#264256,#0b1929 85%)}
-#armory[open] #slots{gap:4px;position:relative;overflow:hidden;border-radius:42%;padding:1px;background:#ffffff12}
+#armory[open] #slots{grid-template-columns:repeat(3,1fr);gap:4px;position:relative;overflow:hidden;border-radius:30%/42%;padding:1px;background:#ffffff12}
 #armory #slots button{border-radius:0;padding:17px 8px}
 #armory #slots button[aria-pressed=true]{background:#355760;box-shadow:inset 0 0 20px #ffd86f38}
 #armory #slots span{position:static;float:none;font-size:14px}
-#armory #slots::after{content:'✦';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#102236;border:2px solid #ffd65c;border-radius:100%;padding:5px 11px;color:#ffd65c;pointer-events:none}
-@media(max-height:490px){#armory #slots button{padding:6px}#armory #slots span{display:none}#armory[open] #slots{border-radius:28%}}
+#armory #slots::after{content:'✦';display:grid;place-items:center;background:#142a3e;font-size:28px;color:#ffd65c;pointer-events:none}
+@media(orientation:portrait){#armory[open] #slots{grid-template-columns:1fr 1fr;border-radius:34%/24%}}
+@media(max-height:490px){#armory #slots button{padding:6px}#armory #slots span{display:none}#armory[open] #slots{border-radius:22%/28%}}
 #ui.onrail :is(#pad,#phone,#jobs,#hint,#event,#hustle,#objective,#impact,#aim,#pickup,#speed){display:none}
 #ui.onrail #map{pointer-events:none}
 #apps.home button:first-of-type{grid-column:1/-1;flex-direction:row;padding:6px;justify-content:center}
@@ -434,3 +435,5 @@
 #vitals #sniff[data-level="3"]::before{background:#ff5a4d;animation:sniff .5s infinite alternate}
 @keyframes sniff{to{transform:scale(1.5)}}
 @media(prefers-reduced-motion:reduce){#vitals #sniff::before{animation:none}}
+#pad #fire{right:calc(4% + 132px);bottom:6%;font-size:14px;width:49px;height:49px;background:#c9831fe6}
+#pad.boating #fire,#pad.airborne #fire{display:none}

@@ -4,7 +4,9 @@ export const weapons=[
  {name:'Sidearm',short:'Pistol',source:'Standard issue',desc:'Unlimited ammo',range:25,delay:.31,kick:2.1,hz:700,tint:'#ffcc39',path:'M6 13h45l4 4v7H32l-5 8h-8l-2 9H5l5-17H6z'},
  {name:'Street SMG',short:'SMG',source:'Rival crews',desc:'Rapid fire · 20 m',range:20,delay:.115,kick:1.8,hz:540,pack:36,tint:'#ff7799',path:'M3 14h41v3h13v5H44v4h-9l4 14h-9l-4-14h-6l-3 12H7l4-12H3zM10 9h15v4H10z'},
  {name:'Scattergun',short:'Scatter',source:'Gang enforcers',desc:'Hits up to 3 · 12 m',range:12,delay:.78,kick:4,hz:220,pack:12,tint:'#b994ff',path:'M1 28l17-9h40v5H45v5H28v-4h-8L4 38H1zM21 14h37v4H21z'},
- {name:'Patrol carbine',short:'Carbine',source:'Police officers',desc:'Long range · 42 m',range:42,delay:.43,kick:3,hz:395,pack:24,tint:'#64dcff',path:'M1 17h34v2h15v2h10v4H35v3h-4l4 10h-9l-3-10h-4l-3 8H9l3-11L1 29zM17 10h17v5H17z'}
+ {name:'Patrol carbine',short:'Carbine',source:'Police officers',desc:'Long range · 42 m',range:42,delay:.43,kick:3,hz:395,pack:24,tint:'#64dcff',path:'M1 17h34v2h15v2h10v4H35v3h-4l4 10h-9l-3-10h-4l-3 8H9l3-11L1 29zM17 10h17v5H17z'},
+ // blast is the radius in metres. Rounds are lobbed and explode where they land.
+ {name:'Fetch cannon',short:'Cannon',source:'Rusty’s supply',desc:'Explosive · 34 m',range:34,delay:1.05,kick:5,hz:120,pack:4,price:450,blast:5.4,tint:'#ff8a3d',path:'M2 15h30l7-6h21v24H39l-7-6h-7l-3 14h-9l3-14H2zM7 8h13v5H7z'}
 ]
 export function icon(w){
  return '<svg viewBox="0 0 62 48" aria-hidden="true"><path fill="'+w.tint+'" d="'+w.path+'"/></svg>'
@@ -38,7 +40,7 @@ export function inventory(saved={}){
 export function weaponModel(parent,i,{group,box}){
  const g=group(parent),dark=0x192139,steel=0x52637a
  const tint=parseInt(weapons[i].tint.slice(1),16)
- const length=[.48,.64,.95,1.05][i]
+ const length=[.48,.64,.95,1.05,.86][i]
  box(g,dark,0,0,0,.16,.17,length,.026)
  box(g,tint,0,.066,0,.17,.084,length*.86,.018)
  box(g,dark,0,-.13,.1,.135,.23,.14,.017).rotation.x=-.21
@@ -48,6 +50,7 @@ export function weaponModel(parent,i,{group,box}){
  if(i===2)box(g,0xb87049,0,-.101,-.22,.187,.12,.36,.03)
  if(i===3)box(g,dark,0,.16,.07,.107,.13,.38,.026)
  if(i>1)box(g,steel,0,-.04,length/2,.12,.2,.28,.03)
+ if(i===4){box(g,tint,0,.03,-length/2+.12,.3,.3,.46,.07);box(g,dark,0,.03,-length/2-.1,.24,.24,.06)}
  g.userData.muzzle=length/2+.19
  return g
 }
@@ -141,5 +144,5 @@ export function arsenal({S,group,box,batch,$,clearInput,note,blocked,onLoot}){
   return i
  }
  refresh()
- return {grant(){bag.fill();refresh()},refill(){const i=bag.slot||1,n=bag.collect(i);refresh();return n},purchase(i,pay){if(bag.ammo[i]>=weapons[i].pack*4||!pay())return false;bag.collect(i);refresh();return true},fire,drop,update,draw,select,toggle,get crewDrop(){return drops.findLast(d=>d.i!==3)?.point},get slot(){return bag.slot},get paused(){return menu.open},get collected(){return serial}}
+ return {grant(){bag.fill();refresh()},refill(){const i=bag.slot||1,n=bag.collect(i);refresh();return n},purchase(i,pay){if(bag.ammo[i]>=weapons[i].pack*4||!pay(weapons[i].price||125))return false;bag.collect(i);refresh();return true},fire,drop,update,draw,select,toggle,get crewDrop(){return drops.findLast(d=>d.i!==3)?.point},get slot(){return bag.slot},get paused(){return menu.open},get collected(){return serial}}
 }

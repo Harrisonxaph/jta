@@ -1,7 +1,7 @@
 import {weapons,weaponModel} from './arsenal.js'
 import {Vector3,MeshBasicMaterial} from 'three'
 
-export function combat({arms,S,C,dog,body,legs,car,shootVehicle=()=>false,report=()=>{},note=()=>{},people,blocked,group,box,ball,$}){
+export function combat({arms,S,C,dog,body,legs,car,shootVehicle=()=>false,explode=()=>{},report=()=>{},note=()=>{},people,blocked,group,box,ball,$}){
  const gun=group(body,.36,.78,-.18)
  const models=weapons.map((_,i)=>weaponModel(gun,i,{group,box}))
  let fired=0,locked=null,current=null
@@ -11,12 +11,16 @@ export function combat({arms,S,C,dog,body,legs,car,shootVehicle=()=>false,report
  const glove=group(legs[0],0,-.41,-.04)
  ball(glove,0xe12029,0,0,0,.186,.19,.19)
  box(glove,0xffcf33,0,.14,0,.26,.1,.26,.035)
- const aim=$('aim'),impact=$('impact'),origin=dog.position
+ const aim=$('aim'),impact=$('impact'),origin=new Vector3()
+ // A cannon round in flight. Only one is ever in the air.
+ const shell=ball(S,new MeshBasicMaterial({color:0xcfe83a}),0,0,0,.34),flight={from:new Vector3(),to:new Vector3(),t:0,time:0}
+ shell.visible=false
  const point=new Vector3(),local=new Vector3(),end=new Vector3(),start=new Vector3()
- let queued='',delay=0,pose=0,shoot=false,hitTime=0,heading=0
+ let queued='',delay=0,pose=0,shoot=false,hitTime=0,heading=0,seated=false
  function clear(){queued='';pose=delay=hitTime=0}
  function press(code){if(code==='KeyF'||code==='KeyG')queued=code}
  function obstruction(x,z){
+  if(seated)return blocked(x,z,.04)
   local.set(x-car.position.x,0,z-car.position.z).applyAxisAngle(up,-car.rotation.y)
   return Math.abs(local.x)<1.02&&Math.abs(local.z)<2.2||blocked(x,z,.04)
  }
@@ -55,12 +59,28 @@ export function combat({arms,S,C,dog,body,legs,car,shootVehicle=()=>false,report
   const label=locked?'FREE':'LOCK'
   if(lockButton&&lockButton.textContent!==label)lockButton.textContent=label
  }
- function update(dt,drive,keys){
-  if(drive)clear()
+ function launch(){
+  flight.from.set(origin.x,1.1,origin.z);flight.to.copy(end);flight.to.y=.4
+  flight.time=Math.max(.2,flight.from.distanceTo(flight.to)/36);flight.t=0;shell.visible=true
+ }
+ function fly(dt){
+  if(!shell.visible)return
+  const u=Math.min(1,(flight.t+=dt)/flight.time)
+  shell.position.lerpVectors(flight.from,flight.to,u)
+  shell.position.y+=Math.sin(u*Math.PI)*(1+flight.time*2.4)
+  if(u>=1){shell.visible=false;explode(flight.to.x,flight.to.z,weapons[4].blast)}
+ }
+ // wheels is true in a car or on a bike, where the sidearm and SMG still fire.
+ function update(dt,drive,keys,wheels=false){
+  seated=drive&&wheels
+  origin.copy(seated?car.position:dog.position)
+  if(drive&&!seated)clear()
   $('ui').classList.toggle('driving',drive)
   delay-=dt;pose-=dt;hitTime-=dt
-  const action=queued||(keys.KeyF?'KeyF':keys.KeyG?'KeyG':'')
-  const ranged=drive?null:target(false,weapons[arms?.slot??0].range)
+  fly(dt)
+  const action=seated?queued==='KeyG'||keys.KeyG?'KeyG':'':queued||(keys.KeyF?'KeyF':keys.KeyG?'KeyG':'')
+  const slot=arms?.slot??0,carried=seated&&slot>1?0:slot
+  const ranged=drive&&!seated?null:target(false,seated?Math.min(22,weapons[carried].range):weapons[carried].range)
   current=ranged
   if(locked!==ranged)locked=null
   showLock()
@@ -71,17 +91,27 @@ export function combat({arms,S,C,dog,body,legs,car,shootVehicle=()=>false,report
    if(aim.dataset&&aim.dataset.range!==range)aim.dataset.range=range
    aim.classList.toggle('close',ranged.root.position.distanceTo(origin)<1.85)
   }
-  if(!drive&&action&&delay<=0){
+  if((!drive||seated)&&action&&delay<=0){
    queued=''
    shoot=action==='KeyG'
-   if(shoot)fired=arms?.fire()??0
+   if(shoot)fired=carried===slot?arms?.fire()??0:0
    const weapon=weapons[fired]
    note(shoot?weapon.hz:184,shoot?.15:.19,.13,'triangle',.17)
    delay=shoot?weapon.delay:.41
    pose=shoot?.31:delay
    const victim=shoot?ranged:target(true)
-   heading=dog.rotation.y
-   if(victim){
+   heading=seated?car.rotation.y:dog.rotation.y
+   if(shoot&&weapon.blast){
+    if(victim){
+     end.copy(victim.root.position)
+     heading=Math.atan2(origin.x-end.x,origin.z-end.z)
+    }else{
+     heading=Math.atan2(C.position.x-origin.x,C.position.z-origin.z)
+     const dx=-Math.sin(heading),dz=-Math.cos(heading),d=trace(dx,dz,weapon.range)
+     end.set(origin.x+dx*d,0,origin.z+dz*d)
+    }
+    launch()
+   }else if(victim){
     end.copy(victim.root.position);end.y=1.14
     heading=Math.atan2(origin.x-end.x,origin.z-end.z)
     people.knock(victim,heading+Math.PI,shoot?weapon.kick:1.55)
@@ -110,9 +140,18 @@ export function combat({arms,S,C,dog,body,legs,car,shootVehicle=()=>false,report
    flash.position.z=-models[fired].userData.muzzle
   }
   glove.visible=!shoot&&pose>0
-  flash.visible=tracer.visible=gun.visible&&pose>.18
+  flash.visible=tracer.visible=gun.visible&&pose>.18&&!(shoot&&weapons[fired].blast)
   body.rotation.x=0
-  if(pose>0){
+  if(seated){
+   // A drive-by shows only the tracer, from the window to the target.
+   tracer.visible=shoot&&pose>.18
+   if(tracer.visible){
+    start.set(origin.x,1.2,origin.z)
+    tracer.position.lerpVectors(start,end,.5)
+    tracer.scale.z=start.distanceTo(end)
+    tracer.lookAt(end)
+   }
+  }else if(pose>0){
    dog.rotation.y=heading
    if(shoot){
     gun.position.z=-.18+Math.max(0,pose-.15)*.64

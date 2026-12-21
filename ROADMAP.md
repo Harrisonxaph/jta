@@ -96,6 +96,12 @@
 - [x] Three new data-driven radio stations, a phone station list and a next-station key
 - [x] Bay News headlines that react to chases, arrests, frenzies, fares, stunts and wrecks
 
+## 5.3 · Bark and Bite
+
+- [x] Drive-by shooting with a touch FIRE button for the Sidearm and Street SMG
+- [x] Fetch cannon with lobbed explosive rounds, blast damage and a five-slot weapon wheel
+- [x] Criminal rating with eight ranks on the rap sheet and rank-up announcements
+
 ## Release process
 
 1. Preserve existing save keys and append new job and vehicle indices. Add migration tests when schemas change.
