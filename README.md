@@ -8,6 +8,14 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 4.0 · The Dogfather and Destructible City
+
+Open Phone → Dogfather → A match at dawn. Follow the gold marker to Don Biscuit. Stop any car within 12 m of the burning middle shop for 2.4 seconds to spray it. Rebuilding is free during a rescue at that site. Eight chapters lead to three endings. Save Rusty in chapter six to unlock the ferry. Replay a season to collect permanent rewards. Completed chapters and city damage save in this browser.
+
+Open Phone → City for routes, damage reports and rebuilding at 11 sites. Shoot a striped shop twice or ram it at speed. Fire spreads after five seconds and a building collapses after twelve. A nearby vehicle can explode and ignite more shops. Stop a Ridgeline nearby to fight fires outside the campaign. Ordinary buildings remain intact.
+
+Run `node dogfather-test.cjs` for the touch journey and `npm test` for all story branches.
+
 ### 3.0 · Sunlit Shores
 
 Open **Phone → Camera** or press **O**. Indoors, tap **Photo**. Gameplay pauses while composing a shot. Drag to orbit, use the sliders for zoom and height, and tap the subject name to switch between your terrier and a nearby vehicle. When travelling, the camera follows your current ride.
@@ -164,7 +172,7 @@ Three bridges connect the old town to a second island. Try Sunset Bridge at the 
 
 Walk up to traffic or a parked car and tap the prompt or press E. Hijacking an occupied car brings the police. Your old car stays where you left it. The Roadster, Comet, Ranger, Viper and Cab have different acceleration, steering and grip. Green dots mark parked cars.
 
-Twenty-nine repeatable jobs pay cash. Timed jobs show your personal best on the Jobs tab. The bank getaway requires losing the police, and Hot Wheels requires a Comet. Bones pay $50 each. Cash, completed jobs, best times, turbo and your car collection are saved in this browser when local storage is available.
+Thirty-seven jobs pay cash. Timed jobs show your personal best on the Jobs tab. The bank getaway requires losing the police, and Hot Wheels requires a Comet. Bones pay $50 each. Cash, completed jobs, best times, turbo and your car collection are saved in this browser when local storage is available.
 
 ### Getaways
 

@@ -8,7 +8,7 @@ import {weapons} from './arsenal.js'
 import {weatherOptions,outfits,accessories} from './atmosphere.js'
 import {regions,sprint} from './beyond.js'
 import {streetRace} from './motor.js'
-export function mobile({photo,surrender,patrol,boat,renderer,pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
+export function mobile({sagaUI,photo,surrender,patrol,boat,renderer,pack,rooms,city,$,clearInput,jobs,vehicles,arms,style,lighting,quality,recall}){
  let data={}
  try{data=JSON.parse(localStorage.getItem('bay-phone'))||{}}catch{}
  const owned=data.owned ??= {},storage=data.storage ??= {}
@@ -57,7 +57,7 @@ export function mobile({photo,surrender,patrol,boat,renderer,pack,rooms,city,$,c
   if(tab==='Home'){
    const next=story.find(j=>!jobs.finished(j))
    label(next?'New lead · '+next.who+' — '+next.name:'Story complete · King of the Bay')
-   for(const [glyph,title,desc] of [['♛','Empire','Crew & heists'],['✚','Dispatch','Emergency shifts'],['M','City','Metro & news'],['☎','Contacts','Story'],['◉','Camera','Photo mode'],['➤','Map','Waypoints'],['★','Jobs','Contracts'],['⌂','Property','Homes'],['⚑','Garage','Mods & races'],['✦','Store','Gear & style'],['☀','Settings','Play & weather'],['♫','Radio',$('audio').textContent],['◷','Time',$('sky').textContent]]){
+   for(const [glyph,title,desc] of [['♠','Dogfather','Story campaign'],['♛','Empire','Crew & heists'],['✚','Dispatch','Emergency shifts'],['M','City','Metro & news'],['☎','Contacts','Story'],['◉','Camera','Photo mode'],['➤','Map','Waypoints'],['★','Jobs','Contracts'],['⌂','Property','Homes'],['⚑','Garage','Mods & races'],['✦','Store','Gear & style'],['☀','Settings','Play & weather'],['♫','Radio',$('audio').textContent],['◷','Time',$('sky').textContent]]){
     item(glyph,title,desc,()=>{
      if(title==='Camera'){close();photo()}
      else if(title==='Time'||title==='Radio'){$(title==='Time'?'sky':'audio').click();show('Home')}
@@ -66,6 +66,8 @@ export function mobile({photo,surrender,patrol,boat,renderer,pack,rooms,city,$,c
     })
    }
    label(['Rookie','Runner','Operator','Boss','Kingpin'][Math.min(4,Math.floor(jobs.rep/4))]+' · '+jobs.rep+' jobs cleared'+(jobs.rep>=4?' · Bounty active':''))
+  }else if(tab==='Dogfather'){
+   sagaUI.menu({item,label,show,close})
   }else if(tab==='Dispatch'){
    if(patrol.wanted)item('⚑','Surrender','Stop on land to go to lockup',()=>{
     if(surrender())close()
@@ -86,6 +88,7 @@ export function mobile({photo,surrender,patrol,boat,renderer,pack,rooms,city,$,c
    for(const [name,x,z] of regions)item('➤',name,'Set destination',()=>route([x,z]),'GPS')
    label('Bay Metro · Choose a station for directions. Use the illuminated entrance in free roam, without stars. Press E or tap Board, then request your stop.')
    for(const stop of railStops)item('M',stop.name,'Pier Street line',()=>route([stop.x,stop.z-.75]),'GPS')
+   sagaUI.directory({item,label,route,show})
   }else if(tab==='Contacts'){
    label('Tap to accept · Replaces your current job')
    story.forEach(j=>item(j.icon,j.who+' · '+j.name,j.area+' — '+j.brief,()=>start(j),(jobs.finished(j)?'✓ ':'')+'$'+j.reward))

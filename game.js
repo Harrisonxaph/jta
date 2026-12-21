@@ -300,7 +300,9 @@ const lighting=coast({style,batch,S,C,sun,sea,car,mats,glass,$,group,box,cyl,bal
 const arms=arsenal({S,group,box,batch,$,clearInput,note:music.note,blocked,onLoot:()=>jobs.notify('loot')})
 updatePeople.onDrop=arms.drop
 const panels=barriers({S,group,box,blocked,white,dark,note:music.note})
-const attacks=combat({arms,shootVehicle:(x,z)=>panels.shoot(x,z)||vehicles.shoot(x,z),note:music.note,report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked:(x,z,r)=>blocked(x,z,r)||panels.blocks(x,z,r)||vehicles.hit(x,z,r),group,box,ball,$})
+import {destruction} from './destruction.js'
+import {family} from './dogfather.js'
+const attacks=combat({arms,shootVehicle:(x,z)=>ruins.shoot(x,z)||panels.shoot(x,z)||vehicles.shoot(x,z),note:music.note,report:patrol.report,S,C,dog,body,legs,car,people:updatePeople,blocked:(x,z,r)=>blocked(x,z,r)||ruins.blocks(x,z,r)||panels.blocks(x,z,r)||vehicles.hit(x,z,r),group,box,ball,$})
 const jobs=activities({arms,dog,canSwap:()=>!air.active&&!boat.active&&(!drive||abs(v)<1&&!tricks.flying),aircraft:()=>air,boat:()=>boat,note:music.note,S,group,box,blocked,blocks,vehicles,car,patrol,$,clearInput,land})
 const smoke=Array.from({length:6},()=>ball(car,new T.MeshBasicMaterial({color:0x555565,transparent:true,opacity:.35,depthWrite:false}),0,0,0,.1))
 const fx=driveFX({S,car,vehicles,group,box,ball,dark,$})
@@ -310,7 +312,11 @@ const boat=marina({S,dog,car,vehicles,group,box,cyl,rod,sign,blocked,jobs,white,
 const don=boss({S,group,box,ball,cyl,batch,sign,R,$,jobs,clearInput,patrol})
 const sceneEvents=streets({S,people:updatePeople,patrol,vehicles,blocked,jobs,music,$})
 const rescue=response({S,group,box,cyl,batch,sign,people:updatePeople,patrol,blocked,vehicles,jobs,arms,music,$,rep:()=>jobs.rep})
-debris.onBlast=(p,bike)=>{if(!drive&&!air.active&&!boat.active&&dog.position.distanceTo(p)<(bike?3:5))rescue.hurt(45)}
+let cityStore
+try{cityStore=localStorage}catch{}
+const ruins=destruction({S,group,box,cyl,ball,batch,sign,vehicles,patrol,jobs,rescue,car,music,store:cityStore})
+const sagaUI=family({jobs,city:ruins,store:cityStore,$,clearInput,car,dog})
+debris.onBlast=(p,bike)=>{ruins.explosion(p);if(!drive&&!air.active&&!boat.active&&dog.position.distanceTo(p)<(bike?3:5))rescue.hurt(45)}
 const rooms=interiors({S,R,C,dog,body,head,tail,legs,group,box,cyl,ball,sign,batch,blocked,white,dark,glass})
 const rail=railway({S,C,dog,group,box,cyl,sign,batch,white,dark,gold,glass})
 for(const stop of railStops)blocks.push([stop.x,stop.z+1.1,1.8,.74])
@@ -330,7 +336,7 @@ const photos=photography({$,R,C,dog,head,car,rooms,blocks,drawScene,clearInput,
  subject:()=>air.active?air.craft:boat.active?boat.craft:drive?car:dog,
  atmosphere:()=>lighting.positionSky()})
 $('indoorPhoto').onclick=photos.open
-const phone=mobile({photo:photos.open,patrol,surrender(){
+const phone=mobile({sagaUI,photo:photos.open,patrol,surrender(){
  if(air.active||boat.active||drive&&abs(v)>1||tricks.flying)return false
  surrendered=true;return true
 },boat,renderer:R,pack,city,$,clearInput,jobs,vehicles,arms,style,lighting,rooms,quality(level){
@@ -347,7 +353,7 @@ dashboard({$,R,car,dog,vehicles,sceneEvents})
 onkeydown=e=>{
 if(photos.active){if(e.code==='KeyO'&&!e.repeat)photos.close();return}
 if(jail.paused){jail.key(e);return}
-if(don.paused||pack.paused)return
+if(sagaUI.paused||don.paused||pack.paused)return
 if(rail.active){
  if(!e.repeat&&e.code==='KeyE')rail.use()
  if(!e.repeat&&e.code==='KeyC')orbit+=P
@@ -472,7 +478,7 @@ function drawScene(){
 function frame(now){
 const boating=boat.active,riding=drive||boating
 if(air.active||rooms.active||rail.active)$('cover').hidden=true
-const paused=photos.active||jail.paused||pack.paused||jobs.paused||don.paused||phone.paused
+const paused=sagaUI.paused||photos.active||jail.paused||pack.paused||jobs.paused||don.paused||phone.paused
 music.update(riding,boating?boat.speed:v,patrol.wanted||drive&&vehicles.siren,paused)
 for(const [i,puff] of smoke.entries()){
  puff.visible=vehicles.damaged>=60
@@ -500,6 +506,7 @@ time+=dt;phone.tick(dt);shiftScene(jobs.current,time)
 rail.tick(dt)
 $('ui').classList.toggle('onrail',rail.active)
 const hero=air.active?air.craft.position:boating?boat.craft.position:drive?car.position:dog.position
+ruins.tick(dt,hero,drive,v);sagaUI.tick(dt)
 pack.tick(dt,hero,!rail.active&&!riding&&!air.active)
 lightsAt(time,hero);wildlife(time,hero)
 if(rail.active){
@@ -592,9 +599,9 @@ function impact(){
  damageCar();v*=-.23;slide=0
 }
 function hit(x,z){
-if(drive)return footprint(x,z,h,vehicles.bike,blocked)||vehicles.contact(x,z,h,vehicles.bike,p)
+if(drive)return ruins.contact(x,z,v)||footprint(x,z,h,vehicles.bike,blocked)||vehicles.contact(x,z,h,vehicles.bike,p)
 let d=new V(x,0,z).sub(car.position).applyAxisAngle(new V(0,1,0),-car.rotation.y)
-return panels.blocks(x,z,.35)||vehicles.hit(x,z,.32)||blocked(x,z,.37)||abs(d.x)<(vehicles.bike?.83:1.36)&&abs(d.z)<(vehicles.bike?1.58:2.52)}
+return ruins.blocks(x,z,.35)||panels.blocks(x,z,.35)||vehicles.hit(x,z,.32)||blocked(x,z,.37)||abs(d.x)<(vehicles.bike?.83:1.36)&&abs(d.z)<(vehicles.bike?1.58:2.52)}
 if(drive&&hit(p.x,p.z))a.rotation.y=h=oldH
 for(let k=0;!boating&&k<4;k++){
  if(drive&&vehicles.contact(p.x+dx*dt/4,p.z+dz*dt/4,h,vehicles.bike)){
@@ -702,5 +709,5 @@ m.fillStyle='#34bed4';m.fillRect(-300,-600,1900,1100);m.fillStyle="#fff5df";m.fi
 districtMap(m);regionalMap(m);m.fillStyle='#f07723'
 for(const [x,z,side] of jumps)m.fillRect(x-(side?5:2),z-(side?2:5),side?10:4,side?4:10)
 m.fillStyle='#859fa6';m.fillRect(-45,-3,40,6);for(let [x,z,w,d] of blocks){m.fillStyle=w===6.5?"#6fb970":"#859fa6";m.fillRect(x-w,z-d,w*2,d*2)}
-rail.draw(m);city.draw(m);air.draw(m);boat.draw(m);sceneEvents.draw(m);rooms.draw(m);rescue.draw(m);arms.draw(m);if(m!==ctx)don.draw(m)
+rail.draw(m);ruins.draw(m);city.draw(m);air.draw(m);boat.draw(m);sceneEvents.draw(m);rooms.draw(m);rescue.draw(m);arms.draw(m);if(m!==ctx)don.draw(m)
 }

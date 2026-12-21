@@ -356,6 +356,13 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
   style(0,models[0].color)
   car.position.set(1,0,spawn());car.rotation.set(0,0,0)
  }
+ function blast(p){
+  for(const o of others){
+   if(o.away||o.rebuild||o.g.position.distanceTo(p)>4.8)continue
+   o.damage=100;o.rebuild=15;o.g.visible=false
+   explode(o.g.position,o.g.rotation.y,bike(o.k))
+  }
+ }
  function shoot(x,z){
   const target=others.find(o=>!o.rebuild&&inside(o,x,z,.17))
   if(!target)return false
@@ -431,7 +438,7 @@ export function fleet({batch,S,car,dog,box,ball,cyl,group,white,glass,dark,red,s
    m.fillRect(o.g.position.x-1.6,o.g.position.z-1.6,3.2,3.2)
   }
  }
- return {paintMaterial:body,display:model=>addCar(0,0,0,models.indexOf(model),null,0,model.color,true),contact,push,get period(){return period},get trafficCount(){return others.filter(o=>o.route&&!o.away&&!o.rebuild).length},destroy,shoot,seat,animate,mod,nitro,race:race.race,drawRace:race.drawRace,get rank(){return race.rank},
+ return {blast,paintMaterial:body,display:model=>addCar(0,0,0,models.indexOf(model),null,0,model.color,true),contact,push,get period(){return period},get trafficCount(){return others.filter(o=>o.route&&!o.away&&!o.rebuild).length},destroy,shoot,seat,animate,mod,nitro,race:race.race,drawRace:race.drawRace,get rank(){return race.rank},
   get adjustable(){return current>=APEX&&!rider(current)},get suspension(){return mode},get mods(){return kit.labels(models[current].name)},get boosting(){return boost.visible},get charge(){return charge},
   get bike(){return bike(current)},get rider(){return rider(current)},get closed(){return closed()},get cruiser(){return current===CRUISER||current===12},
   get siren(){return siren},toggleSiren(){if(current===CRUISER||current===12)siren=!siren},

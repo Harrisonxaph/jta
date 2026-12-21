@@ -306,3 +306,25 @@
 #indoorPhoto{display:none;pointer-events:auto;position:absolute;left:4%;top:16%;background:#102338}
 #ui.indoors #indoorPhoto{display:block}
 @media(max-width:500px){#photoMode button{padding:9px;font-size:16px}.photoBottom,.photoTop{gap:4px}.photoTop strong{font-size:15px}}
+
+#familyFilm{width:min(94vw,740px);max-height:92dvh;background:#161729;color:#fff4db;padding:0;border:1px solid #ffc66c;border-radius:16px;overflow:auto;touch-action:pan-y;margin:auto}
+#familyFilm::backdrop{background:#07081bd9}
+#familyFilm[open]{display:grid;grid-template-columns:46% 54%}
+#familyScene{position:relative;overflow:hidden}
+#familyScene svg{position:absolute;inset:0;width:100%;height:100%}
+#familyScene[data-place="1"] #familyBay{filter:hue-rotate(236deg)}
+#familyScene[data-place="2"] #familyBay{filter:hue-rotate(312deg)}
+#familyScene :is(.cap,.pointEars,.roundEars),#familyScene:is([data-actor="Rusty"],[data-actor="Persian"]) .flop{display:none}
+#familyScene[data-actor="Bones"] .cap,#familyScene[data-actor="Persian"] .pointEars,#familyScene[data-actor="Rusty"] .roundEars{display:block}
+#familyScene[data-actor="Rusty"] #familyCast{fill:#93838c}
+#familyScene[data-actor="Persian"] #familyCast{fill:#ffcb6a}
+#familyCast{transform-origin:50% 70%;animation:familyPush 9s ease-out both}
+@keyframes familyPush{from{transform:translateY(12px) scale(.93)}to{transform:scale(1.09)}}
+#familyFilm section{padding:clamp(16px,3vw,30px);text-align:left;font:16px/1.4 system-ui}
+#familyFilm small,#familyFilm strong{color:#ffbe61;font:bold 12px system-ui;letter-spacing:1.6px;text-transform:uppercase}
+#familyFilm h2{font:bold italic clamp(26px,4vw,36px)/1.04 system-ui;letter-spacing:-1px;margin:9px 0 15px}
+#familyFilm p{margin:6px 0 18px}
+#familyFilm button{position:static;width:auto;height:auto;padding:13px;border-radius:10px;font:bold 15px system-ui;background:#383952;color:white}
+#familyFilm #familyPlay{background:#ffbf61;color:#171427;margin-right:10px}
+#familyCut[hidden]{display:none}
+@media(max-aspect-ratio:1/1){#familyFilm[open]{grid-template-columns:100%}#familyScene{height:min(38vh,82vw)}}

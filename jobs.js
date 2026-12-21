@@ -1,3 +1,4 @@
+import {saga} from './dogfather.js'
 import {shifts,shift} from './dispatch.js'
 import {lot,releases} from './showroom.js'
 import {plans} from './empire.js'
@@ -22,7 +23,7 @@ export const jobs=[
  {name:'Skyline sprint',air:true,brief:'Fly the helicopter through the gold rings. The timer starts on takeoff.',reward:1600,limit:75,points:[[-39,0],[0,-78],[140,-100],[246,0],[325,100],[350,-152],[188,-285],[15,-156],[-39,0]]},
  {name:'Export order',export:true,brief:'Hijack moving traffic. Lose the police and stop at the dock buyer to trade for a Roadster. Damage lowers your payout.',reward:1400,points:[[200,124]]},
  {name:'Tidal rush',boat:true,brief:'Board the speedboat at the green anchor. Race around the expanded coast. The first gold arch starts the clock.',reward:1300,limit:205,points:circuit},
- ...scores,...assignments,streetRace,...story,...plans,sprint,...shifts
+ ...scores,...assignments,streetRace,...story,...plans,sprint,...shifts,...saga
 ]
 export function contract(index){
  const job=jobs[index]
@@ -31,10 +32,10 @@ export function contract(index){
  let step=0,left=job.limit
  return {
   job,get step(){return step},get left(){return left},get point(){return job.points[step]},
-  advance(dt,p,model,wanted,report,speed=0,offer=0){
+  advance(dt,p,model,wanted,report,speed=0,offer=0,issue,siteObjective){
    if(job.stages){
     const stage=job.stages[step]
-    const hint=nextStage(stage,p,model,wanted,speed,offer)
+    const hint=['burn','rescue'].includes(stage[2])?(siteObjective?.(stage,p,model,speed)??stage[3]):nextStage(stage,p,model,wanted,speed,offer)
     if(hint)return hint
     for(let i=0;i<stage[4];i++)report()
     step++
@@ -210,8 +211,8 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
    $('list').append(b)
   }
   refreshGarage()
-  $('repair').disabled=vehicles.damaged===0||cash<75
-  $('repair').textContent=vehicles.damaged?'Repair $75':'No damage'
+  $('repair').disabled=vehicles.damaged===0||cash<75&&!api.freeRepair?.()
+  $('repair').textContent=vehicles.damaged?api.freeRepair?.()?'Repair free':'Repair $75':'No damage'
   $('upgrade').disabled=turbo||cash<400
   $('upgrade').textContent=turbo?'Turbo installed':'Turbo  $400'
   $('abort').hidden=!dest
@@ -241,12 +242,13 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
   collection[name]=vehicles.color;starter=name;save()
   $('wallet').textContent='$'+cash
   refreshGarage()
-  $('repair').disabled=vehicles.damaged===0||cash<75
+  $('repair').disabled=vehicles.damaged===0||cash<75&&!api.freeRepair?.()
   $('upgrade').disabled=turbo||cash<400
  }
  $('repair').onclick=()=>{
-  if(vehicles.damaged&&cash>=75){
-   cash-=75;vehicles.repair();save();toggle();toast('Car repaired')
+  if(vehicles.damaged&&(cash>=75||api.freeRepair?.())){
+   if(api.freeRepair?.())api.useRepair();else cash-=75
+   vehicles.repair();save();toggle();toast('Car repaired')
   }
  }
  $('upgrade').onclick=()=>{if(!turbo&&cash>=400){turbo=true;cash-=400;save();toggle();toast('Turbo installed')}}
@@ -284,7 +286,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
    const result=active.advance(dt,p,model,patrol.wanted,patrol.report,speed,vehicles.offer,name=>{
     if(vehicles.damaged)return false
     vehicles.switchCar(name);return true
-   })
+   },api.siteObjective)
    const place=vehicles.race(active.job.race?active.job.limit-active.left:null,active.step)
    if(active.job.boat&&before!==active.step)note(result==='Paid'?880:540,.22,.13,'sine',1.45)
    if(result==='Paid'){
@@ -298,6 +300,7 @@ export function activities({arms,dog,canSwap,S,group,box,blocked,blocks,vehicles
      if(record)best[name]=seconds
      finish=' · '+(record?'Best ':'')+seconds.toFixed(2)+'s'
     }
+    if(active.job.chapter!==undefined)api.onChapter?.(active.job)
     if(active.job.ending)api.onHeist?.(active.job)
     earn(paid);cancel(name+'  +$'+paid+finish)
    }else if(result==='Shift revoked')cancel('Shift revoked · Return to Dispatch')

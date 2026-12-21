@@ -46,13 +46,10 @@
 - [x] Indoor and outdoor photo mode with orbit, grid, colour treatments and PNG downloads
 - [ ] Compare frame times on physical phones before making performance claims
 
-## Upcoming releases
+## 4.0 · The Dogfather and Destructible City
 
-These are design targets. No release dates or unattended builds are scheduled.
-
-| Release | Playable goal | Backlog and acceptance check |
-| --- | --- | --- |
-| Multiplayer prototype | Join a private session with a friend | Separate authoritative server, invite links, co-op jobs, racing, shared businesses, crews and character sync. Prototype reconnects and conflict handling before touching local saves. |
+- [x] Eight chapters, illustrated scenes, three endings and replay rewards
+- [x] 33 destructible shops, fire spread, rescues, persistent rubble and rebuilding
 
 ## Release process
 
