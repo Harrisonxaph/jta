@@ -376,7 +376,7 @@ let rush=null,riderLeft=0,chat=6,hintCool=0
 const tokens=frenzies.map(c=>loot.place('token',c.at[0],c.at[1],{challenge:c,off:stats.has('frenzies',c.id)}))
 for(const [x,z] of boxes)loot.place('donut',x,z)
 const pill=document.createElement('div'),faresButton=document.createElement('button')
-pill.id='hustle';$('ui').append(pill)
+pill.id='hustle';$('alerts').append(pill)
 faresButton.id='fares';faresButton.dataset.key='KeyB';faresButton.hidden=true;faresButton.textContent='FARES';$('pad').append(faresButton)
 const inCab=()=>drive&&vehicles.model.name==='Cab'
 const cabLabel=()=>cab.state==='ride'?'Drop off · '+placeName(cab.goal[0],cab.goal[1])+' · '+Math.ceil(cab.left)+'s':'Fare '+(cab.fares+1)+' · Pick up'

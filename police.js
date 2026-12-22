@@ -222,9 +222,12 @@ export function police(options){
  }
  const barrier=roadblock(options)
  let lit=false,covered=false,spotted=false
- let wanted=0,refresh=0,arrest=0,clock=0,notice=0
+ const chaseLimit=25
+ let remaining=0,wanted=0,refresh=0,arrest=0,clock=0,notice=0
  let lastX,lastZ,vx=0,vz=0
  function report(){
+  // Reinforcements and repeated collisions never extend an active chase.
+  if(!wanted)remaining=chaseLimit
   const i=Math.ceil(wanted)
   if(i<squad.length&&!squad[i].car.visible)squad[i].delay=[0,1.45,2.9,3.55,4.2][i]
   wanted=Math.min(squad.length,i+1)
@@ -255,7 +258,7 @@ export function police(options){
   for(const unit of squad){recall(unit);unit.car.visible=false;unit.node=null;unit.delay=0}
   barrier.clear()
   lit=covered=spotted=false
-  wanted=arrest=refresh=vx=vz=0;lastX=lastZ=undefined
+  remaining=wanted=arrest=refresh=vx=vz=0;lastX=lastZ=undefined
   $('heat').textContent=message
   notice=message?2:0
  }
@@ -395,12 +398,14 @@ export function police(options){
   spotted=closest!==Infinity
   if(closest===Infinity)wanted=Math.max(0,wanted-dt/3)
   else if(closest>12)wanted=Math.max(0,wanted-dt/14)
-  if(!wanted){stop('ESCAPED');return false}
+  remaining-=dt
+  if(!wanted||remaining<=1e-8){stop('ESCAPED');return false}
   arrest=caught&&Math.abs(speed)<4?arrest+dt:0
   if(arrest>=2.25){stop('BUSTED!');return true}
   const range=barrier.update(dt,p,drive,Math.abs(speed),Math.ceil(wanted),vx,vz)
   const status=arrest>.15?'MOVE '+(2.25-arrest).toFixed(1)+'s':
-   range?'SPIKES '+range+'m':exposed?'SPOTTED':closest===Infinity?'SEARCH '+Math.ceil(wanted*3)+'s':Math.round(closest)+' m'
+   range?'SPIKES '+range+'m':closest===Infinity?'SEARCH '+Math.ceil(Math.min(remaining,wanted*3))+'s':
+   (exposed?'LIT ':'EVADE ')+Math.ceil(remaining)+'s'
   $('heat').textContent='★'.repeat(Math.ceil(wanted))+'☆'.repeat(squad.length-Math.ceil(wanted))+' '+status
   return false
  }

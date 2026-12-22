@@ -22,7 +22,15 @@ const phones=[
   // Safari toolbars reduce landscape height even when the device itself is taller.
   const hud=await context.newPage(),screen=await context.newCDPSession(hud)
   await hud.setContent(fs.readFileSync('index.html','utf8').split('<script>')[0])
-  for(const [width,height,left,bottom] of [[844,320,47,21],[667,300,0,0]]){
+  await hud.evaluate(async()=>{
+   const vitals=document.createElement('div')
+   vitals.id='vitals'
+   vitals.style.cssText='position:absolute;display:flex'
+   vitals.innerHTML='<span>♥ 10</span><span>◆ 0</span><span id="sniff">Faint scent</span>'
+   document.getElementById('ui').append(vitals)
+   await document.fonts.ready
+  })
+  for(const [width,height,left,bottom] of [[852,393,59,21],[812,375,50,21],[932,430,59,21],[667,375,0,0],[568,320,0,0],[844,320,47,21],[667,300,0,0]]){
    await screen.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,right:left,bottom,left}})
    await hud.setViewportSize({width,height})
    const overlaps=await hud.evaluate(()=>{
@@ -31,7 +39,9 @@ const phones=[
     el('speed').hidden=false
     el('speed').textContent='105 KM/H'
     el('jobs').textContent='JOBS · $125000'
-    const items=[...document.querySelectorAll('#phone,#jobs,#speed,#pad button')].map(e=>[e.id||e.className,e.getBoundingClientRect()]).filter(([,r])=>r.width&&r.height)
+    el('objective').textContent='Spike strip · Tyres hit'
+    el('heat').textContent='★★★★☆ SEARCH 12s'
+    const items=[...document.querySelectorAll('#phone,#jobs,#speed,#pad button,#heat,#objective,#vitals')].map(e=>[e.id||e.className,e.getBoundingClientRect()]).filter(([,r])=>r.width&&r.height)
     return items.flatMap(([name,a],i)=>items.slice(i+1).filter(([,b])=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom).map(([other])=>[name,other]))
    })
    assert.deepEqual(overlaps,[],width+' driving controls')

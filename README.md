@@ -8,6 +8,10 @@
 
 Use WASD or the arrow keys to walk or drive. Hold Shift to run. Press E near the car to get in and stop before pressing E to exit. Space applies the handbrake. Drag to look around, C changes camera distance, H shows help and R resets your position.
 
+### 5.15 · Lose the tail
+
+Stay uncaught for 25 seconds of active pursuit to clear all stars. More reports during the same chase do not reset the clock. Duck out of sight to escape sooner. The wanted display prioritises spike strips and imminent arrests over the countdown. On landscape phones, alerts stack below health and scent.
+
 ### 5.14 · iPhone refinements
 
 Short landscape screens have separate space for speed, horn and phone controls. Balanced and Low skip extra high-refresh frames. Open the installed game online once to cache it for outages. If storage fills up, keep the game open and free space. The warning clears when pending saves are written. Closing the app before then can lose unsaved progress.

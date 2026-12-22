@@ -74,6 +74,21 @@ assert(!hud.textContent.includes('MOVE'))
 patrol.stop()
 console.log('Staggered backups, cutoff, spawn clearance, radar, search and arrest warning passed')
 
+// Continuous helicopter exposure and fresh reports cannot keep the chase alive.
+for(let i=0;i<5;i++)patrol.report()
+for(let i=0;i<250;i++){
+ if(i===200)patrol.report()
+ patrol.lit=true
+ assert(!patrol.update(.1,player,true,15))
+ assert.equal(patrol.wanted,i<249)
+}
+assert.equal(hud.textContent,'ESCAPED')
+assert(!active().length&&!patrol.lit)
+patrol.report()
+patrol.update(.1,player,true,15)
+assert(patrol.wanted)
+patrol.stop()
+
 // Crossing and dodging at low frame rates. Test the same strip after a jump
 // and on foot, where the driving callback must never fire.
 const strip=S.getObjectByName('spike strip')
